@@ -23,6 +23,12 @@ test('only exact numeric HTTP loopback origins with an explicit non-reserved por
   assert.equal(permitted(origin, 'POST', origin + '/'), false)
 })
 
+test('positive control: a direct request to an owned sink is observable', async () => {
+  await using site = await fixture()
+  await (await fetch(site.sink, { redirect: 'error' })).text()
+  assert.equal(site.deniedConnections, 1)
+})
+
 test('fixture restarts at the same seed independently of browser state', async () => {
   for (let run = 0; run < 2; run++) {
     await using site = await fixture()

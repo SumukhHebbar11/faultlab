@@ -7,7 +7,8 @@
   "packageManager": "npm@11.5.2",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc",
+    "build": "tsc && node apps/local/src/runner/compile.ts",
+    "pretest:spike": "node apps/local/src/runner/compile.ts",
     "test:spike": "node --test --test-concurrency=1 apps/local/src/runner/*.test.ts"
   },
   "devDependencies": {

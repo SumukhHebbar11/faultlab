@@ -22,6 +22,7 @@ type Hold = {
   ms: number
   times: { ready: number, released: number }
   onReady?: () => void
+  onRelease?: () => void
 }
 
 async function holdResponse(hold: Hold, signal: AbortSignal) {
@@ -34,6 +35,7 @@ async function holdResponse(hold: Hold, signal: AbortSignal) {
   }
   signal.throwIfAborted()
   hold.times.released = performance.now()
+  hold.onRelease?.()
 }
 
 // A single upstream, never a destination selected by the incoming request.
@@ -110,6 +112,7 @@ export async function gateway(upstream: string) {
       return marker
     },
     async [Symbol.asyncDispose]() {
+      if (!server.listening) return
       pending.clear()
       server.closeAllConnections()
       await server[Symbol.asyncDispose]()
