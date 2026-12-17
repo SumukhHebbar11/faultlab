@@ -105,6 +105,23 @@ gpt-6.2-sol / effort high / mode default; 2332560 ms, 5679290 total tokens, 55 l
 - **commits:** 2bf443f; 01388a6; 39a2f82
 - **details:** See [M2 commands, results and limitations](../03-build-m2.md).
 
+## primary session 71194bc5b6596f6e
+
+Started 2026-12-17T15:26:32.173Z; last completed turn 2026-12-17T15:44:29.094Z. Elapsed: 1076921 ms; completed turn time: 1076698 ms.
+
+### Turn 1 — Stage 3 — Build M3
+
+gpt-6.3-astra / effort high / mode default; 1076698 ms, 5252180 total tokens, 50 logged tool calls.
+
+- **promptExcerpt:** M3: scenario execution, verified fault semantics and verdicts against the bundled fixture.
+- **responseExcerpt:** M3 closed with a CONDITIONAL GO for M4, bundled demo only; independent Chromium egress confinement remained unverified.
+- **skills:** writing-plans; systematic-debugging; commit
+- **capabilities:** PowerShell; patch editing; Windows Job Object and sandbox checks; Playwright Chromium execution; local Git; evidence collection
+- **commands:** npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; npm.cmd run test:e2e; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** Windows 11: 18 unit, 23 integration, 19 M1 spike, 6 shell E2E and 1 collector test passed. M3 browser measurements and negative controls are in the stage record.
+- **commits:** 26989c7; 6fe89e1; 6fe32cc
+- **details:** Recovered the completed M3 turn at the start of M4. These are reviewed summaries, not verbatim transcript exports. See [M3 evidence](../03-build-m3.md).
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.

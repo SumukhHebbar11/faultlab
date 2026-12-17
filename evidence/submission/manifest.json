@@ -1087,6 +1087,282 @@
           }
         }
       ]
+    },
+    {
+      "key": "71194bc5b6596f6e",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-17T15:26:32.173Z",
+      "lastCompletedAt": "2026-12-17T15:44:29.094Z",
+      "elapsedThroughLastCompletedTurnMs": 1076921,
+      "activeCompletedTurnMs": 1076698,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-17T15:26:32.676Z",
+          "completedAt": "2026-12-17T15:44:29.094Z",
+          "durationMs": 1076698,
+          "runtime": {
+            "model": "gpt-6.3-astra",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 5224649,
+            "cached_input_tokens": 5084778,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 27531,
+            "reasoning_output_tokens": 3085,
+            "total_tokens": 5252180
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 7
+          },
+          "toolCallCounts": {
+            "exec": 50
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T15:26:40.956Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:26:49.293Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:27:01.706Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:27:11.298Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:27:21.614Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:27:35.290Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:27:46.766Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:28:03.528Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:28:24.579Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:28:44.530Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:29:24.753Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:29:51.498Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:30:21.406Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:31:26.078Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:32:07.252Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:32:29.138Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:33:13.400Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:33:35.871Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:34:14.589Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:34:31.108Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:34:48.319Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:35:01.717Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:35:14.089Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:35:27.750Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:35:33.496Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:35:52.700Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:36:12.989Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:36:27.966Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:36:48.683Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:37:18.410Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:37:37.801Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:38:07.657Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:38:23.456Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:38:36.063Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:38:54.446Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:39:11.523Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:39:29.619Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:39:46.453Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:40:04.317Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:40:17.100Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:40:33.861Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:40:44.320Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:40:59.395Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:41:17.084Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:41:36.769Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:41:55.320Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:42:12.473Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:43:19.026Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:43:30.358Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:43:42.403Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 3 — Build M3",
+            "promptExcerpt": "M3: scenario execution, verified fault semantics and verdicts against the bundled fixture.",
+            "responseExcerpt": "M3 closed with a CONDITIONAL GO for M4, bundled demo only; independent Chromium egress confinement remained unverified.",
+            "skills": [
+              "writing-plans",
+              "systematic-debugging",
+              "commit"
+            ],
+            "capabilities": [
+              "PowerShell",
+              "patch editing",
+              "Windows Job Object and sandbox checks",
+              "Playwright Chromium execution",
+              "local Git",
+              "evidence collection"
+            ],
+            "commands": [
+              "npm.cmd run typecheck",
+              "npm.cmd run build",
+              "npm.cmd run test:unit",
+              "npm.cmd run test:integration",
+              "npm.cmd run test:spike",
+              "npm.cmd run test:e2e",
+              "node --test scripts/collect-evidence.test.mjs",
+              "node scripts/collect-evidence.mjs"
+            ],
+            "testResults": "Windows 11: 18 unit, 23 integration, 19 M1 spike, 6 shell E2E and 1 collector test passed. M3 browser measurements and negative controls are in the stage record.",
+            "commits": [
+              "26989c7",
+              "6fe89e1",
+              "6fe32cc"
+            ],
+            "details": "Recovered the completed M3 turn at the start of M4. These are reviewed summaries, not verbatim transcript exports. See [M3 evidence](../03-build-m3.md)."
+          }
+        }
+      ]
     }
   ],
   "unavailable": {
