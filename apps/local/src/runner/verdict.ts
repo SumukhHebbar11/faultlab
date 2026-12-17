@@ -1,0 +1,46 @@
+import type { Fault, ScenarioContract } from '../../../../packages/contracts/src/scenario.ts'
+import { faultProofSchema, type FaultProof, type StepObservation, type Verdict } from '../../../../packages/contracts/src/run.ts'
+
+export type Reason = Extract<Verdict, { kind: 'EXECUTION_ERROR' }>['reason']
+
+function confirms(fault: Fault, proof: FaultProof) {
+  if (!faultProofSchema.safeParse(proof).success) return false
+  switch (fault.kind) {
+    case 'abort': return proof.kind === 'abort'
+    case 'httpError': return proof.kind === 'httpError' && proof.status === fault.status
+    case 'override': return proof.kind === 'override' && proof.contentType === fault.contentType
+    case 'responseDelay': return proof.kind === 'responseDelay' && proof.durationMs === fault.ms
+  }
+}
+
+const error = (reason: Reason): Verdict => ({ kind: 'EXECUTION_ERROR', reason })
+
+// Only the supervisor decides, after shutdown. Never trust a worker-supplied verdict or tally.
+export function verdict(contract: ScenarioContract, matched: number, proofs: FaultProof[],
+  observations: StepObservation[], failure?: Reason): Verdict {
+  if (failure) return error(failure)
+  const expected = contract.rule.expectedMatches
+  if (matched > expected) return error('EXTRA_MATCHES')
+  if (proofs.length !== matched || new Set(proofs.map(p => p.match)).size !== matched ||
+      proofs.some(p => p.match > matched || !confirms(contract.fault, p))) return error('FAULT_PROOF_FAILED')
+
+  let failed = false
+  for (const [index, step] of contract.steps.entries()) {
+    const row = observations[index]
+    if (!row || row.stepId !== step.id) return error('REQUIRED_STEP_NOT_RUN')
+    if (row.outcome === 'error') return error(row.reason)
+    if (failed && row.outcome === 'notRun' && row.reason === 'EARLIER_ASSERTION_FAILED') continue
+    if (failed || row.outcome === 'notRun') return error('REQUIRED_STEP_NOT_RUN')
+    if (row.outcome === 'actionCompleted') {
+      if (row.action !== step.kind) return error('CRITICAL_EVIDENCE_FAILED')
+    } else {
+      if (!('required' in step) || step.required !== row.required || step.kind !== row.expectation.kind) {
+        return error('CRITICAL_EVIDENCE_FAILED')
+      }
+      failed = row.required && row.outcome === 'failed'
+    }
+  }
+  if (observations.length !== contract.steps.length) return error('CRITICAL_EVIDENCE_FAILED')
+  if (matched < expected) return { kind: 'INCONCLUSIVE', reason: 'MISSING_FAULT' }
+  return failed ? { kind: 'FAILED', reason: 'ASSERTION_FAILED' } : { kind: 'PASSED' }
+}
