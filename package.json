@@ -1,0 +1,17 @@
+{
+  "name": "faultlab",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/local"],
+  "engines": { "node": "24.18.0" },
+  "packageManager": "npm@11.5.2",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test:spike": "node --test --test-concurrency=1 apps/local/src/runner/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  }
+}
