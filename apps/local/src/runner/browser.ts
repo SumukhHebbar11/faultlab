@@ -1,15 +1,17 @@
 import { chromium, type Browser, type Request } from 'playwright'
 import { fixture } from '../../../../tests/fixtures/site.ts'
 import { gateway, permitted } from './gateway.ts'
-import type { Block, Observation, Outcome, Probe } from './protocol.ts'
+import type { Block, Observation, Outcome, Probe, ScenarioStart } from './protocol.ts'
+import { executeScenario } from './scenario.ts'
 
 type Site = Awaited<ReturnType<typeof fixture>>
 type Gateway = Awaited<ReturnType<typeof gateway>>
 type Emit = (message: Observation) => void
 
-export async function execute(probe: Probe, emit: Emit, proceed: Promise<void>,
+export async function execute(probe: Probe | ScenarioStart, emit: Emit, proceed: Promise<void>,
   stop: AbortSignal): Promise<Outcome> {
-  await using site = await fixture()
+  stop.throwIfAborted()
+  await using site = await fixture(typeof probe === 'string' ? undefined : probe.variant)
   await using proxy = await gateway(site.origin)
   const start = performance.now()
   const browser = await chromium.launch({
@@ -23,7 +25,7 @@ export async function execute(probe: Probe, emit: Emit, proceed: Promise<void>,
     stop.throwIfAborted()
     const counts: number[] = []
     for (let index = 0; index < (probe === 'isolation' ? 2 : 1); index++) {
-      const result = await observe(browser, site, proxy, probe, emit, async () => {
+      const verify = async () => {
         if (index) return
         const cdp = await browser.newBrowserCDPSession()
         const { arguments: args } = await cdp.send('Browser.getBrowserCommandLine')
@@ -36,8 +38,11 @@ export async function execute(probe: Probe, emit: Emit, proceed: Promise<void>,
         if (!browserPid || !renderer) throw new Error('missing browser processes')
         emit({ kind: 'boot', version: browser.version(), browser: browserPid, renderer, launchMs })
         await proceed
+        stop.throwIfAborted()
         await cdp.detach()
-      })
+      }
+      if (typeof probe !== 'string') return await executeScenario(browser, site, proxy, probe, emit, verify, stop)
+      const result = await observe(browser, site, proxy, probe, emit, verify)
       if (result.reason === 'policyDenied') {
         return { ...result, deniedConnections: site.deniedConnections }
       }

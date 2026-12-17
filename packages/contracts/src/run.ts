@@ -113,7 +113,8 @@ export const faultProofSchema = z.discriminatedUnion('kind', [
     && proof.responseAt >= proof.releasedAt
 }, 'Fault proof timestamps do not support the recorded mode.')
 
-const observation = { stepId: stepIdSchema, at: offset }
+// Older v1 observations only carried the monotonic completion offset.
+const observation = { stepId: stepIdSchema, at: offset, durationMs: offset.optional() }
 const expectation = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['visible', 'notVisible']) }),
   z.strictObject({ kind: z.literal('textEquals'), text: summary }),

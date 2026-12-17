@@ -3,6 +3,9 @@ import { scenarioContractSchema } from '../../../../packages/contracts/src/scena
 import type { FaultProof, StepObservation } from '../../../../packages/contracts/src/run.ts'
 import { matches } from './matcher.ts'
 import { verdict } from './verdict.ts'
+import { emptyEvidence } from './protocol.ts'
+import { recordNetwork } from './traffic.ts'
+import { evidenceSchema } from '../../../../packages/contracts/src/run.ts'
 
 const contract = scenarioContractSchema.parse({
   title: 'Control', target: { kind: 'demo' }, entryPath: '/',
@@ -27,12 +30,30 @@ const pass: StepObservation = { outcome: 'passed', stepId: 'check', at: 4, requi
 const fail = { ...pass, outcome: 'failed' } as const
 const skipped = { outcome: 'notRun', stepId: 'check', at: 5, reason: 'EXECUTION_STOPPED' } as const
 
+it('caps network rows and warns once without dropping separately indexed proof', () => {
+  const evidence = emptyEvidence(crypto.randomUUID())
+  evidence.faults.push(proof)
+  for (let at = 0; at < 250; at++) recordNetwork(evidence, {
+    at, role: 'topFrame', method: 'GET', path: { kind: 'masked' }, resourceType: 'fetch', outcome: 'http', status: 200
+  })
+  expect(evidenceSchema.parse(evidence).network).toHaveLength(200)
+  expect(evidence.truncated.network).toBe(true)
+  expect(evidence.warnings).toEqual(['NETWORK_TRUNCATED'])
+  expect(evidence.faults).toEqual([proof])
+})
+
 it('requires an exact proof and every required assertion', () => {
   expect(verdict(contract, 1, [proof], [pass])).toEqual({ kind: 'PASSED' })
   expect(verdict(contract, 1, [proof], [fail])).toEqual({ kind: 'FAILED', reason: 'ASSERTION_FAILED' })
   for (const steps of [[], [skipped], [{ ...pass, required: false }], [{ ...pass, stepId: 'different' }]]) {
     expect(verdict(contract, 1, [proof], steps)).toMatchObject({ kind: 'EXECUTION_ERROR' })
   }
+})
+
+it('refuses an assertion observation for a different expectation', () => {
+  const target = scenarioContractSchema.parse({ ...contract, steps: [{ ...contract.steps[0], kind: 'textEquals', expected: 'Try again' }] })
+  const wrong = { ...pass, expectation: { kind: 'textEquals', text: 'Store' } } as const
+  expect(verdict(target, 1, [proof], [wrong])).toMatchObject({ reason: 'CRITICAL_EVIDENCE_FAILED' })
 })
 
 it('errors outrank short counts, which outrank behaviour', () => {

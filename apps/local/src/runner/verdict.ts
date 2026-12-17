@@ -3,6 +3,13 @@ import { faultProofSchema, type FaultProof, type StepObservation, type Verdict }
 
 export type Reason = Extract<Verdict, { kind: 'EXECUTION_ERROR' }>['reason']
 
+// Both expected and rendered text may contain echoed fills or response bytes.
+// Preserve reviewed fixture labels only; the full expectation lives in the revision.
+export function safeText(text: string) {
+  return ['Try again', 'Load', 'Store', 'transport', 'true,true,true', 'false,false,false'].includes(text)
+    ? text : '[redacted]'
+}
+
 function confirms(fault: Fault, proof: FaultProof) {
   if (!faultProofSchema.safeParse(proof).success) return false
   switch (fault.kind) {
@@ -37,6 +44,8 @@ export function verdict(contract: ScenarioContract, matched: number, proofs: Fau
       if (!('required' in step) || step.required !== row.required || step.kind !== row.expectation.kind) {
         return error('CRITICAL_EVIDENCE_FAILED')
       }
+      if (step.kind === 'textEquals' && (row.expectation.kind !== 'textEquals' ||
+          row.expectation.text !== safeText(step.expected))) return error('CRITICAL_EVIDENCE_FAILED')
       failed = row.required && row.outcome === 'failed'
     }
   }

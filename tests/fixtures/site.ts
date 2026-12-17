@@ -10,12 +10,19 @@ async function listen(server: Server) {
 }
 
 // This script belongs to the owned page, not a runner action. No user input.
-function page(sink: string) {
+function page(sink: string, variant?: 'broken' | 'fixed') {
   return `<!doctype html><html lang="en"><title>Owned probe</title>
     <body data-sink="${sink}">
-    <button id="load">Load</button><button id="store">Store</button>
-    <button id="channels">Channels</button>
-    <output id="result"></output><output id="storage"></output><output id="sw"></output>
+    <button id="load" data-testid="load">Load</button><button id="store">Store</button>
+    <output id="result" data-testid="result"></output><output id="storage" data-testid="storage"></output>
+    ${variant ? `<button id="query">Query</button><button id="xhr">XHR</button>
+      <button id="twice">Twice</button><button id="stop">Stop request</button><button id="post">Post</button>
+      <button id="head">Head</button>
+      <input type="text" data-synthetic aria-label="Note" id="note"><textarea data-synthetic data-testid="memo"></textarea>
+      <input type="password" data-testid="password"><input type="text" autocomplete="username" data-testid="username">
+      <span hidden data-testid="hidden">Hidden</span><span data-testid="duplicate">A</span><span data-testid="duplicate">B</span>
+      <output data-testid="echo" id="echo"></output><output data-testid="recovery" id="recovery"></output>`
+      : '<button id="channels">Channels</button><output id="sw"></output>'}
     <script>
       const byId = id => document.getElementById(id)
       function state() {
@@ -27,13 +34,30 @@ function page(sink: string) {
         localStorage.probe = sessionStorage.probe = '1'
         state()
       }
-      byId('load').onclick = async () => {
+      let pending
+      async function load(path, method = 'GET') {
+        pending = new AbortController()
         try {
-          const res = await fetch('/data')
+          const res = await fetch(path, { method, signal: pending.signal })
           byId('result').textContent = res.status + ':' + await res.text()
+          if (!res.ok && ${variant === 'fixed'}) byId('recovery').textContent = 'Try again'
         } catch { byId('result').textContent = 'transport' }
       }
-      byId('channels').onclick = async () => {
+      byId('load').onclick = () => load('/data')
+      if (byId('query')) {
+        byId('query').onclick = () => load('/data?token=query-secret')
+        byId('head').onclick = () => load('/data', 'HEAD')
+        byId('twice').onclick = () => { load('/data'); load('/data?second') }
+        byId('stop').onclick = () => pending.abort()
+        byId('post').onclick = () => fetch('/data', { method: 'POST' }).catch(() => {})
+        byId('note').oninput = event => byId('echo').textContent = event.target.value
+        byId('xhr').onclick = () => {
+          const xhr = new XMLHttpRequest()
+          xhr.open('GET', '/data')
+          xhr.onload = () => byId('result').textContent = xhr.status + ':' + xhr.responseText
+          xhr.send()
+        }
+      } else byId('channels').onclick = async () => {
         const sink = document.body.dataset.sink
         window.open(sink + '/popup')
         document.body.appendChild(document.createElement('iframe')).src = sink + '/frame'
@@ -51,7 +75,7 @@ function page(sink: string) {
     </script></body></html>`
 }
 
-export async function fixture() {
+export async function fixture(variant?: 'broken' | 'fixed') {
   let deniedConnections = 0
   let requests = 0
   let leaked = false
@@ -64,10 +88,10 @@ export async function fixture() {
     leaked ||= Boolean(req.headers.authorization || req.headers.cookie || req.headers['x-faultlab'])
     res.setHeader('cache-control', 'no-store')
     res.setHeader('set-cookie', 'fixture=synthetic')
-    switch (req.url) {
+    switch (req.url?.split('?')[0]) {
       case '/':
         res.setHeader('content-type', 'text/html; charset=utf-8')
-        res.end(page(sink))
+        res.end(page(sink, variant))
         break
       case '/download':
         res.writeHead(200, { 'content-disposition': 'attachment; filename=test.txt' }).end('test')
