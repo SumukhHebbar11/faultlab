@@ -1,0 +1,131 @@
+{
+  "1a6f6b8d236faf69": {
+    "turns": [
+      {
+        "stage": "Stage 1 — Understand",
+        "promptExcerpt": "“Act as a senior frontend engineer, software testing specialist, product researcher and demanding technical advisor.”",
+        "responseExcerpt": "“Frontend failure handling is worth testing, but fault injection alone is not a product differentiator.”",
+        "skills": [
+          "brainstorming",
+          "write-page",
+          "verification-before-completion"
+        ],
+        "capabilities": [
+          "repository inspection",
+          "public source retrieval and synthesis",
+          "Markdown editing and validation"
+        ],
+        "commands": [
+          "git status",
+          "git remote -v"
+        ],
+        "testResults": "No runtime tests; research and document verification only",
+        "commits": [
+          "31507ed — later baseline, not created during Stage 1"
+        ],
+        "details": "See [Stage 1 evidence](../01-understand.md)."
+      },
+      {
+        "stage": "Stage 2 — Plan",
+        "promptExcerpt": "“Read the existing Stage 1 research and evidence documents. Stage 1 has received human approval to proceed conditionally.”",
+        "responseExcerpt": "“If user-target confinement cannot be verified, keep the release bundled-demo-only.”",
+        "skills": [
+          "writing-plans (consulted)",
+          "task-planning (consulted)",
+          "playwright-e2e-testing (consulted)",
+          "security-best-practices (consulted)"
+        ],
+        "capabilities": [
+          "repository inspection",
+          "upstream research",
+          "Markdown editing and validation",
+          "delegated plan review"
+        ],
+        "commands": [
+          "git rev-parse --show-toplevel",
+          "git remote -v"
+        ],
+        "testResults": "No runtime tests; documentation and plan review only",
+        "commits": [
+          "31507ed — later baseline, not created during Stage 2"
+        ],
+        "details": "See [Stage 2 evidence](../02-plan.md). Consulted skill names come from logged file reads, not evidence of full workflow execution."
+      }
+    ]
+  },
+  "a2f93eb9050cd79d": {
+    "turns": [
+      {
+        "stage": "Stage 2 — delegated review",
+        "promptExcerpt": null,
+        "responseExcerpt": null,
+        "summary": "The reviewer flagged missing build handoffs and ambiguity between the healthy and missing-fault controls.",
+        "capabilities": [
+          "read-only plan inspection"
+        ],
+        "commands": [
+          "Get-Content -Raw -LiteralPath (project plan and related records; private path omitted)"
+        ],
+        "skills": ["writing-plans (consulted)"],
+        "testResults": "Documentation review only",
+        "commits": []
+      },
+      {
+        "stage": "Stage 2 — delegated re-review",
+        "promptExcerpt": null,
+        "responseExcerpt": "“No remaining plan blockers; Stage 3 remains gated on human authorization.”",
+        "summary": "The reviewer approved the clarified handoffs, control cases, and response hold.",
+        "capabilities": [
+          "read-only inspection of revised plan"
+        ],
+        "skills": null,
+        "testResults": "Documentation review only",
+        "commits": []
+      }
+    ]
+  },
+  "d835beee914790dd": {
+    "turns": [
+      {
+        "stage": "Stage 3 — Build M1",
+        "promptExcerpt": "“Stage 2 has received human approval. You are authorized to begin Stage 3, but exclusively Milestone 1: Browser Execution Feasibility and Security.”",
+        "responseExcerpt": "“Independent network confinement remains unverified, so user-supplied URLs are disabled.”",
+        "skills": [
+          "brainstorming",
+          "writing-plans",
+          "executing-plans",
+          "typescript-setup",
+          "test-driven-development",
+          "security-best-practices",
+          "playwright-e2e-testing",
+          "systematic-debugging",
+          "verification-before-completion",
+          "commit"
+        ],
+        "capabilities": [
+          "PowerShell",
+          "patch editing",
+          "npm and TypeScript",
+          "Playwright and CDP",
+          "Windows process/token inspection",
+          "local Git"
+        ],
+        "commands": [
+          "npm.cmd ci --no-fund",
+          "npx.cmd --no-install playwright install chromium --only-shell",
+          "npm.cmd run typecheck",
+          "npm.cmd run build",
+          "npm.cmd run test:spike"
+        ],
+        "testResults": "First full suite: 15/17. After fixes and clean install: 19/19 on Windows 11, 37.948 s. Gateway held 752.01–755.63 ms for a configured 750 ms. Zero active job members after all 12 runs.",
+        "commits": [
+          "31507ed",
+          "f9a1872",
+          "6b5f4f8",
+          "ba54c52"
+        ],
+        "details": "See [M1 commands, measured results and limitations](../03-build-m1.md)."
+      }
+    ]
+  }
+}

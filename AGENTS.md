@@ -20,3 +20,8 @@ FaultLab is a React/TypeScript, local-first frontend resilience tester. The init
 - Add focused tests alongside changes. Run unit checks for contracts/matcher/verdicts, integration checks for runner/storage/API changes, and real Chromium E2E for browser-workflow changes. Test cleanup, denied destinations and missing faults with owned synthetic fixtures. Run the documented release gates on Windows 11; hosted CI cannot replace the release-host check.
 - Before marking a milestone or stage complete, verify its acceptance criteria using fresh checks and record commands, versions, outcomes and remaining gaps. Keep planned work separate from measured results. Record Codex capabilities actually used and model, reasoning effort and mode only when human-confirmed.
 - Do not publish a release or advance a lifecycle stage without the corresponding human instruction. Keep design detail in the plan and evidence in the evidence pack rather than duplicating either here.
+
+## Codex evidence
+
+- After every task and milestone, run `node scripts/collect-evidence.mjs` and record the relevant outcomes, commands, and commit links using the [collection guide](./evidence/collection.md). Regenerate after the last turn closes before submitting.
+- Keep original logs and private extracts out of Git. Review public excerpts and results for credentials, personal information, private paths, and unrelated data. Label logged model/effort/mode as telemetry, separate from human confirmation; mark missing fields unavailable.

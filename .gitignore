@@ -7,3 +7,4 @@ dist/
 .playwright/
 playwright-report/
 test-results/
+/.codex-evidence-private/

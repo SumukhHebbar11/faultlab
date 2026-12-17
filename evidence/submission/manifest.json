@@ -1,0 +1,780 @@
+{
+  "schemaVersion": 1,
+  "project": "FaultLab",
+  "sessions": [
+    {
+      "key": "1a6f6b8d236faf69",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-17T12:31:15.907Z",
+      "lastCompletedAt": "2026-12-17T13:24:57.731Z",
+      "elapsedThroughLastCompletedTurnMs": 3221824,
+      "activeCompletedTurnMs": 936724,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-17T12:31:16.354Z",
+          "completedAt": "2026-12-17T12:38:27.569Z",
+          "durationMs": 431451,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 1044644,
+            "cached_input_tokens": 971721,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 14381,
+            "reasoning_output_tokens": 3099,
+            "total_tokens": 1059025
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 3
+          },
+          "toolCallCounts": {
+            "exec": 17
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T12:31:26.664Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:31:49.151Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:32:03.865Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:32:31.242Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:32:59.261Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:33:26.531Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:33:47.692Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:34:06.776Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:34:24.529Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:34:55.090Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:35:08.087Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:36:19.349Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:37:06.276Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:37:17.611Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:37:42.903Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:38:01.997Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T12:38:16.385Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 1 — Understand",
+            "promptExcerpt": "“Act as a senior frontend engineer, software testing specialist, product researcher and demanding technical advisor.”",
+            "responseExcerpt": "“Frontend failure handling is worth testing, but fault injection alone is not a product differentiator.”",
+            "skills": [
+              "brainstorming",
+              "write-page",
+              "verification-before-completion"
+            ],
+            "capabilities": [
+              "repository inspection",
+              "public source retrieval and synthesis",
+              "Markdown editing and validation"
+            ],
+            "commands": [
+              "git status",
+              "git remote -v"
+            ],
+            "testResults": "No runtime tests; research and document verification only",
+            "commits": [
+              "31507ed — later baseline, not created during Stage 1"
+            ],
+            "details": "See [Stage 1 evidence](../01-understand.md)."
+          }
+        },
+        {
+          "ordinal": 2,
+          "startedAt": "2026-12-17T13:16:32.459Z",
+          "completedAt": "2026-12-17T13:24:57.731Z",
+          "durationMs": 505273,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "plan"
+          },
+          "tokens": {
+            "input_tokens": 2860890,
+            "cached_input_tokens": 2790589,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 18595,
+            "reasoning_output_tokens": 4584,
+            "total_tokens": 2879485
+          },
+          "loggedMessageItems": {
+            "user": 1,
+            "assistant": 3
+          },
+          "toolCallCounts": {
+            "exec": 18,
+            "collaboration.spawn_agent": 1,
+            "collaboration.followup_task": 1,
+            "collaboration.list_agents": 1
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T13:16:49.856Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:17:02.522Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:17:58.260Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:18:04.719Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:19:57.586Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:20:09.479Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:20:17.410Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:20:28.992Z",
+              "tool": "collaboration.spawn_agent"
+            },
+            {
+              "at": "2026-12-17T13:21:18.203Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:21:35.765Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:22:43.223Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:22:47.122Z",
+              "tool": "collaboration.followup_task"
+            },
+            {
+              "at": "2026-12-17T13:22:58.285Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:23:08.074Z",
+              "tool": "collaboration.list_agents"
+            },
+            {
+              "at": "2026-12-17T13:23:22.144Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:23:37.167Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:23:49.655Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:24:00.781Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:24:13.138Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:24:26.930Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:24:39.886Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 2 — Plan",
+            "promptExcerpt": "“Read the existing Stage 1 research and evidence documents. Stage 1 has received human approval to proceed conditionally.”",
+            "responseExcerpt": "“If user-target confinement cannot be verified, keep the release bundled-demo-only.”",
+            "skills": [
+              "writing-plans (consulted)",
+              "task-planning (consulted)",
+              "playwright-e2e-testing (consulted)",
+              "security-best-practices (consulted)"
+            ],
+            "capabilities": [
+              "repository inspection",
+              "upstream research",
+              "Markdown editing and validation",
+              "delegated plan review"
+            ],
+            "commands": [
+              "git rev-parse --show-toplevel",
+              "git remote -v"
+            ],
+            "testResults": "No runtime tests; documentation and plan review only",
+            "commits": [
+              "31507ed — later baseline, not created during Stage 2"
+            ],
+            "details": "See [Stage 2 evidence](../02-plan.md). Consulted skill names come from logged file reads, not evidence of full workflow execution."
+          }
+        }
+      ]
+    },
+    {
+      "key": "a2f93eb9050cd79d",
+      "kind": "delegated",
+      "parentKey": "1a6f6b8d236faf69",
+      "startedAt": "2026-12-17T13:20:29.192Z",
+      "lastCompletedAt": "2026-12-17T13:23:12.205Z",
+      "elapsedThroughLastCompletedTurnMs": 163013,
+      "activeCompletedTurnMs": 84341,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-17T13:20:29.414Z",
+          "completedAt": "2026-12-17T13:21:28.537Z",
+          "durationMs": 59306,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 147035,
+            "cached_input_tokens": 112758,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 988,
+            "reasoning_output_tokens": 308,
+            "total_tokens": 148023
+          },
+          "loggedMessageItems": {
+            "user": 1,
+            "assistant": 1
+          },
+          "toolCallCounts": {
+            "exec": 4
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T13:20:35.589Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:20:48.051Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:20:57.266Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:21:14.840Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 2 — delegated review",
+            "promptExcerpt": null,
+            "responseExcerpt": null,
+            "summary": "The reviewer flagged missing build handoffs and ambiguity between the healthy and missing-fault controls.",
+            "capabilities": [
+              "read-only plan inspection"
+            ],
+            "commands": [
+              "Get-Content -Raw -LiteralPath (project plan and related records; private path omitted)"
+            ],
+            "skills": [
+              "writing-plans (consulted)"
+            ],
+            "testResults": "Documentation review only",
+            "commits": []
+          }
+        },
+        {
+          "ordinal": 2,
+          "startedAt": "2026-12-17T13:22:47.170Z",
+          "completedAt": "2026-12-17T13:23:12.205Z",
+          "durationMs": 25035,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 113130,
+            "cached_input_tokens": 105334,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 372,
+            "reasoning_output_tokens": 85,
+            "total_tokens": 113502
+          },
+          "loggedMessageItems": {
+            "user": 0,
+            "assistant": 1
+          },
+          "toolCallCounts": {
+            "exec": 2
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T13:22:51.290Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:23:02.183Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 2 — delegated re-review",
+            "promptExcerpt": null,
+            "responseExcerpt": "“No remaining plan blockers; Stage 3 remains gated on human authorization.”",
+            "summary": "The reviewer approved the clarified handoffs, control cases, and response hold.",
+            "capabilities": [
+              "read-only inspection of revised plan"
+            ],
+            "skills": null,
+            "testResults": "Documentation review only",
+            "commits": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "d835beee914790dd",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-17T13:38:39.219Z",
+      "lastCompletedAt": "2026-12-17T14:27:28.590Z",
+      "elapsedThroughLastCompletedTurnMs": 2929371,
+      "activeCompletedTurnMs": 1442938,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-17T13:38:39.655Z",
+          "completedAt": "2026-12-17T13:57:44.686Z",
+          "durationMs": 1145259,
+          "runtime": {
+            "model": "gpt-6.3-astra",
+            "effort": "xhigh",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 4158097,
+            "cached_input_tokens": 4049109,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 27502,
+            "reasoning_output_tokens": 4908,
+            "total_tokens": 4185599
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 8
+          },
+          "toolCallCounts": {
+            "exec": 53
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T13:38:48.463Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:39:00.005Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:39:14.796Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:39:28.707Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:39:46.256Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:40:02.396Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:40:25.676Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:40:48.479Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:41:17.927Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:41:33.047Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:41:47.761Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:42:00.602Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:42:35.902Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:42:47.423Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:43:08.043Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:43:42.989Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:44:07.757Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:44:26.474Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:45:01.237Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:45:41.150Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:45:52.109Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:46:17.001Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:46:53.341Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:47:10.998Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:47:25.594Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:48:15.524Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:48:33.137Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:48:49.159Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:49:06.310Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:49:19.514Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:49:29.794Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:49:45.223Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:49:57.706Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:50:07.038Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:50:29.819Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:50:42.868Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:50:54.871Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:51:30.788Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:51:48.101Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:52:13.017Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:52:28.079Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:52:41.860Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:53:00.850Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:53:23.422Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:54:11.963Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:54:26.911Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:54:39.221Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:54:49.167Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:55:17.142Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:55:31.146Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:56:41.940Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:57:01.403Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T13:57:15.741Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 3 — Build M1",
+            "promptExcerpt": "“Stage 2 has received human approval. You are authorized to begin Stage 3, but exclusively Milestone 1: Browser Execution Feasibility and Security.”",
+            "responseExcerpt": "“Independent network confinement remains unverified, so user-supplied URLs are disabled.”",
+            "skills": [
+              "brainstorming",
+              "writing-plans",
+              "executing-plans",
+              "typescript-setup",
+              "test-driven-development",
+              "security-best-practices",
+              "playwright-e2e-testing",
+              "systematic-debugging",
+              "verification-before-completion",
+              "commit"
+            ],
+            "capabilities": [
+              "PowerShell",
+              "patch editing",
+              "npm and TypeScript",
+              "Playwright and CDP",
+              "Windows process/token inspection",
+              "local Git"
+            ],
+            "commands": [
+              "npm.cmd ci --no-fund",
+              "npx.cmd --no-install playwright install chromium --only-shell",
+              "npm.cmd run typecheck",
+              "npm.cmd run build",
+              "npm.cmd run test:spike"
+            ],
+            "testResults": "First full suite: 15/17. After fixes and clean install: 19/19 on Windows 11, 37.948 s. Gateway held 752.01–755.63 ms for a configured 750 ms. Zero active job members after all 12 runs.",
+            "commits": [
+              "31507ed",
+              "f9a1872",
+              "6b5f4f8",
+              "ba54c52"
+            ],
+            "details": "See [M1 commands, measured results and limitations](../03-build-m1.md)."
+          }
+        },
+        {
+          "ordinal": 2,
+          "startedAt": "2026-12-17T14:22:30.911Z",
+          "completedAt": "2026-12-17T14:27:28.590Z",
+          "durationMs": 297679,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "medium",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 1832613,
+            "cached_input_tokens": 1681475,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 10578,
+            "reasoning_output_tokens": 987,
+            "total_tokens": 1843191
+          },
+          "loggedMessageItems": {
+            "user": 1,
+            "assistant": 3
+          },
+          "toolCallCounts": {
+            "exec": 12
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T14:22:40.904Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:22:54.113Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:23:06.956Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:23:19.101Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:23:37.859Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:23:53.438Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:24:22.079Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:25:33.642Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:26:13.486Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:26:33.096Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:26:59.411Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:27:16.656Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": null
+        }
+      ]
+    }
+  ],
+  "unavailable": {
+    "trueSessionLifetime": "No reliable session-close event. Reported span ends at the last completed turn.",
+    "humanConfirmation": "Logged model, effort and mode are runtime telemetry, not human confirmation.",
+    "tokens": "Latest completed-turn counters; null means not logged. Cached and reasoning tokens are subsets.",
+    "review": "Null means no reviewed stage attribution, excerpts, commands, tests, skills or commit linkage yet.",
+    "liveTurns": "Incomplete turns are omitted from public rollups; their recorded dialogue may be retained privately.",
+    "sourceScope": "Only project-root rollouts available on this machine; omitted or non-retained events cannot be recovered."
+  }
+}

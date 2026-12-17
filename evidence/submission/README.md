@@ -1,0 +1,92 @@
+# FaultLab — recovered Codex evidence
+
+Generated from completed turns in exact-workspace local Codex logs. Full recorded dialogue and tool payloads are private. See [collection guide](../collection.md) and [manifest](./manifest.json).
+
+## primary session 1a6f6b8d236faf69
+
+Started 2026-12-17T12:31:15.907Z; last completed turn 2026-12-17T13:24:57.731Z. Elapsed: 3221824 ms; completed turn time: 936724 ms.
+
+### Turn 1 — Stage 1 — Understand
+
+gpt-6.2-sol / effort high / mode default; 431451 ms, 1059025 total tokens, 17 logged tool calls.
+
+- **promptExcerpt:** “Act as a senior frontend engineer, software testing specialist, product researcher and demanding technical advisor.”
+- **responseExcerpt:** “Frontend failure handling is worth testing, but fault injection alone is not a product differentiator.”
+- **skills:** brainstorming; write-page; verification-before-completion
+- **capabilities:** repository inspection; public source retrieval and synthesis; Markdown editing and validation
+- **commands:** git status; git remote -v
+- **testResults:** No runtime tests; research and document verification only
+- **commits:** 31507ed — later baseline, not created during Stage 1
+- **details:** See [Stage 1 evidence](../01-understand.md).
+
+### Turn 2 — Stage 2 — Plan
+
+gpt-6.2-sol / effort high / mode plan; 505273 ms, 2879485 total tokens, 21 logged tool calls.
+
+- **promptExcerpt:** “Read the existing Stage 1 research and evidence documents. Stage 1 has received human approval to proceed conditionally.”
+- **responseExcerpt:** “If user-target confinement cannot be verified, keep the release bundled-demo-only.”
+- **skills:** writing-plans (consulted); task-planning (consulted); playwright-e2e-testing (consulted); security-best-practices (consulted)
+- **capabilities:** repository inspection; upstream research; Markdown editing and validation; delegated plan review
+- **commands:** git rev-parse --show-toplevel; git remote -v
+- **testResults:** No runtime tests; documentation and plan review only
+- **commits:** 31507ed — later baseline, not created during Stage 2
+- **details:** See [Stage 2 evidence](../02-plan.md). Consulted skill names come from logged file reads, not evidence of full workflow execution.
+
+## delegated session a2f93eb9050cd79d
+
+Started 2026-12-17T13:20:29.192Z; last completed turn 2026-12-17T13:23:12.205Z. Elapsed: 163013 ms; completed turn time: 84341 ms.
+
+### Turn 1 — Stage 2 — delegated review
+
+gpt-6.2-sol / effort high / mode default; 59306 ms, 148023 total tokens, 4 logged tool calls.
+
+- **promptExcerpt:** unavailable
+- **responseExcerpt:** unavailable
+- **summary:** The reviewer flagged missing build handoffs and ambiguity between the healthy and missing-fault controls.
+- **capabilities:** read-only plan inspection
+- **commands:** Get-Content -Raw -LiteralPath (project plan and related records; private path omitted)
+- **skills:** writing-plans (consulted)
+- **testResults:** Documentation review only
+- **commits:** none
+
+### Turn 2 — Stage 2 — delegated re-review
+
+gpt-6.2-sol / effort high / mode default; 25035 ms, 113502 total tokens, 2 logged tool calls.
+
+- **promptExcerpt:** unavailable
+- **responseExcerpt:** “No remaining plan blockers; Stage 3 remains gated on human authorization.”
+- **summary:** The reviewer approved the clarified handoffs, control cases, and response hold.
+- **capabilities:** read-only inspection of revised plan
+- **skills:** unavailable
+- **testResults:** Documentation review only
+- **commits:** none
+
+## primary session d835beee914790dd
+
+Started 2026-12-17T13:38:39.219Z; last completed turn 2026-12-17T14:27:28.590Z. Elapsed: 2929371 ms; completed turn time: 1442938 ms.
+
+### Turn 1 — Stage 3 — Build M1
+
+gpt-6.3-astra / effort xhigh / mode default; 1145259 ms, 4185599 total tokens, 53 logged tool calls.
+
+- **promptExcerpt:** “Stage 2 has received human approval. You are authorized to begin Stage 3, but exclusively Milestone 1: Browser Execution Feasibility and Security.”
+- **responseExcerpt:** “Independent network confinement remains unverified, so user-supplied URLs are disabled.”
+- **skills:** brainstorming; writing-plans; executing-plans; typescript-setup; test-driven-development; security-best-practices; playwright-e2e-testing; systematic-debugging; verification-before-completion; commit
+- **capabilities:** PowerShell; patch editing; npm and TypeScript; Playwright and CDP; Windows process/token inspection; local Git
+- **commands:** npm.cmd ci --no-fund; npx.cmd --no-install playwright install chromium --only-shell; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:spike
+- **testResults:** First full suite: 15/17. After fixes and clean install: 19/19 on Windows 11, 37.948 s. Gateway held 752.01–755.63 ms for a configured 750 ms. Zero active job members after all 12 runs.
+- **commits:** 31507ed; f9a1872; 6b5f4f8; ba54c52
+- **details:** See [M1 commands, measured results and limitations](../03-build-m1.md).
+
+### Turn 2 — Unreviewed
+
+gpt-6.2-sol / effort medium / mode default; 297679 ms, 1843191 total tokens, 12 logged tool calls.
+
+## Unavailable or withheld
+
+- No reliable session-close event. Reported span ends at the last completed turn.
+- Logged model, effort and mode are runtime telemetry, not human confirmation.
+- Latest completed-turn counters; null means not logged. Cached and reasoning tokens are subsets.
+- Null means no reviewed stage attribution, excerpts, commands, tests, skills or commit linkage yet.
+- Incomplete turns are omitted from public rollups; their recorded dialogue may be retained privately.
+- Only project-root rollouts available on this machine; omitted or non-retained events cannot be recovered.
