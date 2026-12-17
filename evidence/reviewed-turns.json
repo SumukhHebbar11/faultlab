@@ -66,7 +66,9 @@
         "commands": [
           "Get-Content -Raw -LiteralPath (project plan and related records; private path omitted)"
         ],
-        "skills": ["writing-plans (consulted)"],
+        "skills": [
+          "writing-plans (consulted)"
+        ],
         "testResults": "Documentation review only",
         "commits": []
       },
@@ -125,6 +127,69 @@
           "ba54c52"
         ],
         "details": "See [M1 commands, measured results and limitations](../03-build-m1.md)."
+      },
+      {
+        "stage": "Stage 3 — Evidence collection",
+        "promptExcerpt": "Before proceeding with M2, establish a persistent Codex evidence collection system for FaultLab.",
+        "capabilities": [
+          "local session recovery",
+          "Node.js tests"
+        ],
+        "commands": [
+          "node scripts/collect-evidence.mjs",
+          "node --test scripts/collect-evidence.test.mjs"
+        ],
+        "testResults": "Recovered 3 project sessions covering 5 completed turns. Collector retained in M2.",
+        "commits": [
+          "2bf443f"
+        ]
+      }
+    ]
+  },
+  "2a113603bc7324a8": {
+    "turns": [
+      {
+        "stage": "Stage 3 — Build M2",
+        "promptExcerpt": "M1 has received human approval with the bundled-demo-only security restriction.",
+        "responseExcerpt": "M3 was not started. User-supplied target URLs remain disabled, and the M1 runner and security gates are unchanged.",
+        "skills": [
+          "brainstorming",
+          "writing-plans",
+          "vercel-react-best-practices",
+          "shadcn",
+          "ui-ux-pro-max",
+          "web-design-guidelines",
+          "test-driven-development",
+          "playwright-e2e-testing",
+          "systematic-debugging",
+          "verification-before-completion",
+          "commit"
+        ],
+        "capabilities": [
+          "PowerShell",
+          "patch editing",
+          "npm, TypeScript and Vite",
+          "Chromium, axe and screenshot inspection",
+          "local Git",
+          "evidence recovery"
+        ],
+        "commands": [
+          "npm.cmd ci --no-fund",
+          "npm.cmd run typecheck",
+          "npm.cmd run build",
+          "npm.cmd run test:unit",
+          "npm.cmd run test:spike",
+          "npm.cmd run test:e2e",
+          "node --test scripts/collect-evidence.test.mjs",
+          "node scripts/collect-evidence.mjs"
+        ],
+        "testResults": "Windows 11: typecheck and build passed, 11 contracts, 19 spike, 6 E2E, 1 collector test passed. No axe violations in 16 scans.",
+        "commits": [
+          "2bf443f",
+          "01388a6",
+          "39a2f82"
+        ],
+        "details": "See [M2 commands, results and limitations](../03-build-m2.md)."
       }
     ]
   }

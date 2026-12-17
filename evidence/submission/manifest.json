@@ -764,7 +764,327 @@
               "tool": "exec"
             }
           ],
-          "reviewed": null
+          "reviewed": {
+            "stage": "Stage 3 — Evidence collection",
+            "promptExcerpt": "Before proceeding with M2, establish a persistent Codex evidence collection system for FaultLab.",
+            "capabilities": [
+              "local session recovery",
+              "Node.js tests"
+            ],
+            "commands": [
+              "node scripts/collect-evidence.mjs",
+              "node --test scripts/collect-evidence.test.mjs"
+            ],
+            "testResults": "Recovered 3 project sessions covering 5 completed turns. Collector retained in M2.",
+            "commits": [
+              "2bf443f"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "2a113603bc7324a8",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-17T14:33:33.407Z",
+      "lastCompletedAt": "2026-12-17T15:12:26.153Z",
+      "elapsedThroughLastCompletedTurnMs": 2332746,
+      "activeCompletedTurnMs": 2332560,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-17T14:33:33.852Z",
+          "completedAt": "2026-12-17T15:12:26.153Z",
+          "durationMs": 2332560,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 5633650,
+            "cached_input_tokens": 5503041,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 45640,
+            "reasoning_output_tokens": 11287,
+            "total_tokens": 5679290
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 5
+          },
+          "toolCallCounts": {
+            "exec": 43,
+            "other": 12
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-17T14:33:44.581Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:34:00.291Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:34:13.028Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:34:38.008Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:35:09.070Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:35:38.127Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:36:16.939Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:37:22.761Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:38:17.320Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:39:04.853Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:39:16.145Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:39:37.327Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:41:57.954Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T14:42:18.760Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:42:40.111Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:43:01.583Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:44:21.769Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T14:44:35.823Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:44:44.344Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:45:01.599Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T14:46:07.760Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:47:23.636Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:47:39.161Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:48:11.702Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:49:26.775Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:50:25.394Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:51:42.836Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T14:53:21.293Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:00:09.803Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:00:32.273Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:00:50.823Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:01:11.990Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:01:52.667Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:02:20.733Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:02:32.440Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:02:47.989Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:03:22.708Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:03:40.041Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:03:55.516Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:04:16.390Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:04:30.385Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:04:49.648Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:05:30.822Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:06:52.688Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:07:11.286Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:07:33.944Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:08:11.373Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:08:19.254Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:08:50.689Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:09:10.192Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:09:25.604Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:10:54.270Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:11:07.634Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-17T15:11:21.407Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-17T15:11:52.505Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 3 — Build M2",
+            "promptExcerpt": "M1 has received human approval with the bundled-demo-only security restriction.",
+            "responseExcerpt": "M3 was not started. User-supplied target URLs remain disabled, and the M1 runner and security gates are unchanged.",
+            "skills": [
+              "brainstorming",
+              "writing-plans",
+              "vercel-react-best-practices",
+              "shadcn",
+              "ui-ux-pro-max",
+              "web-design-guidelines",
+              "test-driven-development",
+              "playwright-e2e-testing",
+              "systematic-debugging",
+              "verification-before-completion",
+              "commit"
+            ],
+            "capabilities": [
+              "PowerShell",
+              "patch editing",
+              "npm, TypeScript and Vite",
+              "Chromium, axe and screenshot inspection",
+              "local Git",
+              "evidence recovery"
+            ],
+            "commands": [
+              "npm.cmd ci --no-fund",
+              "npm.cmd run typecheck",
+              "npm.cmd run build",
+              "npm.cmd run test:unit",
+              "npm.cmd run test:spike",
+              "npm.cmd run test:e2e",
+              "node --test scripts/collect-evidence.test.mjs",
+              "node scripts/collect-evidence.mjs"
+            ],
+            "testResults": "Windows 11: typecheck and build passed, 11 contracts, 19 spike, 6 E2E, 1 collector test passed. No axe violations in 16 scans.",
+            "commits": [
+              "2bf443f",
+              "01388a6",
+              "39a2f82"
+            ],
+            "details": "See [M2 commands, results and limitations](../03-build-m2.md)."
+          }
         }
       ]
     }

@@ -78,9 +78,32 @@ gpt-6.3-astra / effort xhigh / mode default; 1145259 ms, 4185599 total tokens, 5
 - **commits:** 31507ed; f9a1872; 6b5f4f8; ba54c52
 - **details:** See [M1 commands, measured results and limitations](../03-build-m1.md).
 
-### Turn 2 — Unreviewed
+### Turn 2 — Stage 3 — Evidence collection
 
 gpt-6.2-sol / effort medium / mode default; 297679 ms, 1843191 total tokens, 12 logged tool calls.
+
+- **promptExcerpt:** Before proceeding with M2, establish a persistent Codex evidence collection system for FaultLab.
+- **capabilities:** local session recovery; Node.js tests
+- **commands:** node scripts/collect-evidence.mjs; node --test scripts/collect-evidence.test.mjs
+- **testResults:** Recovered 3 project sessions covering 5 completed turns. Collector retained in M2.
+- **commits:** 2bf443f
+
+## primary session 2a113603bc7324a8
+
+Started 2026-12-17T14:33:33.407Z; last completed turn 2026-12-17T15:12:26.153Z. Elapsed: 2332746 ms; completed turn time: 2332560 ms.
+
+### Turn 1 — Stage 3 — Build M2
+
+gpt-6.2-sol / effort high / mode default; 2332560 ms, 5679290 total tokens, 55 logged tool calls.
+
+- **promptExcerpt:** M1 has received human approval with the bundled-demo-only security restriction.
+- **responseExcerpt:** M3 was not started. User-supplied target URLs remain disabled, and the M1 runner and security gates are unchanged.
+- **skills:** brainstorming; writing-plans; vercel-react-best-practices; shadcn; ui-ux-pro-max; web-design-guidelines; test-driven-development; playwright-e2e-testing; systematic-debugging; verification-before-completion; commit
+- **capabilities:** PowerShell; patch editing; npm, TypeScript and Vite; Chromium, axe and screenshot inspection; local Git; evidence recovery
+- **commands:** npm.cmd ci --no-fund; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:spike; npm.cmd run test:e2e; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** Windows 11: typecheck and build passed, 11 contracts, 19 spike, 6 E2E, 1 collector test passed. No axe violations in 16 scans.
+- **commits:** 2bf443f; 01388a6; 39a2f82
+- **details:** See [M2 commands, results and limitations](../03-build-m2.md).
 
 ## Unavailable or withheld
 
