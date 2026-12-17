@@ -55,7 +55,7 @@ async function confirm(fault: Fault, request: Request, attempt: Attempt): Promis
 
 type Hooks = {
   fail: (reason: Reason) => void, snapshot: () => void,
-  holding: (ready: number) => void, released: () => void
+  holding: (ready: number) => void, released: () => void, applied: (match: number) => void
 }
 
 export async function monitor(context: BrowserContext, page: Page, origin: string, proxy: Gateway,
@@ -108,7 +108,10 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
   async function forward(route: Route, attempt?: Attempt) {
     const request = route.request()
     const hold = attempt && fault.kind === 'responseDelay' ? {
-      ms: fault.ms, times: attempt, onReady: () => hooks.holding(attempt.ready), onRelease: hooks.released
+      ms: fault.ms, times: attempt, onReady: () => {
+        hooks.applied(attempt.match)
+        hooks.holding(attempt.ready)
+      }, onRelease: hooks.released
     } : undefined
     const marker = proxy.issue(request.method(), request.url(), hold)
     await route.continue({ headers: { ...request.headers(), 'x-faultlab': marker } })
@@ -123,6 +126,7 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
       headers: { 'cache-control': 'no-store' },
       body: fault.kind === 'httpError' ? errorBody : Buffer.from(fault.body)
     })
+    if (fault.kind !== 'responseDelay') hooks.applied(attempt.match)
     const proof = await confirm(fault, route.request(), attempt)
     if (!proof) return hooks.fail('FAULT_PROOF_FAILED')
     evidence.faults.push(proof)
@@ -148,7 +152,7 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
       return forward(route).catch(() => hooks.fail('SETUP_FAILED'))
     }
     matched++
-    hooks.snapshot()
+    if (matched <= rule.expectedMatches + 1) hooks.snapshot()
     if (matched > rule.expectedMatches) {
       denied.add(request)
       hooks.fail('EXTRA_MATCHES')

@@ -148,10 +148,16 @@ export const evidenceSchema = z.strictObject({
 )
 
 const eventFields = { schemaVersion, runId: id, seq: z.int().positive(), at: offset }
+export const runActivitySchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('browserReady') }),
+  z.strictObject({ kind: z.literal('stepStarted'), stepId: stepIdSchema }),
+  z.strictObject({ kind: z.literal('faultApplied'), match: expectedMatchesSchema }),
+])
 export const runEventSchema = versioned(z.discriminatedUnion('type', [
   z.strictObject({ ...eventFields, type: z.literal('snapshot'), data: runManifestSchema }),
   z.strictObject({ ...eventFields, type: z.literal('phase'), data: z.strictObject({ phase: activePhase, cancelRequested: z.boolean() }) }),
   z.strictObject({ ...eventFields, type: z.literal('step'), data: stepObservationSchema }),
+  z.strictObject({ ...eventFields, type: z.literal('activity'), data: runActivitySchema }),
   z.strictObject({ ...eventFields, type: z.literal('fault'), data: faultCountsSchema }),
   z.strictObject({ ...eventFields, type: z.literal('warning'), data: z.strictObject({ code: evidenceWarning }) }),
   z.strictObject({ ...eventFields, type: z.literal('terminal'), data: finishedRun }),

@@ -5,25 +5,16 @@ import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/empty'
+export { ScenarioBuilder } from './scenario-builder'
+export { RunDetails } from './run-monitor'
+export { TestRuns } from './run-list'
 
 const placeholders = {
-  builder: {
-    description: 'Define a request, choose a fault, and specify what the browser should show.',
-    title: 'Scenario authoring isn’t available yet',
-    detail: 'The builder will guide you through the target, exact endpoint, fault, ordered steps, and required assertions.',
-    next: 'demo',
-  },
   library: {
     description: 'Browse saved scenarios and replay an exact revision.',
     title: 'No saved scenarios',
     detail: 'Saving and opening revisions isn’t connected yet. Editing a saved scenario will create a new revision without changing earlier runs.',
     next: 'builder',
-  },
-  runs: {
-    description: 'Follow execution and review completed test runs.',
-    title: 'No test runs',
-    detail: 'This console doesn’t start or store runs yet. Once connected, this is where you’ll find run progress and results.',
-    next: 'demo',
   },
   evidence: {
     description: 'Inspect what Chromium observed during a run.',
@@ -55,26 +46,9 @@ function FeaturePage({ destination }: { destination: keyof typeof placeholders }
   )
 }
 
-export function ScenarioBuilder() { return <FeaturePage destination="builder" /> }
 export function ScenarioLibrary() { return <FeaturePage destination="library" /> }
-export function TestRuns() { return <FeaturePage destination="runs" /> }
 export function EvidenceExplorer() { return <FeaturePage destination="evidence" /> }
 export function Comparison() { return <FeaturePage destination="comparison" /> }
-
-export function RunDetails() {
-  return (
-    <>
-      <PageHeader title="Run Details" description="Inspect the lifecycle and evidence for a specific test run." />
-      <Empty
-        icon={destinations.runs.icon}
-        title="Run details aren’t available yet"
-        description="The console isn’t connected to a run store. No verdict or evidence can be shown for this link."
-      >
-        <Button asChild variant="outline"><Link to={destinations.runs.path}>Back to Test Runs</Link></Button>
-      </Empty>
-    </>
-  )
-}
 
 export function DemoPlayground() {
   return (

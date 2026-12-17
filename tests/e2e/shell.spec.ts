@@ -53,7 +53,6 @@ test('every primary route navigates and reloads without console or network failu
   }
   for (const [path, heading] of [
     ['/scenarios/4cac450c-a38d-426a-9c80-21d8eadb162a/edit', 'Scenario Builder'],
-    ['/runs/e42fb703-ce91-4c21-9a6a-9d43eac4a845', 'Run Details'],
     ['/compare?left=one&right=two', 'Comparison'],
     ['/missing', 'Page Not Found'],
   ] as const) {

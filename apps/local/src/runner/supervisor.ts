@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { parseVerifiedRevision } from '../../../../packages/contracts/src/scenario.ts'
 import { runManifestSchema } from '../../../../packages/contracts/src/run.ts'
 import { command, event, scenarioInput, emptyEvidence, viewport, type Outcome, type Probe,
-  type ScenarioStart, type Snapshot } from './protocol.ts'
+  type Observation, type ScenarioStart, type Snapshot } from './protocol.ts'
 import { verdict, type Reason } from './verdict.ts'
 import { actionMs } from './steps.ts'
 
@@ -31,18 +31,25 @@ export function runScenario(input: unknown, signal?: AbortSignal) {
   return admit(input, signal)
 }
 
+type Admission = { runId: string, acceptedAt: string, observe: (observation: Observation) => void }
+export function runAdmittedScenario(input: unknown, signal: AbortSignal, admission: Admission) {
+  return admit(input, signal, undefined, admission)
+}
+
+export function runnerAvailable() { return !occupied }
+
 // Private integration harness: reuse M1's owned-process interruption probes.
 // Not part of a revision, IPC command, or accepted run input.
 export function interruptScenario(input: unknown, probe: Interruption) {
   return admit(input, undefined, probe)
 }
 
-async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption) {
+async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption, admission?: Admission) {
   const { revision, variant, buildLabel } = scenarioInput.parse(input)
-  const runId = randomUUID()
+  const runId = admission?.runId ?? randomUUID()
   const start: ScenarioStart = { kind: 'scenario', runId, revision, variant }
-  const acceptedAt = new Date().toISOString()
-  const result = await supervise(start, probe, signal)
+  const acceptedAt = admission?.acceptedAt ?? new Date().toISOString()
+  const result = await supervise(start, probe, signal, admission?.observe)
   const { snapshot, active, cleanupMs, released, version, reaped } = result
   const evidence = snapshot?.evidence ?? emptyEvidence(runId)
   const matched = snapshot?.matched ?? 0
@@ -59,7 +66,7 @@ async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption)
   }
   const manifest = runManifestSchema.parse({
     schemaVersion: 1, runId, revisionId: revision.revisionId, revisionDigest: revision.digest,
-    target: { kind: 'demo', variant }, buildLabel, versions: { runner: 'm3', browser: version || 'unavailable' },
+    target: { kind: 'demo', variant }, buildLabel, versions: { runner: admission ? 'm4' : 'm3', browser: version || 'unavailable' },
     viewport, timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
     capture: { screenshot: false, console: false }, faultCounts: { expected, matched, confirmed: evidence.faults.length },
     phase: 'finished', acceptedAt, finishedAt: new Date().toISOString(),
@@ -71,7 +78,8 @@ async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption)
     deniedConnections: snapshot?.deniedConnections ?? null } }
 }
 
-async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe, signal?: AbortSignal) {
+async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe, signal?: AbortSignal,
+  observe?: Admission['observe']) {
   if (occupied) throw new Error('busy or cleanup not verified')
   occupied = true
   if (start.kind === 'scenario') {
@@ -181,10 +189,12 @@ async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe,
           guard.stdin.write('crash\n')
         }
         break
+      case 'activity': break
       case 'released': released = true; break
       case 'finishing': cleanup(); break
       case 'done': outcome = msg.outcome; break
     }
+    observe?.(msg)
   })
 
   const [workerCode, guardCode] = await Promise.all([workerExit, guardExit])

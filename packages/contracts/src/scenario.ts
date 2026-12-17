@@ -28,7 +28,8 @@ export const faultSchema = z.discriminatedUnion('kind', [
 ]).readonly()
 
 const locatorText = z.string().min(1).max(120).refine((text) => text.trim().length > 0, 'Expected a non-blank locator.')
-const roles = z.enum(['alert', 'button', 'checkbox', 'combobox', 'heading', 'link', 'list', 'listitem', 'radio', 'region', 'status', 'tab', 'tabpanel', 'textbox'])
+export const locatorRoleSchema = z.enum(['alert', 'button', 'checkbox', 'combobox', 'heading', 'link', 'list', 'listitem', 'radio', 'region', 'status', 'tab', 'tabpanel', 'textbox'])
+const roles = locatorRoleSchema
 const roleLocator = z.strictObject({ kind: z.literal('role'), role: roles, name: locatorText })
 const testIdLocator = z.strictObject({ kind: z.literal('testId'), value: locatorText })
 export const locatorSchema = z.discriminatedUnion('kind', [roleLocator, testIdLocator]).readonly()
@@ -56,6 +57,7 @@ export const stepSchema = z.discriminatedUnion('kind', [
 
 export const scenarioContractSchema = z.strictObject({
   title: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(1024).optional(),
   target: demoTargetSchema,
   entryPath: pathname,
   rule: endpointRuleSchema,
@@ -98,7 +100,8 @@ function canonicalJson(value: CanonicalJson): string {
 
 /** Computes identity after validation and defaults. */
 export async function revisionDigest(contract: unknown): Promise<string> {
-  const bytes = new TextEncoder().encode(canonicalJson(scenarioContractSchema.parse(contract)))
+  const { description, ...required } = scenarioContractSchema.parse(contract)
+  const bytes = new TextEncoder().encode(canonicalJson(description === undefined ? required : { ...required, description }))
   const hash = await crypto.subtle.digest('SHA-256', bytes)
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }

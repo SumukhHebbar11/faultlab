@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { scenarioRevisionSchema } from '../../../../packages/contracts/src/scenario.ts'
-import { evidenceSchema, executionErrorReasonSchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
+import { evidenceSchema, executionErrorReasonSchema, runActivitySchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
 
 export const viewport = { width: 1280, height: 800 }
 export function emptyEvidence(runId: string): Evidence {
@@ -50,6 +50,7 @@ const snapshot = z.strictObject({
 export type Snapshot = z.infer<typeof snapshot>
 export const event = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('snapshot'), data: snapshot }),
+  z.strictObject({ kind: z.literal('activity'), data: runActivitySchema }),
   z.strictObject({ kind: z.literal('boot'), version: z.string().regex(/^\d+(\.\d+){3}$/),
     browser: z.int().positive(), renderer: z.int().positive(), launchMs: time }),
   z.strictObject({ kind: z.literal('holding'), hits: count, hit: time, ready: time }),

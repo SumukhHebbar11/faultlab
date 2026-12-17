@@ -14,7 +14,7 @@ export default defineConfig({
     serviceWorkers: 'block',
   },
   webServer: {
-    command: 'npm run preview -w @faultlab/web -- --port 4174',
+    command: 'npm run start -- 4174',
     url: baseURL,
     reuseExistingServer: false,
   },

@@ -29,6 +29,7 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
   } })
   const traffic = await monitor(context, page, site.origin, proxy, contract, evidence, {
     fail, snapshot,
+    applied: match => emit({ kind: 'activity', data: { kind: 'faultApplied', match } }),
     holding: ready => {
       snapshot()
       emit({ kind: 'holding', hits: site.hits.length, hit: site.hits[0]!, ready })
@@ -38,7 +39,10 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
   try {
     const document = await page.goto(site.origin + '/', { waitUntil: 'domcontentloaded', timeout: 10000 })
     if (document?.status() !== 200 || proxy.forwarded !== 1 || site.requests !== 1) fail('SETUP_FAILED')
-    if (!failure) await verify()
+    if (!failure) {
+      await verify()
+      emit({ kind: 'activity', data: { kind: 'browserReady' } })
+    }
     let failed = false
     for (const step of contract.steps) {
       if (stop.aborted || !browser.isConnected()) break
@@ -48,6 +52,7 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
         continue
       }
       const started = performance.now()
+      emit({ kind: 'activity', data: { kind: 'stepStarted', stepId: step.id } })
       const row = await executeStep(page, step, stop).catch(() => ({
         outcome: 'error', stepId: step.id, at: performance.now(),
         reason: stop.aborted ? (stop.reason === 'cancel' ? 'CANCELLED' : 'DEADLINE')

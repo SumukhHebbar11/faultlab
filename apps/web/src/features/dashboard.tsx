@@ -67,12 +67,12 @@ export function Dashboard() {
         <div className="activity-empty">
           <span className="feature-icon"><ArrowDown aria-hidden="true" /></span>
           <div>
-            <h3>No test runs yet</h3>
-            <p>Run execution isn’t connected to this workspace yet.</p>
+            <h3>Runs in this session</h3>
+            <p>Open Test Runs to resume monitoring or review a result. Restarting the controller clears temporary runs.</p>
           </div>
         </div>
       </section>
-      <p className="workspace-note"><CircleHelp aria-hidden="true" /> You can explore the console now. Running scenarios and saving evidence aren’t available yet.</p>
+      <p className="workspace-note"><CircleHelp aria-hidden="true" /> The bundled fixture is enabled. User-supplied targets and durable evidence are unavailable.</p>
     </>
   )
 }
