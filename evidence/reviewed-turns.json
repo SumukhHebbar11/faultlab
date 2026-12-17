@@ -193,6 +193,22 @@
       }
     ]
   },
+  "09efce53ce9f4d25": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 3 — Build M4",
+        "promptExcerpt": "M4: visual scenario builder, local REST and live execution monitor; bundled demo only.",
+        "responseExcerpt": "M4 was verified on Windows 11 and recommended a conditional go for bundled-demo-only M5.",
+        "skills": ["brainstorming", "writing-plans", "test-driven-development", "vercel-react-best-practices", "shadcn", "security-best-practices", "playwright-e2e-testing", "systematic-debugging", "verification-before-completion", "commit"],
+        "capabilities": ["PowerShell", "patch editing", "local REST and SSE", "Chromium, axe and screenshot inspection", "local Git", "evidence recovery"],
+        "commands": ["npm.cmd ci --no-fund", "npm.cmd audit --audit-level=high", "npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:integration", "npm.cmd run test:spike", "npm.cmd run test:e2e", "node --test scripts/collect-evidence.test.mjs"],
+        "testResults": "Windows 11: 18 unit, 25 integration, 19 spike, 16 E2E and 1 collector test passed; strict typecheck and production build passed. Same-revision broken to fixed demonstrated FAILED to PASSED with 1/1 real HTTP 503 proof on both.",
+        "commits": ["f2046da", "70dd2bf", "64bcc41"],
+        "details": "Recovered the completed M4 turn at the start of M5. See [M4 implementation and verification](../03-build-m4.md)."
+      }
+    ]
+  },
   "71194bc5b6596f6e": {
     "kind": "primary",
     "turns": [

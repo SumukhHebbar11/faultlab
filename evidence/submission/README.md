@@ -122,6 +122,23 @@ gpt-6.3-astra / effort high / mode default; 1076698 ms, 5252180 total tokens, 50
 - **commits:** 26989c7; 6fe89e1; 6fe32cc
 - **details:** Recovered the completed M3 turn at the start of M4. These are reviewed summaries, not verbatim transcript exports. See [M3 evidence](../03-build-m3.md).
 
+## primary session 09efce53ce9f4d25
+
+Started 2026-12-17T17:01:50.701Z; last completed turn 2026-12-17T17:35:47.926Z. Elapsed: 2037225 ms; completed turn time: 2037013 ms.
+
+### Turn 1 — Stage 3 — Build M4
+
+gpt-6.2-sol / effort high / mode default; 2037013 ms, 18426119 total tokens, 130 logged tool calls.
+
+- **promptExcerpt:** M4: visual scenario builder, local REST and live execution monitor; bundled demo only.
+- **responseExcerpt:** M4 was verified on Windows 11 and recommended a conditional go for bundled-demo-only M5.
+- **skills:** brainstorming; writing-plans; test-driven-development; vercel-react-best-practices; shadcn; security-best-practices; playwright-e2e-testing; systematic-debugging; verification-before-completion; commit
+- **capabilities:** PowerShell; patch editing; local REST and SSE; Chromium, axe and screenshot inspection; local Git; evidence recovery
+- **commands:** npm.cmd ci --no-fund; npm.cmd audit --audit-level=high; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; npm.cmd run test:e2e; node --test scripts/collect-evidence.test.mjs
+- **testResults:** Windows 11: 18 unit, 25 integration, 19 spike, 16 E2E and 1 collector test passed; strict typecheck and production build passed. Same-revision broken to fixed demonstrated FAILED to PASSED with 1/1 real HTTP 503 proof on both.
+- **commits:** f2046da; 70dd2bf; 64bcc41
+- **details:** Recovered the completed M4 turn at the start of M5. See [M4 implementation and verification](../03-build-m4.md).
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.
