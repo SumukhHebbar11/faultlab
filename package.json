@@ -2,17 +2,24 @@
   "name": "faultlab",
   "private": true,
   "type": "module",
-  "workspaces": ["apps/local"],
+  "workspaces": ["apps/local", "apps/web", "packages/contracts"],
   "engines": { "node": "24.18.0" },
   "packageManager": "npm@11.5.2",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "build": "tsc && node apps/local/src/runner/compile.ts",
+    "dev": "npm run dev -w @faultlab/web",
+    "preview": "npm run preview -w @faultlab/web",
+    "typecheck": "tsc --noEmit && npm run typecheck -w @faultlab/web",
+    "build": "tsc && node apps/local/src/runner/compile.ts && npm run build -w @faultlab/web",
+    "test:unit": "vitest run --root packages/contracts",
+    "test:e2e": "playwright test",
     "pretest:spike": "node apps/local/src/runner/compile.ts",
     "test:spike": "node --test --test-concurrency=1 apps/local/src/runner/*.test.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "24.19.5",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }

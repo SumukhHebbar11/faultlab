@@ -1,0 +1,11 @@
+{
+  "name": "@faultlab/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./scenario": "./src/scenario.ts",
+    "./run": "./src/run.ts",
+    "./settings": "./src/settings.ts"
+  },
+  "dependencies": { "zod": "4.6.7" }
+}
