@@ -6,7 +6,7 @@ From the repository root, with Node 24 and the local Codex logs:
 node scripts/collect-evidence.mjs
 ```
 
-This regenerates the submission pack's [manifest](./submission/manifest.json) and [session summary](./submission/README.md). Include the linked [research](./01-understand.md), [planning](./02-plan.md), [M1](./03-build-m1.md) and [M2](./03-build-m2.md) evidence when submitting. The output is not sent anywhere.
+This regenerates the submission pack's [manifest](./submission/manifest.json) and [session summary](./submission/README.md). Include the linked [research](./01-understand.md), [planning](./02-plan.md), [M1](./03-build-m1.md), [M2](./03-build-m2.md) and [M3](./03-build-m3.md) evidence when submitting. The output is not sent anywhere.
 
 ## After each task and milestone
 

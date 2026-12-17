@@ -8,7 +8,7 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | --- | --- | --- |
 | 1. Understand | Complete; human-approved Conditional GO | [Findings](./01-understand.md) · [Codex evidence](../evidence/01-understand.md) |
 | 2. Plan | Complete; human-approved | [Plan](./02-plan.md) · [Codex evidence](../evidence/02-plan.md) · [Contributor instructions](../AGENTS.md) |
-| 3. Build | M1 human-approved with demo-only restriction. M2 verified on Windows 11; M3 not started or authorized. | [M1: Browser feasibility and security](../evidence/03-build-m1.md) · [M2: React foundation and contracts](../evidence/03-build-m2.md) |
+| 3. Build | M1 and M2 human-approved. M3 verified on Windows 11, bundled demo only. M4 not authorized or started. | [M1: Browser feasibility and security](../evidence/03-build-m1.md) · [M2: React foundation and contracts](../evidence/03-build-m2.md) · [M3: Scenario engine](../evidence/03-build-m3.md) |
 | 4. Test | Not started | — |
 | 5. Review | Not started | — |
 | 6. Document | Not started | — |
@@ -27,3 +27,5 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 2026-12-17 | Windows 11 spike: 19/19 checks passed, including response hold, sandbox and job cleanup. Independent process egress unverified; keep user URLs disabled. | M1 recommendation: CONDITIONAL GO for demo-only M2, subject to human review |
 | 2026-12-17 | Approve M1 with the bundled-demo-only restriction and approve the Codex evidence collector. Authorize M2 only; no publication. | Human authorization |
 | 2026-12-17 | M2: React console and versioned shared contracts verified. Strict typecheck/build passed; 11 contract, 6 browser and 19 M1 spike tests passed. User target URLs remain disabled. | CONDITIONAL GO for demo-only M3, subject to separate human authorization |
+| 2026-12-17 | Approve M2 and authorize M3 exclusively. Keep bundled demo and exact GET only; assess other methods without implementing them. Local commits only. | Human authorization |
+| 2026-12-17 | M3: verified four correlated faults, bounded steps, immutable replay, negative controls and lifecycle cleanup. Typecheck/build passed; 18 unit, 23 integration, 19 spike, 6 shell E2E and 1 collector tests passed. Independent egress still unverified. | CONDITIONAL GO for demo-only M4, subject to separate human authorization |
