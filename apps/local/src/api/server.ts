@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
 import { chromium } from 'playwright'
 import { z } from 'zod'
@@ -12,6 +12,16 @@ import { ApiError, SessionRuns } from './runs.ts'
 const host = '127.0.0.1'
 const emptyQuery = z.strictObject({})
 const listQuery = z.strictObject({ cursor: z.uuid().optional() })
+
+function headlessChromiumInstalled() {
+  // The pinned Windows Playwright release uses one revision for full Chromium and
+  // the headless shell. The runner launches the shell even on an --only-shell install.
+  const chromiumDir = dirname(dirname(chromium.executablePath()))
+  const revision = /^chromium-(\d+)$/.exec(basename(chromiumDir))?.[1]
+  return process.platform === 'win32' && process.arch === 'x64' && !!revision && existsSync(join(
+    dirname(chromiumDir), `chromium_headless_shell-${revision}`, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe',
+  ))
+}
 
 export async function listen(port: number) {
   const app = express()
@@ -90,7 +100,7 @@ export async function listen(port: number) {
   const json = [requireJson, express.json({ limit: '192kb', inflate: false })]
   api.get('/capabilities', (_req, res) => {
     res.json({ targetPolicy: 'demoOnly', reason: 'Independent Chromium egress confinement is not verified.',
-      browser: chromium.name(), browserInstalled: existsSync(chromium.executablePath()),
+      browser: chromium.name(), browserInstalled: headlessChromiumInstalled(),
       limits: { activeRuns: 1, steps: 20, runMs: 60000, cleanupMs: 5000 }, storage: 'sessionMemory' })
   })
   api.post('/scenarios', ...json, async (req, res) => {

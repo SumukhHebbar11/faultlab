@@ -4,7 +4,7 @@
 
 ## Run it locally
 
-From the repository root on the pinned Windows x64 setup: `npm.cmd ci`, `npx.cmd playwright install chromium`, `npm.cmd run build`, then `npm.cmd start`. Open <http://127.0.0.1:4175/scenarios/new>. The production build is served by Express; the Vite-only preview does not provide execution. Runs and revisions are launch-local: up to 100 revisions, 50 retained runs, and 256 start intents. Restart clears them. The bundled fixture has exact `GET /data`; another syntactically valid path is useful as a missing-fault control, not another target.
+From the repository root on the pinned Windows x64 setup: `npm.cmd ci`, `npx.cmd playwright install chromium --only-shell`, `npm.cmd run build`, then `npm.cmd start`. Open <http://127.0.0.1:4175/scenarios/new>. The production build is served by Express; the Vite-only preview does not provide execution. Runs and revisions are launch-local: up to 100 revisions, 50 retained runs, and 256 start intents. Restart clears them. The bundled fixture has exact `GET /data`; another syntactically valid path is useful as a missing-fault control, not another target.
 
 ## What changed
 
@@ -32,10 +32,11 @@ Host: Windows 11 26H2 x64 build 26300.10253; Node 24.18.0, npm 11.5.2, TypeScrip
 | --- | --- |
 | `npm.cmd ci --no-fund` in a clean temporary workspace; `npm.cmd audit --audit-level=high` | Lockfile installation passed; audit reported 0 vulnerabilities. |
 | `npm.cmd run typecheck`; `npm.cmd run build` | Passed strict TypeScript, compiled controller/worker, Windows guardian and production web build. |
+| Authenticated `GET /api/v1/capabilities` on the restarted production console | A regression check first reproduced `browserInstalled: false` while the headless-only install was executing runs. After fixing detection, the API reported `browserInstalled: true`, `demoOnly`, and `sessionMemory`; the app responded HTTP 200 on `127.0.0.1:4175` only. |
 | `npm.cmd run test:unit` | 18/18 (11 shared contracts + 7 M3 engine). |
-| `npm.cmd run test:integration` | 25/25 (23 M3 runner + 2 local HTTP/SSE integration tests), 72.323 s. |
+| `npm.cmd run test:integration` | 25/25 (23 M3 runner + 2 local HTTP/SSE integration tests), 73.750 s in the final headless-detection sweep. |
 | `node --test --test-name-pattern="healthy response plus" dist/apps/local/src/runner/scenario.integration.js` | 1/1 compiled negative control; `INCONCLUSIVE`, 0/1 confirmed. |
-| `npm.cmd run test:spike` | 19/19 M1 browser and gateway checks, 36.163 s; sampled browser/renderer integrity 8192/0, no owned job processes left, and no denied-site connections. |
+| `npm.cmd run test:spike` | 19/19 M1 browser and gateway checks, 37.564 s in the final sweep; sampled browser/renderer integrity 8192/0, no owned job processes left, and no denied-site connections. |
 | `npm.cmd run test:e2e` | 16/16 (6 M2 shell + 10 M4), around 1.2 min, Chromium, zero retries. |
 | `node --test scripts/collect-evidence.test.mjs` | 1/1. |
 | `node scripts/collect-evidence.mjs` | Regenerated five completed sessions, including reviewed M3. The M4 turn was still active. |

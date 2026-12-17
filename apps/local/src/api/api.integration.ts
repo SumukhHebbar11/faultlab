@@ -24,6 +24,9 @@ test('rejects unrelated origins, invalid bodies and unknown run IDs', async () =
     assert.equal(bootstrap.status, 200)
     const { token } = await bootstrap.json()
     const headers = { 'X-FaultLab-Token': token, 'Content-Type': 'application/json', Origin: app.origin }
+    const capabilities = await fetch(base + '/capabilities', { headers })
+    assert.equal(capabilities.status, 200)
+    assert.equal((await capabilities.json()).browserInstalled, true, 'the pinned headless-only install is runnable')
     const run = '/runs/' + randomUUID()
     for (const [method, url] of [['POST', '/runs'], ['POST', run + '/cancel'], ['GET', run + '/events']] as const) {
       const result = await fetch(base + url, { method, headers: { ...headers, Origin: 'http://127.0.0.1:9999', 'Sec-Fetch-Site': 'same-site' } })
