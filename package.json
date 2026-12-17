@@ -11,7 +11,7 @@
     "preview": "npm run preview -w @faultlab/web",
     "typecheck": "tsc --noEmit && npm run typecheck -w @faultlab/web",
     "build": "tsc && node apps/local/src/runner/compile.ts && npm run build -w @faultlab/web",
-    "test:unit": "vitest run --root packages/contracts && vitest run --root apps/local src/runner/engine.spec.ts",
+    "test:unit": "vitest run --root packages/contracts && vitest run --root apps/local src/runner/engine.spec.ts src/runner/evidence.spec.ts",
     "pretest:integration": "node apps/local/src/runner/compile.ts",
     "test:integration": "node --test --test-concurrency=1 apps/local/src/runner/scenario.integration.ts apps/local/src/api/api.integration.ts",
     "test:e2e": "playwright test",

@@ -7,6 +7,61 @@ import { runEventSchema } from '../../../../packages/contracts/src/run.ts'
 import { parseVerifiedRevision, revisionDigest } from '../../../../packages/contracts/src/scenario.ts'
 import { listen } from './server.ts'
 
+test('serves run-bound evidence and exports only sanitized fixed-field data', { timeout: 40000 }, async () => {
+  const app = await listen(0)
+  try {
+    const base = app.origin + '/api/v1'
+    const { token } = await (await fetch(base + '/session', { headers: { 'Sec-Fetch-Site': 'same-origin' } })).json()
+    const headers = { 'X-FaultLab-Token': token, 'Content-Type': 'application/json', Origin: app.origin }
+    const post = (path: string, body: unknown) => fetch(base + path, { method: 'POST', headers, body: JSON.stringify(body) })
+    const get = (path: string) => fetch(base + path, { headers })
+    const contract = {
+      title: 'private-label', entryPath: '/', target: { kind: 'demo' },
+      rule: { method: 'GET', pathname: '/data', expectedMatches: 1 }, fault: { kind: 'httpError', status: 503 },
+      steps: [
+        { id: 'fill', kind: 'fill', locator: { kind: 'testId', value: 'memo' }, value: 'private-synthetic-value' },
+        { id: 'load', kind: 'click', locator: { kind: 'role', role: 'button', name: 'Query' } },
+        { id: 'recovery', kind: 'textEquals', locator: { kind: 'testId', value: 'recovery' }, expected: 'Try again', timeoutMs: 350 },
+      ],
+    }
+    const { revision } = await (await post('/scenarios', { contract })).json()
+    async function run(variant: string) {
+      const response = await post('/runs', { revisionId: revision.revisionId, variant, buildLabel: 'private-build', clientRequestId: randomUUID() })
+      assert.equal(response.status, 202)
+      const { runId } = await response.json()
+      await (await get(`/runs/${runId}/events`)).text()
+      return runId as string
+    }
+    const left = await run('broken')
+    const right = await run('fixed')
+    const leftReport = await (await get(`/runs/${left}/evidence`)).json()
+    const rightReport = await (await get(`/runs/${right}/evidence`)).json()
+    const shot = leftReport.evidence.screenshot
+    assert.equal(shot.stepId, 'recovery')
+    assert.notEqual(shot.evidenceId, rightReport.evidence.screenshot.evidenceId)
+    const endpoint = `/runs/${left}/evidence/${shot.evidenceId}`
+    assert.equal((await fetch(base + endpoint)).status, 403)
+    assert.equal((await fetch(base + endpoint, { headers: { ...headers, Origin: 'http://127.0.0.1:9999' } })).status, 403)
+    assert.equal((await get(`/runs/${right}/evidence/${shot.evidenceId}`)).status, 404)
+    assert.equal((await get(`/runs/${left}/evidence/%2e%2e%2fpackage.json`)).status, 400)
+    const png = await get(endpoint)
+    assert.equal(png.headers.get('Content-Type'), 'image/png')
+    assert.equal(png.headers.get('Cache-Control'), 'no-store')
+    const bytes = Buffer.from(await png.arrayBuffer())
+    assert.equal(bytes.byteLength, shot.bytes)
+    assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a')
+    const pair = `?left=${left}&right=${right}`
+    assert.equal((await (await get('/compare' + pair)).json()).result.outcome, 'fixVerified')
+    const exported = await get('/compare/export' + pair)
+    assert.match(exported.headers.get('Content-Disposition') ?? '', /attachment/)
+    const json = await exported.text()
+    assert.doesNotMatch(json, /private-label|private-build|private-synthetic-value|query-secret|fixture=synthetic/)
+    assert.equal(JSON.parse(json).result.outcome, 'fixVerified')
+  } finally {
+    await app.close()
+  }
+})
+
 test('rejects unrelated origins, invalid bodies and unknown run IDs', async () => {
   const app = await listen(0)
   const base = app.origin + '/api/v1'

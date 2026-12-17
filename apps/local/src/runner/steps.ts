@@ -7,12 +7,16 @@ import { safeText, type Reason } from './verdict.ts'
 export const actionMs = 3000
 const normalize = (text: string) => text.trim().replace(/\s+/g, ' ')
 
+export function stepLocator(page: Page, step: Step) {
+  const spec = step.locator
+  return spec.kind === 'testId' ? page.getByTestId(spec.value)
+    : page.getByRole(spec.role, { name: spec.name, exact: true })
+}
+
 export async function executeStep(page: Page, step: Step, stop: AbortSignal): Promise<StepObservation> {
   const stepId = step.id
   const error = (reason: Reason): StepObservation => ({ stepId, at: performance.now(), outcome: 'error', reason })
-  const spec = step.locator
-  const locator = spec.kind === 'testId' ? page.getByTestId(spec.value)
-    : page.getByRole(spec.role, { name: spec.name, exact: true })
+  const locator = stepLocator(page, step)
   const deadline = performance.now() + ('timeoutMs' in step ? step.timeoutMs : actionMs)
   const remaining = () => Math.max(1, Math.ceil(deadline - performance.now()))
   let observed = 'absent'

@@ -1,12 +1,12 @@
 import { fork, spawn, type ChildProcess } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { release, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { randomUUID } from 'node:crypto'
 import { parseVerifiedRevision } from '../../../../packages/contracts/src/scenario.ts'
 import { runManifestSchema } from '../../../../packages/contracts/src/run.ts'
-import { command, event, scenarioInput, emptyEvidence, viewport, type Outcome, type Probe,
+import { artifactEvent, capture, command, event, scenarioInput, emptyEvidence, viewport, type Artifact, type Outcome, type Probe,
   type Observation, type ScenarioStart, type Snapshot } from './protocol.ts'
 import { verdict, type Reason } from './verdict.ts'
 import { actionMs } from './steps.ts'
@@ -37,6 +37,7 @@ export function runAdmittedScenario(input: unknown, signal: AbortSignal, admissi
 }
 
 export function runnerAvailable() { return !occupied }
+export const environment = { platform: process.platform, release: release(), arch: process.arch, node: process.version }
 
 // Private integration harness: reuse M1's owned-process interruption probes.
 // Not part of a revision, IPC command, or accepted run input.
@@ -47,11 +48,19 @@ export function interruptScenario(input: unknown, probe: Interruption) {
 async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption, admission?: Admission) {
   const { revision, variant, buildLabel } = scenarioInput.parse(input)
   const runId = admission?.runId ?? randomUUID()
-  const start: ScenarioStart = { kind: 'scenario', runId, revision, variant }
+  const start: ScenarioStart = { kind: 'scenario', runId, revision, variant,
+    acceptedEpoch: performance.timeOrigin + performance.now() }
   const acceptedAt = admission?.acceptedAt ?? new Date().toISOString()
   const result = await supervise(start, probe, signal, admission?.observe)
   const { snapshot, active, cleanupMs, released, version, reaped } = result
   const evidence = snapshot?.evidence ?? emptyEvidence(runId)
+  const artifact = result.artifact && evidence.screenshot?.evidenceId === result.artifact.evidenceId &&
+    evidence.screenshot.bytes === result.artifact.bytes.length ? result.artifact : undefined
+  if (evidence.screenshot && !artifact) {
+    evidence.screenshot = null
+    if (evidence.captureStatus) evidence.captureStatus.screenshot = 'failed'
+    if (!evidence.warnings.includes('SCREENSHOT_UNAVAILABLE')) evidence.warnings.push('SCREENSHOT_UNAVAILABLE')
+  }
   const matched = snapshot?.matched ?? 0
   const expected = revision.contract.rule.expectedMatches
   const reason: Reason | undefined = signal?.aborted || result.reason === 'cancel' ? 'CANCELLED'
@@ -66,14 +75,14 @@ async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption,
   }
   const manifest = runManifestSchema.parse({
     schemaVersion: 1, runId, revisionId: revision.revisionId, revisionDigest: revision.digest,
-    target: { kind: 'demo', variant }, buildLabel, versions: { runner: admission ? 'm4' : 'm3', browser: version || 'unavailable' },
+    target: { kind: 'demo', variant }, buildLabel, versions: { runner: 'm5', browser: version || 'unavailable' }, environment,
     viewport, timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
-    capture: { screenshot: false, console: false }, faultCounts: { expected, matched, confirmed: evidence.faults.length },
+    capture, faultCounts: { expected, matched, confirmed: evidence.faults.length },
     phase: 'finished', acceptedAt, finishedAt: new Date().toISOString(),
     verdict: verdict(revision.contract, matched, evidence.faults, evidence.steps, reason)
   })
   if (manifest.phase !== 'finished') throw new Error('invalid terminal manifest')
-  return { manifest, evidence, diagnostics: { active, cleanupMs, released, reaped,
+  return { manifest, evidence, artifact, diagnostics: { active, cleanupMs, released, reaped,
     hits: snapshot?.hits ?? null, firstHit: snapshot?.firstHit ?? 0, forwarded: snapshot?.forwarded ?? null,
     deniedConnections: snapshot?.deniedConnections ?? null } }
 }
@@ -93,7 +102,7 @@ async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe,
   const { SystemRoot, LOCALAPPDATA, USERPROFILE } = process.env
   const script = import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js'
   const worker = fork(new URL(script, import.meta.url), [], {
-    execArgv: [], windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+    execArgv: [], windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'], serialization: 'advanced',
     env: { SystemRoot, LOCALAPPDATA, USERPROFILE, TEMP: temp, TMP: temp }
   })
   const workerExit = closed(worker)
@@ -104,6 +113,8 @@ async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe,
   let interrupted: 'cancel' | 'timeout' | undefined
   let outcome: Outcome | undefined
   let snapshot: Snapshot | undefined
+  let artifact: Artifact | undefined
+  let receivedArtifact = false
   let partial: { hits: number, hit: number, ready: number } | undefined
   let released = false
   let cleanupStart = 0
@@ -161,6 +172,15 @@ async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe,
     } else fail(/^error -?\d+$/.test(line) ? line : 'guardian protocol')
   })
   worker.on('message', data => {
+    if (data && typeof data === 'object' && 'kind' in data && data.kind === 'artifact') {
+      // Optional capture must never turn a sound verdict into an error. Only
+      // the first bounded PNG from the owned worker for this run is admissible.
+      if (receivedArtifact) return
+      receivedArtifact = true
+      const parsed = artifactEvent.safeParse(data)
+      if (start.kind === 'scenario' && parsed.success && parsed.data.runId === start.runId) artifact = parsed.data
+      return
+    }
     const parsed = event.safeParse(data)
     if (!parsed.success) return fail('invalid observation')
     const msg = parsed.data
@@ -221,5 +241,5 @@ async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe,
     }
     if (workerCode !== 0 || !outcome) outcome = { reason: 'workerCrash' }
   }
-  return { ...outcome, snapshot, version, launchMs, holding, partial, released, integrity, renderer, total, active, reaped, cleanupMs }
+  return { ...outcome, snapshot, artifact, version, launchMs, holding, partial, released, integrity, renderer, total, active, reaped, cleanupMs }
 }

@@ -8,6 +8,8 @@ import { Empty } from '@/components/ui/empty'
 export { ScenarioBuilder } from './scenario-builder'
 export { RunDetails } from './run-monitor'
 export { TestRuns } from './run-list'
+export { EvidenceExplorer } from './evidence-explorer'
+export { Comparison } from './comparison'
 
 const placeholders = {
   library: {
@@ -15,18 +17,6 @@ const placeholders = {
     title: 'No saved scenarios',
     detail: 'Saving and opening revisions isn’t connected yet. Editing a saved scenario will create a new revision without changing earlier runs.',
     next: 'builder',
-  },
-  evidence: {
-    description: 'Inspect what Chromium observed during a run.',
-    title: 'No evidence to inspect',
-    detail: 'Completed runs will link to fault proof, assertion outcomes, and available network, console, and screenshot evidence.',
-    next: 'runs',
-  },
-  comparison: {
-    description: 'Compare outcomes from two runs of the same saved revision.',
-    title: 'No runs to compare',
-    detail: 'Comparison will require two completed runs with identical revision identity and digest. A missing fault won’t count as a verified fix.',
-    next: 'runs',
   },
 } as const
 
@@ -47,8 +37,6 @@ function FeaturePage({ destination }: { destination: keyof typeof placeholders }
 }
 
 export function ScenarioLibrary() { return <FeaturePage destination="library" /> }
-export function EvidenceExplorer() { return <FeaturePage destination="evidence" /> }
-export function Comparison() { return <FeaturePage destination="comparison" /> }
 
 export function DemoPlayground() {
   return (

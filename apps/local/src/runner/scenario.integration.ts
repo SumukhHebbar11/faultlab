@@ -15,6 +15,22 @@ const hold = { kind: 'responseDelay', ms: 5000 } as const
 const unavailable = '503:{"error":"unavailable"}'
 const healthy = '200:{"count":1}'
 
+test('keeps real fixture evidence with the terminal assertion and joins HTTP proof to its request', async () => {
+  const input = await scenario(http, [click('Emit diagnostics', 'diagnostics'), click('Query'),
+    { ...text('recovery', 'Try again', 'recovery'), timeoutMs: 350 }])
+  const result = await runScenario({ ...input, variant: 'broken' })
+  assert.equal(result.manifest.verdict.kind, 'FAILED')
+  assert.equal(result.evidence.screenshot?.stepId, 'recovery')
+  assert.ok(result.artifact?.bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')))
+  assert.ok(result.evidence.console.some(message => message.level === 'pageError' && message.message === 'Fixture diagnostic error.'))
+  assert.ok(result.evidence.console.some(message => message.level === 'warning' && message.message === '[redacted]'))
+  const row = result.evidence.network.find(row => row.outcome === 'http' && row.status === 503)
+  assert.equal(row?.correlation?.match, 1)
+  assert.equal(row?.correlation?.responseAt, result.evidence.faults[0]?.kind === 'httpError' ? result.evidence.faults[0].responseAt : -1)
+  assert.doesNotMatch(JSON.stringify(result.evidence), /query-secret|Bearer|fixture=synthetic|private fixture details/)
+  assert.equal(result.diagnostics.active, 0)
+})
+
 async function scenario(fault: Fault, steps: unknown[], expectedMatches = 1, pathname = '/data') {
   const contract = { title: 'Owned control', target: { kind: 'demo' }, entryPath: '/',
     rule: { method: 'GET', pathname, expectedMatches }, fault, steps }

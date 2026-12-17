@@ -39,6 +39,19 @@ export async function jsonApi<T>(path: string, schema: { parse: (input: unknown)
   return schema.parse(await (await authenticated(path, request)).json())
 }
 
+export async function blobApi(path: string, mime: string, limit: number, signal: AbortSignal) {
+  const response = await authenticated(path, { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]) })
+  const contentType = response.headers.get('Content-Type')?.split(';', 1)[0]
+  const size = Number(response.headers.get('Content-Length'))
+  if (contentType !== mime || !Number.isSafeInteger(size) || size <= 0 || size > limit) {
+    void response.body?.cancel()
+    throw new LocalApiError('INVALID_EVIDENCE', 'The controller returned an invalid evidence payload.')
+  }
+  const blob = await response.blob()
+  if (blob.size !== size) throw new LocalApiError('INVALID_EVIDENCE', 'The evidence download was incomplete.')
+  return blob
+}
+
 export async function streamRun(runId: string, cursor: number, signal: AbortSignal, onEvent: (event: RunEvent) => void,
   onConnected: () => void) {
   const idle = new AbortController()

@@ -7,7 +7,8 @@ const offset = z.number().min(0).max(65000)
 const httpStatus = z.int().min(100).max(599)
 const shortLabel = z.string().trim().min(1).max(120)
 const summary = normalizedText(512)
-const maxEvidenceBytes = 5 * 1024 ** 2
+export const maxEvidenceBytes = 5 * 1024 ** 2
+export const maxScreenshotBytes = 4 * 1024 ** 2
 
 export const runTargetSchema = z.strictObject({
   kind: z.literal('demo'),
@@ -45,6 +46,7 @@ const runFields = {
   target: runTargetSchema,
   buildLabel: shortLabel,
   versions: z.strictObject({ runner: shortLabel, browser: shortLabel }),
+  environment: z.strictObject({ platform: shortLabel, release: shortLabel, arch: shortLabel, node: shortLabel }).optional(),
   viewport: z.strictObject({ width: z.int().min(320).max(1920), height: z.int().min(320).max(1080) }),
   timeouts: z.strictObject({
     launchMs: z.int().min(1).max(10000),
@@ -79,6 +81,10 @@ const networkFields = {
   role: z.enum(['topFrame', 'subresource']),
   resourceType: z.enum(['document', 'fetch', 'xhr', 'script', 'stylesheet', 'image', 'font', 'other']),
   method: z.enum(['GET', 'HEAD', 'OTHER']),
+  correlation: z.strictObject({
+    request: z.int().positive(), startedAt: offset, responseAt: offset.optional(),
+    match: expectedMatchesSchema.optional(), stepId: stepIdSchema.optional(),
+  }).optional(),
   path: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('matched'), pathname }),
     z.strictObject({ kind: z.literal('masked') }),
@@ -89,7 +95,9 @@ export const networkRowSchema = z.discriminatedUnion('outcome', [
   z.strictObject({ ...networkFields, outcome: z.literal('http'), status: httpStatus }),
   z.strictObject({ ...networkFields, outcome: z.literal('transport'), failure: transportFailure }),
   z.strictObject({ ...networkFields, outcome: z.literal('denied') }),
-])
+]).refine(({ at, correlation }) => !correlation ||
+  correlation.startedAt <= (correlation.responseAt ?? at) && (correlation.responseAt ?? at) <= at,
+  'Network timestamps must follow request order.')
 
 // Indexed critical proof is stored separately so network truncation cannot drop it.
 const proofFields = { match: expectedMatchesSchema, at: offset }
@@ -128,15 +136,32 @@ export const stepObservationSchema = z.discriminatedUnion('outcome', [
 ])
 
 const evidenceWarning = z.enum(['SCREENSHOT_UNAVAILABLE', 'CONSOLE_UNAVAILABLE', 'NETWORK_TRUNCATED', 'CONSOLE_TRUNCATED', 'EVIDENCE_BUDGET_REACHED'])
-const screenshot = z.strictObject({ evidenceId: id, contentType: z.literal('image/png'), bytes: z.int().positive().max(maxEvidenceBytes) })
+export const screenshotSchema = z.strictObject({
+  evidenceId: id, contentType: z.literal('image/png'), bytes: z.int().positive().max(maxEvidenceBytes),
+  stepId: stepIdSchema.optional(), checkpointAt: offset.optional(),
+  startedAt: offset.optional(), finishedAt: offset.optional(),
+  checkpoint: z.enum(['requiredFailure', 'lastStep']).optional(),
+}).refine(({ stepId, checkpoint, checkpointAt, startedAt, finishedAt }) =>
+  [stepId, checkpoint, checkpointAt, startedAt, finishedAt].every(value => value === undefined) ||
+  (stepId !== undefined && checkpoint !== undefined && checkpointAt !== undefined && startedAt !== undefined &&
+    finishedAt !== undefined && checkpointAt <= startedAt && startedAt <= finishedAt), 'Invalid screenshot checkpoint.')
+export type Screenshot = z.infer<typeof screenshotSchema>
+export const consoleRowSchema = z.strictObject({
+  at: offset, level: z.enum(['warning', 'error', 'pageError']), message: summary,
+  stepId: stepIdSchema.optional(),
+})
 export const evidenceSchema = z.strictObject({
   schemaVersion,
   runId: id,
   network: z.array(networkRowSchema).max(200),
-  console: z.array(z.strictObject({ at: offset, level: z.enum(['warning', 'error']), message: summary })).max(100),
+  console: z.array(consoleRowSchema).max(100),
   steps: z.array(stepObservationSchema).max(20),
   faults: z.array(faultProofSchema).max(5),
-  screenshot: screenshot.nullable(),
+  screenshot: screenshotSchema.nullable(),
+  captureStatus: z.strictObject({
+    screenshot: z.enum(['unavailable', 'failed', 'limit', 'captured']),
+    console: z.enum(['unavailable', 'partial', 'complete']),
+  }).optional(),
   warnings: z.array(evidenceWarning).max(5),
   truncated: z.strictObject({ network: z.boolean(), console: z.boolean() }),
 }).refine(
@@ -145,6 +170,11 @@ export const evidenceSchema = z.strictObject({
 ).refine(
   (record) => new TextEncoder().encode(JSON.stringify(record)).byteLength + (record.screenshot?.bytes ?? 0) <= maxEvidenceBytes,
   'Evidence metadata and screenshot together must fit within 5 MiB.',
+).refine(
+  ({ captureStatus, screenshot, steps }) => (!captureStatus || (captureStatus.screenshot === 'captured') === !!screenshot) &&
+    (!screenshot?.stepId || steps.some(step => step.stepId === screenshot.stepId && step.at === screenshot.checkpointAt &&
+      (screenshot.checkpoint !== 'requiredFailure' || step.outcome === 'failed' && step.required))),
+  'Screenshot must refer to the recorded checkpoint.',
 )
 
 const eventFields = { schemaVersion, runId: id, seq: z.int().positive(), at: offset }

@@ -1,14 +1,17 @@
 import { Activity, ArrowRight, RotateCcw, Square } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { id as runIdSchema } from '../../../../packages/contracts/src/common.ts'
 import { runSnapshotSchema, startedRunSchema, type RunSnapshot, type StartRun } from '../../../../packages/contracts/src/api.ts'
-import type { FaultProof, RunEvent, RunManifest, Verdict } from '../../../../packages/contracts/src/run.ts'
+import type { RunEvent, RunManifest, Verdict } from '../../../../packages/contracts/src/run.ts'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { errorMessage, jsonApi, LocalApiError } from '@/lib/local-api'
 import { useRunConnection } from './run-connection'
 import { stepLabels, type Variant } from './scenario-draft'
+import { RunEvidence } from './evidence-explorer'
+import { proofLabel } from './evidence-ui'
 
 const phaseLabel = { accepted: 'Run accepted', preparing: 'Initializing Chromium', running: 'Running scenario', finalizing: 'Cleaning up owned processes', finished: 'Execution finished' }
 const verdictLabel = { PASSED: 'PASSED', FAILED: 'FAILED', INCONCLUSIVE: 'INCONCLUSIVE', EXECUTION_ERROR: 'EXECUTION ERROR' }
@@ -64,15 +67,6 @@ function eventLabel(event: RunEvent, steps: RunSnapshot['steps'], previous?: Run
   }
 }
 
-function proofLabel(proof: FaultProof) {
-  switch (proof.kind) {
-    case 'httpError': return `Chromium completed HTTP ${proof.status}.`
-    case 'responseDelay': return `The gateway held the ready response for ${Math.round(proof.releasedAt - proof.readyAt)} ms; Chromium completed HTTP ${proof.status}.`
-    case 'abort': return 'Chromium reported a transport failure with no HTTP response.'
-    case 'override': return `Chromium completed HTTP 200 (${proof.contentType}); the response bytes matched the override.`
-  }
-}
-
 export function RunDetails() {
   const { id } = useParams()
   return id ? <Monitor key={id} id={id} /> : null
@@ -80,6 +74,8 @@ export function RunDetails() {
 
 function Monitor({ id }: { id: string }) {
   const { state, connection, failure, refresh } = useRunConnection(id)
+  const [params] = useSearchParams()
+  const source = runIdSchema.safeParse(params.get('source')).data
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState('')
   const cancelRequest = useRef<AbortController | undefined>(undefined)
@@ -158,6 +154,7 @@ function Monitor({ id }: { id: string }) {
             </section>
           </aside>
         </div>
+        {finished && <RunEvidence id={id} source={source} />}
       </div>}
   </>
 }
@@ -201,7 +198,7 @@ function Replay({ manifest }: { manifest: Extract<RunManifest, { phase: 'finishe
     pending.current ??= { revisionId: manifest.revisionId, variant, buildLabel: variant, clientRequestId: crypto.randomUUID() }
     try {
       const { runId } = await jsonApi('/runs', startedRunSchema, request.signal, pending.current)
-      if (!request.signal.aborted) void navigate(`/runs/${runId}`)
+      if (!request.signal.aborted) void navigate(`/runs/${runId}?source=${manifest.runId}`)
     } catch (error) {
       if (!request.signal.aborted) setFailure(error instanceof LocalApiError && error.code === 'REVISION_NOT_FOUND'
         ? 'The revision is no longer available. Create a new scenario to run again.' : errorMessage(error))

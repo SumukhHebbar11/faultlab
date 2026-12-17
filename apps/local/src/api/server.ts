@@ -8,10 +8,13 @@ import { z } from 'zod'
 import { createScenarioSchema, startRunSchema } from '../../../../packages/contracts/src/api.ts'
 import { revisionDigest, scenarioRevisionSchema, type ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
 import { ApiError, SessionRuns } from './runs.ts'
+import { compareRuns } from '../../../../packages/contracts/src/comparison.ts'
+import { exportComparison, exportRun } from './evidence-export.ts'
 
 const host = '127.0.0.1'
 const emptyQuery = z.strictObject({})
 const listQuery = z.strictObject({ cursor: z.uuid().optional() })
+const comparisonQuery = z.strictObject({ left: z.uuid(), right: z.uuid() })
 
 function headlessChromiumInstalled() {
   // The pinned Windows Playwright release uses one revision for full Chromium and
@@ -39,6 +42,7 @@ export async function listen(port: number) {
   const expectedToken = Buffer.from(secret)
   const revisions = new Map<string, ScenarioRevision>()
   const runs = new SessionRuns()
+  const retention = setInterval(() => runs.prune(), 60000).unref()
   let revisionWrites = 0
   let changes = 0
   let windowEnds = performance.now() + 60000
@@ -47,7 +51,7 @@ export async function listen(port: number) {
   app.disable('x-powered-by')
   app.use((req, res, next) => {
     res.set({
-      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
       'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
       'Cross-Origin-Resource-Policy': 'same-origin',
     })
@@ -76,7 +80,7 @@ export async function listen(port: number) {
       }
       if (++changes > 120) throw new ApiError(429, 'RATE_LIMIT', 'Too many requests. Wait a minute and retry.')
     }
-    if (req.path !== '/runs' || req.method !== 'GET') emptyQuery.parse(req.query)
+    if (req.method !== 'GET' || !['/runs', '/compare', '/compare/export'].includes(req.path)) emptyQuery.parse(req.query)
     next()
   })
   api.get('/session', (req, res) => {
@@ -121,6 +125,7 @@ export async function listen(port: number) {
   })
   api.get('/runs', (req, res) => {
     const { cursor } = listQuery.parse(req.query)
+    runs.prune()
     const ids = [...runs.records.keys()].reverse()
     const start = cursor ? ids.indexOf(cursor) + 1 : 0
     if (cursor && !start) throw new ApiError(404, 'CURSOR_EXPIRED', 'Refresh the run list to resume from the latest results.')
@@ -128,6 +133,21 @@ export async function listen(port: number) {
     res.json({ runs: page.map(id => runs.get(id).summary()), nextCursor: ids.length > start + 25 ? page.at(-1) : null })
   })
   api.get('/runs/:id', (req, res) => { res.json(runs.get(z.uuid().parse(req.params.id)).snapshot()) })
+  api.get('/runs/:id/evidence', (req, res) => { res.json(runs.get(z.uuid().parse(req.params.id)).report()) })
+  api.get('/runs/:id/evidence/:evidenceId', (req, res) => {
+    const runId = z.uuid().parse(req.params.id)
+    const evidenceId = z.uuid().parse(req.params.evidenceId)
+    res.type('image/png').send(runs.get(runId).png(evidenceId))
+  })
+  api.get('/runs/:id/export', (req, res) => {
+    res.attachment('faultlab-run.json').json(exportRun(runs.get(z.uuid().parse(req.params.id)).report()))
+  })
+  api.get(['/compare', '/compare/export'], (req, res) => {
+    const { left, right } = comparisonQuery.parse(req.query)
+    const comparison = compareRuns(runs.get(left).report(), runs.get(right).report())
+    if (req.path === '/compare/export') res.attachment('faultlab-comparison.json').json(exportComparison(comparison))
+    else res.json(comparison)
+  })
   api.post('/runs/:id/cancel', ...json, (req, res) => {
     emptyQuery.parse(req.body)
     const run = runs.get(z.uuid().parse(req.params.id))
@@ -190,6 +210,7 @@ export async function listen(port: number) {
   app.use(errors)
   return { origin, close: async () => {
     closing = true
+    clearInterval(retention)
     await runs.stop()
     await new Promise<void>((done, reject) => {
       server.close(error => error ? reject(error) : done())

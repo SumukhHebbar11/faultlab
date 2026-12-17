@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { scenarioRevisionSchema } from '../../../../packages/contracts/src/scenario.ts'
-import { evidenceSchema, executionErrorReasonSchema, runActivitySchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
+import { evidenceSchema, executionErrorReasonSchema, maxScreenshotBytes, runActivitySchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
 
 export const viewport = { width: 1280, height: 800 }
-export function emptyEvidence(runId: string): Evidence {
+export const capture = { screenshot: true, console: true }
+export function emptyEvidence(runId: string): Evidence & { captureStatus: NonNullable<Evidence['captureStatus']> } {
   return { schemaVersion: 1, runId, network: [], console: [], steps: [], faults: [], screenshot: null,
-    warnings: [], truncated: { network: false, console: false } }
+    captureStatus: { screenshot: 'unavailable', console: 'unavailable' }, warnings: [],
+    truncated: { network: false, console: false } }
 }
 
 // Spike probes remain separate from the strictly demo-only scenario envelope.
@@ -18,7 +20,7 @@ export const scenarioInput = z.strictObject({
 })
 const scenarioStart = z.strictObject({
   kind: z.literal('scenario'), runId: z.uuid(), revision: scenarioInput.shape.revision,
-  variant: scenarioInput.shape.variant
+  variant: scenarioInput.shape.variant, acceptedEpoch: z.number().positive(),
 })
 export type ScenarioStart = z.infer<typeof scenarioStart>
 export const command = z.discriminatedUnion('kind', [
@@ -48,6 +50,13 @@ const snapshot = z.strictObject({
   evidence: evidenceSchema, matched: count, hits: count, firstHit: time, forwarded: count, deniedConnections: count,
 })
 export type Snapshot = z.infer<typeof snapshot>
+const png = Buffer.from('89504e470d0a1a0a', 'hex')
+export const artifactEvent = z.strictObject({
+  kind: z.literal('artifact'), runId: z.uuid(), evidenceId: z.uuid(),
+  bytes: z.instanceof(Buffer).refine(bytes => bytes.length > png.length && bytes.length <= maxScreenshotBytes &&
+    bytes.subarray(0, png.length).equals(png)),
+})
+export type Artifact = Omit<z.infer<typeof artifactEvent>, 'kind'>
 export const event = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('snapshot'), data: snapshot }),
   z.strictObject({ kind: z.literal('activity'), data: runActivitySchema }),
@@ -57,4 +66,4 @@ export const event = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['released', 'finishing']) }),
   z.strictObject({ kind: z.literal('done'), outcome })
 ])
-export type Observation = z.infer<typeof event>
+export type Observation = z.infer<typeof event> | z.infer<typeof artifactEvent>

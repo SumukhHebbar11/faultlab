@@ -113,6 +113,8 @@ test('an unmatched action produces EXECUTION ERROR and preserves skipped asserti
   await expect(verdict(page, 'EXECUTION ERROR')).toBeVisible({ timeout: 15000 })
   await expect(page.getByText('An action could not complete before its deadline.')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Result summary' })).toContainText('Skipped')
+  await page.getByRole('button', { name: 'Screenshot', exact: true }).press('Enter')
+  await expect(page.getByText('No screenshot is available for this run.')).toBeVisible()
 })
 
 for (const mode of ['abort', 'override'] as const) {

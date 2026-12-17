@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { id } from './common.ts'
-import { faultProofSchema, runEventSchema, runManifestSchema, runTargetSchema, stepObservationSchema } from './run.ts'
+import { evidenceSchema, faultProofSchema, runEventSchema, runManifestSchema, runTargetSchema, stepObservationSchema } from './run.ts'
 import { scenarioContractSchema, scenarioRevisionSchema, scenarioSchema, stepIdSchema } from './scenario.ts'
 
 export const sessionSchema = z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/) })
@@ -31,3 +31,10 @@ export const runSnapshotSchema = runSummarySchema.extend({
 export type RunSnapshot = z.infer<typeof runSnapshotSchema>
 export type RunSummary = z.infer<typeof runSummarySchema>
 export type StartRun = z.infer<typeof startRunSchema>
+
+export const runReportSchema = z.strictObject({
+  run: runSnapshotSchema,
+  evidence: evidenceSchema,
+}).refine(({ run, evidence }) => run.manifest.phase === 'finished' && run.manifest.runId === evidence.runId,
+  'Only a completed run may have an evidence report.')
+export type RunReport = z.infer<typeof runReportSchema>

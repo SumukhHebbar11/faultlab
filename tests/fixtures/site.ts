@@ -17,7 +17,8 @@ function page(sink: string, variant?: 'broken' | 'fixed') {
     <output id="result" data-testid="result"></output><output id="storage" data-testid="storage"></output>
     ${variant ? `<button id="query">Query</button><button id="xhr">XHR</button>
       <button id="twice">Twice</button><button id="stop">Stop request</button><button id="post">Post</button>
-      <button id="head">Head</button>
+      <button id="head">Head</button><button id="diagnostics">Emit diagnostics</button>
+      <button id="warning-burst">Emit warning burst</button>
       <input type="text" data-synthetic aria-label="Note" id="note"><textarea data-synthetic data-testid="memo"></textarea>
       <input type="password" data-testid="password"><input type="text" autocomplete="username" data-testid="username">
       <span hidden data-testid="hidden">Hidden</span><span data-testid="duplicate">A</span><span data-testid="duplicate">B</span>
@@ -40,11 +41,21 @@ function page(sink: string, variant?: 'broken' | 'fixed') {
         try {
           const res = await fetch(path, { method, signal: pending.signal })
           byId('result').textContent = res.status + ':' + await res.text()
-          if (!res.ok && ${variant === 'fixed'}) byId('recovery').textContent = 'Try again'
+          if (!res.ok && ${Boolean(variant)}) {
+            console.warn('Fixture received an HTTP error.')
+            if (${variant === 'fixed'}) byId('recovery').textContent = 'Try again'
+          }
         } catch { byId('result').textContent = 'transport' }
       }
       byId('load').onclick = () => load('/data')
       if (byId('query')) {
+        byId('diagnostics').onclick = () => {
+          console.warn('private fixture details: Bearer synthetic-only')
+          throw new Error('Fixture diagnostic error.')
+        }
+        byId('warning-burst').onclick = () => {
+          for (let i = 0; i < 105; i++) console.warn('Fixture diagnostic warning.')
+        }
         byId('query').onclick = () => load('/data?token=query-secret')
         byId('head').onclick = () => load('/data', 'HEAD')
         byId('twice').onclick = () => { load('/data'); load('/data?second') }

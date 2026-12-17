@@ -55,40 +55,59 @@ async function confirm(fault: Fault, request: Request, attempt: Attempt): Promis
 
 type Hooks = {
   fail: (reason: Reason) => void, snapshot: () => void,
-  holding: (ready: number) => void, released: () => void, applied: (match: number) => void
+  holding: (ready: number) => void, released: () => void, applied: (match: number) => void,
+  step: () => string | undefined,
 }
 
 export async function monitor(context: BrowserContext, page: Page, origin: string, proxy: Gateway,
   contract: ScenarioContract, evidence: Evidence, hooks: Hooks) {
   const { rule, fault } = contract
   const attempts = new Map<Request, Attempt>()
+  const chronology = new WeakMap<Request, NonNullable<Row['correlation']>>()
   const statuses = new WeakMap<Request, number>()
   const denied = new WeakSet<Request>()
   const pending: Promise<void>[] = []
   let collecting = true
   let initial = true
   let matched = 0
+  let requestCount = 0
+  let inFlight = 0
+
+  context.on('request', request => {
+    inFlight++
+    const stepId = hooks.step()
+    chronology.set(request, { request: ++requestCount, startedAt: performance.now(), ...(stepId && { stepId }) })
+  })
 
   context.on('response', response => {
+    const at = performance.now()
     statuses.set(response.request(), response.status())
+    const row = chronology.get(response.request())
+    if (row) row.responseAt = at
     const attempt = attempts.get(response.request())
     if (attempt) {
       attempt.response = response
-      attempt.responseAt = performance.now()
+      attempt.responseAt = at
     }
   })
   function terminal(request: Request, finished: boolean) {
+    if (chronology.has(request)) inFlight--
     const at = performance.now()
     const attempt = attempts.get(request)
     attempt?.terminal.resolve({ at, finished })
     if (!finished && !attempt && !denied.has(request) && collecting) hooks.fail('SETUP_FAILED')
     const resource = request.resourceType()
     const method = request.method()
+    const chronologyRow = chronology.get(request)
+    const correlation = chronologyRow && { ...chronologyRow, ...(attempt && { match: attempt.match }) }
+    let role: Row['role'] = 'subresource'
+    try { if (request.frame() === page.mainFrame()) role = 'topFrame' } catch { /* No frame was reported. */ }
     const base: Omit<Row, 'outcome'> = {
-      role: 'topFrame', at,
+      role, at,
       method: method === 'GET' || method === 'HEAD' ? method : 'OTHER',
       resourceType: resource === 'fetch' || resource === 'xhr' || resource === 'document' ? resource : 'other',
-      path: attempt ? { kind: 'matched', pathname: rule.pathname } : { kind: 'masked' }
+      path: attempt ? { kind: 'matched', pathname: rule.pathname } : { kind: 'masked' },
+      ...(correlation && { correlation }),
     }
     if (denied.has(request)) recordNetwork(evidence, { ...base, outcome: 'denied' })
     else if (!finished) recordNetwork(evidence, { ...base, outcome: 'transport',
@@ -167,6 +186,7 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
   })
   return {
     get matched() { return matched },
+    get inFlight() { return inFlight },
     async drain() {
       collecting = false
       await Promise.all(pending)
