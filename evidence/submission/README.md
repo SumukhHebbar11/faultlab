@@ -304,6 +304,22 @@ gpt-6.2-sol / effort high / mode default; 1184917 ms, 6559541 total tokens, 59 l
 - **commits:** 62130e0; 8ab88b3
 - **details:** Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links.
 
+## primary session 03d024806add689c
+
+Started 2026-12-18T14:26:10.828Z; last completed turn 2026-12-18T14:49:53.703Z. Elapsed: 1422875 ms; completed turn time: 1422731 ms.
+
+### Turn 1 — Stage 8 — Automate
+
+gpt-6.2-sol / effort high / mode default; 1422731 ms, 6535619 total tokens, 55 logged tool calls.
+
+- **summary:** Implemented and exercised Windows CI and read-only verification of the published source release. Hosted guardian-dependent checks remain blocked by the high-integrity runner; the v0.1.0 tag and product controls are unchanged.
+- **skills:** brainstorming; writing-plans; test-driven-development; skill-creator; systematic-debugging; commit; verification-before-completion; faultlab-maintenance (explicitly loaded and exercised)
+- **capabilities:** PowerShell and .NET; Git and Credential Manager; GitHub REST dispatch and job/artifact inspection; Actionlint; Node/npm and sandboxed Playwright Chromium; Codex evidence collection
+- **commands:** actionlint -no-color; npm.cmd ci --no-fund --no-audit; npx.cmd --no-install playwright install chromium --only-shell; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js; npm.cmd run test:e2e -- --workers=1 --retries=0; npm.cmd run test:release -- --workers=1 --retries=0; node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** The published package matched all 194 Git blobs and passed 39 full E2E and 7 focused release cases on Windows 11. Unit, integration and compiled controls passed; the browser spike was 18/19 and preserved a failed worker-crash cleanup assertion. Hosted results and the integrity decision are in the linked stage evidence.
+- **commits:** ff1bc05; a838740; b6b1235c16617c6e626dda2990e9cb2787c87910
+- **details:** Separate post-turn finalization recovered completed telemetry. See [Stage 8 evidence](../08-automate.md), [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317507604), and [manual release verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500).
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.

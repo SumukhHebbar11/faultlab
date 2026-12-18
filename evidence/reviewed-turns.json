@@ -378,5 +378,54 @@
         "details": "Recovered at the start of Stage 4. See [M7 gates and limitations](../03-build-m7.md). Model, effort and mode are log telemetry, not human confirmation."
       }
     ]
+  },
+  "03d024806add689c": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 8 — Automate",
+        "summary": "Implemented and exercised Windows CI and read-only verification of the published source release. Hosted guardian-dependent checks remain blocked by the high-integrity runner; the v0.1.0 tag and product controls are unchanged.",
+        "skills": [
+          "brainstorming",
+          "writing-plans",
+          "test-driven-development",
+          "skill-creator",
+          "systematic-debugging",
+          "commit",
+          "verification-before-completion",
+          "faultlab-maintenance (explicitly loaded and exercised)"
+        ],
+        "capabilities": [
+          "PowerShell and .NET",
+          "Git and Credential Manager",
+          "GitHub REST dispatch and job/artifact inspection",
+          "Actionlint",
+          "Node/npm and sandboxed Playwright Chromium",
+          "Codex evidence collection"
+        ],
+        "commands": [
+          "actionlint -no-color",
+          "npm.cmd ci --no-fund --no-audit",
+          "npx.cmd --no-install playwright install chromium --only-shell",
+          "npm.cmd run typecheck",
+          "npm.cmd run build",
+          "npm.cmd run test:unit",
+          "npm.cmd run test:integration",
+          "npm.cmd run test:spike",
+          "node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js",
+          "npm.cmd run test:e2e -- --workers=1 --retries=0",
+          "npm.cmd run test:release -- --workers=1 --retries=0",
+          "node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs",
+          "node scripts/collect-evidence.mjs"
+        ],
+        "testResults": "The published package matched all 194 Git blobs and passed 39 full E2E and 7 focused release cases on Windows 11. Unit, integration and compiled controls passed; the browser spike was 18/19 and preserved a failed worker-crash cleanup assertion. Hosted results and the integrity decision are in the linked stage evidence.",
+        "commits": [
+          "ff1bc05",
+          "a838740",
+          "b6b1235c16617c6e626dda2990e9cb2787c87910"
+        ],
+        "details": "Separate post-turn finalization recovered completed telemetry. See [Stage 8 evidence](../08-automate.md), [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317507604), and [manual release verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500)."
+      }
+    ]
   }
 }

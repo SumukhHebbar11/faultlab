@@ -47,3 +47,11 @@ The hosted image identifies as Windows Server 2025 Datacenter (OS build 26100, i
 ## Finalization
 
 Pre-close `node scripts/collect-evidence.mjs` recovered Stage 7's completed turn and preserved all 14 earlier sessions. Stage 8's completed turn belongs in a separate, post-turn regeneration. No tag, release asset, product code or competition form was modified.
+
+### Post-turn regeneration
+
+A separate local finalization step ran the collector after the implementation turn completed. The public projection adds the single reviewed Stage 8 turn and keeps all 15 earlier session records unchanged, including the Stage 7 recovery.
+
+- Completed UTC: 2026-12-18T14:49:53.703Z; active duration: 1422731 ms.
+- Logged token counters: input_tokens: 6489210; cached_input_tokens: 6326038; cache_write_input_tokens: 0; output_tokens: 46409; reasoning_output_tokens: 14548; total_tokens: 6535619. Cached and reasoning counts are breakdowns, not additional totals.
+- True session lifetime and human confirmation of Stage 8 model settings are unavailable. No raw logs or store material was staged.
