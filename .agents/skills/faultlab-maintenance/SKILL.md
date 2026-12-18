@@ -1,0 +1,13 @@
+---
+name: faultlab-maintenance
+description: Verify FaultLab regressions, security boundaries, Windows release readiness, and sanitized challenge evidence. Use when maintaining or reviewing this repository; do not use as authorization to publish releases or test external targets.
+---
+
+# FaultLab maintenance
+
+Read [AGENTS.md](../../../AGENTS.md), the [approved plan](../../../docs/02-plan.md), and the [challenge log](../../../docs/challenge-log.md) first. Identify the requested lifecycle stage and baseline commit. Keep product, fixture and automation changes distinct.
+
+1. **Check regressions.** From the repo root on Windows 11 x64, follow [installation](../../../docs/installation.md) for the pinned Node/npm, locked install, Chromium Headless Shell, and build. Use the command matrix in [testing](../../../docs/testing.md): typecheck, unit, integration, browser controls, production-compiled controls, full E2E, focused release and collector checks as applicable. Use one Playwright worker and zero retries. No lint is configured. Report skipped checks and why; don't replace release-host validation with hosted CI.
+2. **Check the boundaries.** Review changes against [Security](../../../SECURITY.md) and the [M6.5 NO-GO](../../../evidence/03-build-m6.5.md). Keep the console loopback-only, a fresh sandboxed browser, guardian-owned cleanup, bounded evidence and developer/user targets disabled. Use existing synthetic browser, API and release controls for denial, cleanup, the four distinct fault modes and missing confirmation. Don't infer a confirmed fault from configuration or turn an inconclusive run into a pass.
+3. **Check release readiness.** Follow [Stage 8 verification](../../../docs/08-automate.md) to check the published tag, archive SHA-256, exact source blobs and runnable setup from a fresh extraction. Inspect completed Actions runs and record the head SHA, URL, conclusion and failures. Don't publish or change a release/tag unless separately authorized.
+4. **Check documentation and collect evidence.** Compare README/setup versions, commands, limitations, the challenge log and stage links against measured results. Verify the collector on synthetic logs: `node --test scripts/collect-evidence.test.mjs`. Follow the [collection guide](../../../evidence/collection.md) and run `node scripts/collect-evidence.mjs` only on the local project with matching logs. Review public projections before staging anything. Keep raw logs, scratch stores, browser profiles and unreviewed output private. Record observed timestamps, durations, token usage and model labels only when available; human-confirmed settings are separate. Regenerate after the implementation turn closes.

@@ -1,0 +1,36 @@
+name: FaultLab Windows toolchain
+description: Install the repository-pinned x64 Node and npm and check the guardian compiler.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        architecture: x64
+        package-manager-cache: false
+    - shell: pwsh
+      run: |
+        $node = Get-Content -Raw .node-version
+        if ((node --version) -ne "v$($node.Trim())" -or (node -p process.arch) -ne 'x64') {
+          throw 'Unexpected Node.js version or architecture.'
+        }
+        $manager = (Get-Content -Raw package.json | ConvertFrom-Json).packageManager
+        if ($manager -notmatch '^npm@([0-9]+\.[0-9]+\.[0-9]+)$') { throw 'Expected a pinned npm version.' }
+        $expected = $Matches[1]
+        if ((npm.cmd --version) -ne $expected) {
+          $prefix = Join-Path $env:RUNNER_TEMP 'faultlab-npm'
+          npm.cmd install --global --prefix $prefix --no-fund --no-audit --ignore-scripts $manager
+          if ($LASTEXITCODE -ne 0 -or (& (Join-Path $prefix 'npm.cmd') --version) -ne $expected) {
+            throw 'Could not install the pinned npm version.'
+          }
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value $prefix
+        }
+        "Verified Node.js v$($node.Trim()) x64 and npm $expected."
+        if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'))) {
+          throw 'Windows x64 .NET Framework v4 C# compiler is missing.'
+        }
+        Add-Content -LiteralPath $env:GITHUB_ENV -Value @(
+          "PLAYWRIGHT_BROWSERS_PATH=$(Join-Path $env:RUNNER_TEMP 'faultlab-browser')"
+          "FAULTLAB_DATA_DIR=$(Join-Path $env:RUNNER_TEMP 'faultlab-data')"
+        )

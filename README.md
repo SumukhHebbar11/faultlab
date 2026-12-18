@@ -46,12 +46,13 @@ The React Router console is built with Vite and Tailwind. An Express controller 
 Local data lives in **%LOCALAPPDATA%\FaultLab** by default. [Storage and recovery](docs/03-local-storage.md) explains retention and backup; there is no permanent in-app per-run deletion.
 
 After building, use `npm.cmd run test:release` for the focused Chromium gate or `npm.cmd run test:e2e` for the broader suite. See [Testing](docs/testing.md) for all commands and actual measurements.
+The [Windows CI and manual release verification](docs/08-automate.md) repeat these checks on GitHub Actions. Lint is not configured.
 
 ## Scope and project resources
 
 FaultLab does **not** run arbitrary websites or developer-provided apps. Browser sandboxing and fixture routing do not establish independent network confinement. This is not a comprehensive security test suite. See [Security and limitations](SECURITY.md).
 
 - [User guide](docs/user-guide.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
-- [Build with Codex evidence index](evidence/README.md) · [Stage 7 release record](docs/07-ship.md)
+- [Build with Codex evidence across all eight stages](evidence/README.md) · [Stage 7 release record](docs/07-ship.md) · [Stage 8 automation](docs/08-automate.md)
 
 FaultLab was built for the Build with Codex challenge. The evidence follows the project from research through release, including failed checks and scope reductions. The original project is [MIT-licensed](LICENSE); see [third-party notices](THIRD-PARTY-NOTICES.md) for upstream terms.

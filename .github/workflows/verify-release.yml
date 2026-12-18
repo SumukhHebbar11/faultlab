@@ -1,0 +1,62 @@
+name: Verify published v0.1.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-faultlab-v0.1.0
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RELEASE_COMMIT: 62130e043b629a77742dbaf4c903b4abcbc19a07
+    steps:
+      - name: Check out automation and release ancestry
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify tag, download public assets and check source integrity
+        run: |
+          $tag = git rev-parse 'refs/tags/v0.1.0^{commit}'
+          if ($LASTEXITCODE -ne 0 -or $tag -ne $env:RELEASE_COMMIT) { throw 'Unexpected v0.1.0 commit.' }
+          $release = 'https://github.com/SumukhHebbar11/faultlab/releases/download/v0.1.0'
+          $zip = Join-Path $env:RUNNER_TEMP 'faultlab-v0.1.0-source.zip'
+          $checksums = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
+          Invoke-WebRequest -Uri "$release/faultlab-v0.1.0-source.zip" -OutFile $zip
+          Invoke-WebRequest -Uri "$release/SHA256SUMS.txt" -OutFile $checksums
+          ./scripts/verify-release.ps1 -Archive $zip -Checksums $checksums -Commit $env:RELEASE_COMMIT `
+            -ArchiveRoot 'faultlab-v0.1.0' -Destination (Join-Path $env:RUNNER_TEMP 'faultlab-verified-source')
+
+      - name: Set up verified Node.js and npm
+        uses: ./.github/actions/windows-toolchain
+
+      - name: Install published source from its lockfile
+        working-directory: ${{ runner.temp }}/faultlab-verified-source
+        run: npm.cmd ci --no-fund --no-audit
+
+      - name: Provision pinned Chromium Headless Shell
+        working-directory: ${{ runner.temp }}/faultlab-verified-source
+        run: npx.cmd --no-install playwright install chromium --only-shell
+
+      - name: Type check published source
+        working-directory: ${{ runner.temp }}/faultlab-verified-source
+        run: npm.cmd run typecheck
+
+      - name: Build published source
+        working-directory: ${{ runner.temp }}/faultlab-verified-source
+        run: npm.cmd run build
+
+      - name: Start built console and run release gates
+        working-directory: ${{ runner.temp }}/faultlab-verified-source
+        run: npm.cmd run test:release -- --workers=1 --retries=0

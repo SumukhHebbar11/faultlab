@@ -22,4 +22,4 @@ This regenerates the submission pack's [manifest](./submission/manifest.json) an
 - Time is UTC. Elapsed and active durations differ: a span includes idle gaps, while active is the sum of completed task durations. A true session end is unavailable. Counters describe logged token usage, including cached input; they are not billing totals. Do not add cached or reasoning counters to the reported total. Delegation is a separate session; do not blindly sum elapsed spans.
 - Only locally retained records can be recovered. No inferred end times, model settings, counts or unpublished tool output. A missing reviewed historical log makes regeneration fail rather than silently replacing the existing pack with an incomplete one.
 
-Collector regression check: `node --test scripts/collect-evidence.test.mjs`.
+Collector regression check: `node --test scripts/collect-evidence.test.mjs`. Include [Stage 8 automation evidence](08-automate.md) alongside the generated files; its hosted run links are reviewed records, not generated telemetry.

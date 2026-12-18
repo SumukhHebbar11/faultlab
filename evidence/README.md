@@ -16,7 +16,7 @@ The [challenge log](../docs/challenge-log.md) records objectives, authorizations
 | Review | [Review](../docs/05-review.md), [findings](05-review-findings.md) and [execution](05-review.md): rejected initial candidate, corrected faults, final proof at `c0d25cf`. Both primary turns and the bounded delegated cross-check are in the recovered record. |
 | Document | [Decision](../docs/06-document.md), [execution](06-document.md) and [audit](../docs/publication-audit.md): Stage 5 approval, clean same-host setup, documentation verification and publication holds. |
 | Ship | [Release record](../docs/07-ship.md) and [execution evidence](07-ship.md): approvals, clean Windows validation, publication audit and distribution. |
-| Automate | Not started; outside Stage 7 authorization. |
+| Automate | [Workflow and release-verification guide](../docs/08-automate.md) and [execution evidence](08-automate.md): Windows CI, read-only checks of the public ZIP, and a reusable maintenance skill. |
 
 ## Interpreting the record
 
