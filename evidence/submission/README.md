@@ -190,6 +190,23 @@ gpt-6.3-astra / effort xhigh / mode default; 2873035 ms, 16158433 total tokens, 
 - **commits:** b264201; 1d4aacd; 5765029; 3b54737
 - **details:** Reviewed the completed M6.5 turn at the start of M7. The investigation branch is preserved. See [M6.5 decision and measurements](../03-build-m6.5.md).
 
+## primary session b4de8876868b3686
+
+Started 2026-12-18T07:47:38.431Z; last completed turn 2026-12-18T08:15:34.748Z. Elapsed: 1676317 ms; completed turn time: 1675906 ms.
+
+### Turn 1 — Stage 3 — Build M7
+
+gpt-6.2-sol / effort high / mode default; 1675906 ms, 15155769 total tokens, 93 logged tool calls.
+
+- **promptExcerpt:** Accept the M6.5 NO-GO, recover the completed session, and build M7 for bundled fixtures only.
+- **responseExcerpt:** The Windows 11 demo-only Build gate passed after a targeted missing-fault harness correction. Stage 4 required human approval.
+- **skills:** brainstorming; writing-plans; test-driven-development; vercel-react-best-practices; playwright-e2e-testing; systematic-debugging; verification-before-completion; commit
+- **capabilities:** PowerShell and Git; TypeScript and Vite; loopback API and process control; Playwright Chromium and axe; PNG inspection; evidence collection
+- **commands:** npm.cmd ci --no-fund; npx.cmd playwright install chromium; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; npm.cmd run test:e2e; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** 37 unit, 32 integration, 19 spike, 1 compiled control and 1 collector test passed. Full E2E: 26 passed, 1 harness failure; the corrected case passed in isolation. Ten broken failures and ten fixed passes on the same revision.
+- **commits:** 839ed0d; 04c8e42
+- **details:** Recovered at the start of Stage 4. See [M7 gates and limitations](../03-build-m7.md). Model, effort and mode are log telemetry, not human confirmation.
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.

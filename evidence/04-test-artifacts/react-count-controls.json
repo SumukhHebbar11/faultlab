@@ -1,0 +1,125 @@
+[
+  {
+    "runId": "037cf22e-a3d3-43cb-a55d-ce921e9fc71c",
+    "counts": {
+      "expected": 1,
+      "matched": 2,
+      "confirmed": 1
+    },
+    "verdict": {
+      "kind": "EXECUTION_ERROR",
+      "reason": "EXTRA_MATCHES"
+    },
+    "faults": [
+      {
+        "match": 1,
+        "at": 1044.273,
+        "responseAt": 1054.6,
+        "finishedAt": 1055.1846,
+        "kind": "httpError",
+        "status": 503
+      }
+    ],
+    "steps": [
+      {
+        "stepId": "load",
+        "at": 1053.2682,
+        "durationMs": 64.21579999999994,
+        "outcome": "actionCompleted",
+        "action": "click"
+      },
+      {
+        "stepId": "feedback",
+        "at": 1094.6143,
+        "durationMs": 41.15519999999992,
+        "outcome": "passed",
+        "required": true,
+        "expectation": {
+          "kind": "textEquals",
+          "text": "Products are temporarily unavailable."
+        },
+        "observed": "Products are temporarily unavailable."
+      },
+      {
+        "stepId": "recovery",
+        "at": 1101.3437,
+        "durationMs": 6.4953999999997905,
+        "outcome": "passed",
+        "required": true,
+        "expectation": {
+          "kind": "visible"
+        },
+        "observed": "visible"
+      },
+      {
+        "stepId": "retry-button",
+        "at": 1135.5852,
+        "durationMs": 34.08120000000008,
+        "outcome": "actionCompleted",
+        "action": "click"
+      },
+      {
+        "stepId": "second-assertion",
+        "at": 1135.7093,
+        "outcome": "notRun",
+        "reason": "EXECUTION_STOPPED"
+      }
+    ],
+    "cleanup": "verified"
+  },
+  {
+    "runId": "cf4841f1-b8d2-4eb7-baa8-122f9552983b",
+    "counts": {
+      "expected": 2,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "verdict": {
+      "kind": "INCONCLUSIVE",
+      "reason": "MISSING_FAULT"
+    },
+    "faults": [
+      {
+        "match": 1,
+        "at": 1148.9505,
+        "responseAt": 1158.8873,
+        "finishedAt": 1161.2561,
+        "kind": "httpError",
+        "status": 503
+      }
+    ],
+    "steps": [
+      {
+        "stepId": "load",
+        "at": 1162.2312,
+        "durationMs": 124.51019999999994,
+        "outcome": "actionCompleted",
+        "action": "click"
+      },
+      {
+        "stepId": "feedback",
+        "at": 1204.293,
+        "durationMs": 41.822999999999865,
+        "outcome": "passed",
+        "required": true,
+        "expectation": {
+          "kind": "textEquals",
+          "text": "Products are temporarily unavailable."
+        },
+        "observed": "Products are temporarily unavailable."
+      },
+      {
+        "stepId": "recovery",
+        "at": 1211.2127,
+        "durationMs": 6.71140000000014,
+        "outcome": "passed",
+        "required": true,
+        "expectation": {
+          "kind": "visible"
+        },
+        "observed": "visible"
+      }
+    ],
+    "cleanup": "verified"
+  }
+]

@@ -272,5 +272,21 @@
         "details": "Recovered the completed M3 turn at the start of M4. These are reviewed summaries, not verbatim transcript exports. See [M3 evidence](../03-build-m3.md)."
       }
     ]
+  },
+  "b4de8876868b3686": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 3 — Build M7",
+        "promptExcerpt": "Accept the M6.5 NO-GO, recover the completed session, and build M7 for bundled fixtures only.",
+        "responseExcerpt": "The Windows 11 demo-only Build gate passed after a targeted missing-fault harness correction. Stage 4 required human approval.",
+        "skills": ["brainstorming", "writing-plans", "test-driven-development", "vercel-react-best-practices", "playwright-e2e-testing", "systematic-debugging", "verification-before-completion", "commit"],
+        "capabilities": ["PowerShell and Git", "TypeScript and Vite", "loopback API and process control", "Playwright Chromium and axe", "PNG inspection", "evidence collection"],
+        "commands": ["npm.cmd ci --no-fund", "npx.cmd playwright install chromium", "npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:integration", "npm.cmd run test:spike", "npm.cmd run test:e2e", "node --test scripts/collect-evidence.test.mjs", "node scripts/collect-evidence.mjs"],
+        "testResults": "37 unit, 32 integration, 19 spike, 1 compiled control and 1 collector test passed. Full E2E: 26 passed, 1 harness failure; the corrected case passed in isolation. Ten broken failures and ten fixed passes on the same revision.",
+        "commits": ["839ed0d", "04c8e42"],
+        "details": "Recovered at the start of Stage 4. See [M7 gates and limitations](../03-build-m7.md). Model, effort and mode are log telemetry, not human confirmation."
+      }
+    ]
   }
 }
