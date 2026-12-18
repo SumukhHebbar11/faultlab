@@ -1,0 +1,754 @@
+{
+  "candidate": "c0d25cf",
+  "compiled": [
+    {
+      "index": 1,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 65.62530000000015,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 779.7667,
+          "responseAt": 786.7604,
+          "finishedAt": 787.0041,
+          "kind": "httpError",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "verdict": {
+        "kind": "FAILED",
+        "reason": "ASSERTION_FAILED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 71.88749999999982,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 796.1425,
+          "responseAt": 803.7733,
+          "finishedAt": 804.5626,
+          "kind": "httpError",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 72.27530000000024,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 887.9756,
+          "responseAt": 1647.0025,
+          "finishedAt": 1647.0303,
+          "kind": "responseDelay",
+          "status": 200,
+          "readyAt": 893.4787,
+          "releasedAt": 1644.0936,
+          "durationMs": 750
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 79.92219999999907,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 856.2704,
+          "responseAt": 1625.738,
+          "finishedAt": 1625.8584,
+          "kind": "responseDelay",
+          "status": 200,
+          "readyAt": 862.3024,
+          "releasedAt": 1623.0619,
+          "durationMs": 750
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 65.28240000000005,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 798.2341,
+          "kind": "abort",
+          "failure": "aborted",
+          "failedAt": 807.7722
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 74.65370000000075,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 876.4026,
+          "responseAt": 885.3825,
+          "finishedAt": 885.617,
+          "kind": "override",
+          "status": 200,
+          "contentType": "application/json",
+          "bytesVerified": true
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 97.87980000000061,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 870.9929,
+          "responseAt": 880.0625,
+          "finishedAt": 880.0869,
+          "kind": "override",
+          "status": 200,
+          "contentType": "text/plain",
+          "bytesVerified": true
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "verdict": {
+        "kind": "INCONCLUSIVE",
+        "reason": "MISSING_FAULT"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 74.9952000000012,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 9,
+      "verdict": {
+        "kind": "INCONCLUSIVE",
+        "reason": "MISSING_FAULT"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 68.02349999999933,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 10,
+      "verdict": {
+        "kind": "FAILED",
+        "reason": "ASSERTION_FAILED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 68.5625,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 793.0009,
+          "responseAt": 1554.2412,
+          "finishedAt": 1554.3566,
+          "kind": "responseDelay",
+          "status": 200,
+          "readyAt": 797.3873,
+          "releasedAt": 1551.0808,
+          "durationMs": 750
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 5,
+        "matched": 5,
+        "confirmed": 5
+      },
+      "active": 0,
+      "cleanupMs": 70.8686000000016,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 787.2883,
+          "responseAt": 797.9676,
+          "finishedAt": 799.3552,
+          "kind": "httpError",
+          "status": 429
+        },
+        {
+          "match": 2,
+          "at": 788.197,
+          "responseAt": 799.3154,
+          "finishedAt": 799.7073,
+          "kind": "httpError",
+          "status": 429
+        },
+        {
+          "match": 3,
+          "at": 851.4598,
+          "responseAt": 862.0917,
+          "finishedAt": 862.7603,
+          "kind": "httpError",
+          "status": 429
+        },
+        {
+          "match": 4,
+          "at": 852.3987,
+          "responseAt": 862.7232,
+          "finishedAt": 862.9771,
+          "kind": "httpError",
+          "status": 429
+        },
+        {
+          "match": 5,
+          "at": 884.0938,
+          "responseAt": 901.9858,
+          "finishedAt": 902.3899,
+          "kind": "httpError",
+          "status": 429
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "verdict": {
+        "kind": "INCONCLUSIVE",
+        "reason": "MISSING_FAULT"
+      },
+      "counts": {
+        "expected": 2,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 83.8804999999993,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 791.0235,
+          "responseAt": 801.0277,
+          "finishedAt": 801.745,
+          "kind": "httpError",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 2,
+        "matched": 2,
+        "confirmed": 2
+      },
+      "active": 0,
+      "cleanupMs": 83.87420000000202,
+      "reaped": 0,
+      "hits": 2,
+      "forwarded": 3,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 787.1755,
+          "responseAt": 1098.5129,
+          "finishedAt": 1098.8283,
+          "kind": "responseDelay",
+          "status": 200,
+          "readyAt": 792.6976,
+          "releasedAt": 1094.9861,
+          "durationMs": 300
+        },
+        {
+          "match": 2,
+          "at": 787.9038,
+          "responseAt": 1098.8089,
+          "finishedAt": 1099.9819,
+          "kind": "responseDelay",
+          "status": 200,
+          "readyAt": 794.0282,
+          "releasedAt": 1096.1463,
+          "durationMs": 300
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "EXTRA_MATCHES"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 2,
+        "confirmed": 1
+      },
+      "active": 0,
+      "cleanupMs": 68.49669999999969,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": [
+        {
+          "match": 1,
+          "at": 779.9614,
+          "responseAt": 790.7946,
+          "finishedAt": 791.521,
+          "kind": "httpError",
+          "status": 503
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "FAULT_PROOF_FAILED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 85.8198999999986,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 16,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "SELECTOR_AMBIGUOUS"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 74.77300000000105,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 17,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "POLICY_DENIED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 74.47650000000067,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 18,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "POLICY_DENIED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 74.98150000000169,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 19,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "ACTION_FAILED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 71.17919999999867,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 20,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "POLICY_DENIED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 72.52609999999913,
+      "reaped": 0,
+      "hits": 0,
+      "forwarded": 1,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 21,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "CANCELLED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 76.66140000000087,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 22,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "DEADLINE"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 83.33569999999963,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 23,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "BROWSER_CRASH"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 68.70040000000154,
+      "reaped": 0,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    },
+    {
+      "index": 24,
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "RUNNER_CRASH"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 0
+      },
+      "active": 0,
+      "cleanupMs": 26.55619999999908,
+      "reaped": 1,
+      "hits": 1,
+      "forwarded": 2,
+      "deniedConnections": 0,
+      "proofs": []
+    }
+  ],
+  "spike": [
+    {
+      "probe": "hold",
+      "reason": "observed",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 96.83300000000008,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "hold",
+      "reason": "observed",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 70.2521999999999,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "hold",
+      "reason": "observed",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 90.83819999999923,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "missing",
+      "reason": "missing",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 77.92550000000028,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "503",
+      "reason": "observed",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 69.45709999999963,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "isolation",
+      "reason": "isolated",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 112.63310000000092,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "policy",
+      "reason": "policyDenied",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 81.3130000000001,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0,
+      "blocks": [
+        "popup",
+        "frame",
+        "fetch",
+        "beacon",
+        "websocket",
+        "image",
+        "stream",
+        "redirect",
+        "download",
+        "serviceWorker"
+      ],
+      "deniedConnections": 0
+    },
+    {
+      "probe": "loss",
+      "reason": "transport",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 70.95730000000003,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "cancel",
+      "reason": "cancel",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 75.41450000000077,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "timeout",
+      "reason": "timeout",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 70.82250000000022,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "workerCrash",
+      "reason": "workerCrash",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 24.26389999999992,
+      "reaped": 1,
+      "integrity": 8192,
+      "renderer": 0
+    },
+    {
+      "probe": "browserCrash",
+      "reason": "browserCrash",
+      "version": "160.0.8195.19",
+      "active": 0,
+      "cleanupMs": 76.10069999999905,
+      "reaped": 0,
+      "integrity": 8192,
+      "renderer": 0
+    }
+  ]
+}

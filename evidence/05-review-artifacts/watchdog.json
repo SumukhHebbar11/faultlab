@@ -1,0 +1,62 @@
+{
+  "verdict": {
+    "kind": "EXECUTION_ERROR",
+    "reason": "DEADLINE"
+  },
+  "counts": {
+    "expected": 1,
+    "matched": 1,
+    "confirmed": 1
+  },
+  "browser": "160.0.8195.19",
+  "elapsedMs": 60112,
+  "steps": [
+    {
+      "stepId": "load",
+      "outcome": "actionCompleted"
+    },
+    {
+      "stepId": "feedback",
+      "outcome": "passed"
+    },
+    {
+      "stepId": "recovery",
+      "outcome": "passed"
+    },
+    {
+      "stepId": "wait-0",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-1",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-2",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-3",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-4",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-5",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-6",
+      "outcome": "failed"
+    },
+    {
+      "stepId": "wait-7",
+      "outcome": "error"
+    }
+  ],
+  "active": 0,
+  "cleanupMs": 80.88150000000314,
+  "slotAvailable": true
+}

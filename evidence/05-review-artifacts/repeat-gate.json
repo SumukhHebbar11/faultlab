@@ -1,0 +1,787 @@
+{
+  "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+  "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+  "browser": "160.0.8195.19",
+  "results": [
+    {
+      "pair": 1,
+      "runId": "6139d4c9-a3a6-4414-b433-050f2bc850aa",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2554,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 816.8076,
+        "responseAt": 821.8023,
+        "finishedAt": 823.738,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 1,
+      "runId": "d093992c-dd38-4b32-bcab-a28f56c89fe4",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1036,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 865.5934,
+        "responseAt": 871.6795,
+        "finishedAt": 872.458,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "runId": "cc7a0c91-14b9-43c3-b640-6910f3f37cef",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2607,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 842.0787,
+        "responseAt": 847.8856,
+        "finishedAt": 848.2047,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "runId": "55539f02-e9e8-4eb5-8cf5-d6db2903be43",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 995,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 835.1715,
+        "responseAt": 841.4952,
+        "finishedAt": 841.7797,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "runId": "c7d184ca-cd82-4ea0-99fa-32afb0895c04",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2582,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 830.9186,
+        "responseAt": 837.2281,
+        "finishedAt": 837.4938,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "runId": "028847cb-292c-4603-a48a-71856179d4dd",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1035,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 858.1749,
+        "responseAt": 862.398,
+        "finishedAt": 863.2747,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "runId": "71f9ceda-9935-4ea3-a87a-dc922c20ea3e",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2573,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 810.1319,
+        "responseAt": 816.8099,
+        "finishedAt": 818.5076,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "runId": "c32c0d3e-dd65-44f8-9379-8f5b49e2cfb9",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1014,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 825.2278,
+        "responseAt": 830.0501,
+        "finishedAt": 830.4804,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "runId": "fe25f238-ad1d-40ff-a434-6f2ad9c3bf39",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2627,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 857.1576,
+        "responseAt": 861.8592,
+        "finishedAt": 862.7989,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "runId": "9bd04fe9-38e1-4b3a-85f1-40ebed284737",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1056,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 864.6985,
+        "responseAt": 870.1518,
+        "finishedAt": 871.1705,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 6,
+      "runId": "9a66fd4f-d766-477c-9908-0d641ba46e52",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2624,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 860.2141,
+        "responseAt": 866.1706,
+        "finishedAt": 866.9549,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 6,
+      "runId": "6c5498d4-fd11-4630-9ad0-dcacfc18e9fc",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1054,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 865.5858,
+        "responseAt": 870.3956,
+        "finishedAt": 871.2301,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 7,
+      "runId": "be33c578-631f-4b31-add6-3eaaf31868c7",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2610,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 859.7752,
+        "responseAt": 864.3841,
+        "finishedAt": 865.415,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 7,
+      "runId": "e0d611a6-0143-4fa0-9c80-0d592fa4c3fc",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1003,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 827.6345,
+        "responseAt": 832.2026,
+        "finishedAt": 832.726,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 8,
+      "runId": "4a9db267-ab05-4db3-9b84-6863a8124d0c",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2685,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 922.3255,
+        "responseAt": 926.4093,
+        "finishedAt": 926.9515,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 8,
+      "runId": "cf4b593d-b4e0-49ed-a8e6-fc641db386c9",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1055,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 873.5989,
+        "responseAt": 878.3584,
+        "finishedAt": 878.8214,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 9,
+      "runId": "629f04aa-a5e7-410d-a256-c4730ad5756a",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2590,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 837.1793,
+        "responseAt": 843.7423,
+        "finishedAt": 843.994,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 9,
+      "runId": "d1091634-97bc-4ad2-a355-b7e8db255bb9",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1029,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 852.3729,
+        "responseAt": 859.0868,
+        "finishedAt": 859.5094,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "pair": 10,
+      "runId": "14fb1576-01ff-462a-b443-706de7c03b26",
+      "variant": "broken",
+      "verdict": "FAILED",
+      "reason": "ASSERTION_FAILED",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 2642,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 878.6295,
+        "responseAt": 883.761,
+        "finishedAt": 884.0271,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "failed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "notRun"
+        }
+      ]
+    },
+    {
+      "pair": 10,
+      "runId": "72666cb2-23a2-418a-b94d-46679a2b6edb",
+      "variant": "fixed",
+      "verdict": "PASSED",
+      "reason": null,
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "durationMs": 1031,
+      "cleanup": "verified",
+      "revisionId": "3c6746c2-016b-471c-bb47-84e0a8e6633b",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "browser": "160.0.8195.19",
+      "proof": {
+        "match": 1,
+        "at": 839.3699,
+        "responseAt": 844.5737,
+        "finishedAt": 844.8761,
+        "kind": "httpError",
+        "status": 503
+      },
+      "steps": [
+        {
+          "stepId": "load",
+          "outcome": "actionCompleted"
+        },
+        {
+          "stepId": "feedback",
+          "outcome": "passed"
+        },
+        {
+          "stepId": "recovery",
+          "outcome": "passed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "revisionId": "a6d77f6e-d655-4018-9e84-bbca2f2c066a",
+  "revisionDigest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+  "browser": "160.0.8195.19",
+  "runs": [
+    {
+      "id": "1066cfb9-caee-482a-9720-67916dae1afb",
+      "variant": "broken",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "verdict": "FAILED",
+      "durationMs": 2623,
+      "cleanup": "verified",
+      "screenshot": 18237
+    },
+    {
+      "id": "cbdf10d2-365a-448f-b57c-cbf11298cdbb",
+      "variant": "fixed",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "verdict": "PASSED",
+      "durationMs": 1129,
+      "cleanup": "verified",
+      "screenshot": 19602
+    }
+  ]
+}

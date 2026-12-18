@@ -1,0 +1,186 @@
+[
+  {
+    "fault": "httpError",
+    "runId": "bf8e3b92-75bd-4b88-b883-6f8f1dfc6d88",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2603,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 846.7408,
+      "responseAt": 852.8644,
+      "finishedAt": 853.1784,
+      "kind": "httpError",
+      "status": 503
+    }
+  },
+  {
+    "fault": "httpError",
+    "runId": "1f446546-b331-4894-8332-c71d58b4395a",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 995,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 828.748,
+      "responseAt": 835.0134,
+      "finishedAt": 835.2594,
+      "kind": "httpError",
+      "status": 503
+    }
+  },
+  {
+    "fault": "abort",
+    "runId": "06c4e6f1-eddd-40ca-85cd-ed949e293b26",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2671,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 935.4031,
+      "kind": "abort",
+      "failure": "aborted",
+      "failedAt": 939.4944
+    }
+  },
+  {
+    "fault": "abort",
+    "runId": "b3970127-7f84-4c12-838b-7d8945a1d6e7",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 1034,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 866.3994,
+      "kind": "abort",
+      "failure": "aborted",
+      "failedAt": 872.5076
+    }
+  },
+  {
+    "fault": "override",
+    "runId": "891c2f92-d6ba-4063-9b2d-0dbf1be6c45a",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2640,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 872.1247,
+      "responseAt": 878.2898,
+      "finishedAt": 878.3196,
+      "kind": "override",
+      "status": 200,
+      "contentType": "application/json",
+      "bytesVerified": true
+    }
+  },
+  {
+    "fault": "override",
+    "runId": "3f93e32c-4cea-4704-a05a-08738ff08f95",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 1000,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 839.1558,
+      "responseAt": 845.1157,
+      "finishedAt": 845.3172,
+      "kind": "override",
+      "status": 200,
+      "contentType": "application/json",
+      "bytesVerified": true
+    }
+  },
+  {
+    "fault": "responseDelay",
+    "runId": "193abfd5-9720-40ac-ba36-0cf57cf54678",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2579,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 836.2974,
+      "responseAt": 1950.3044,
+      "finishedAt": 1950.4045,
+      "kind": "responseDelay",
+      "status": 200,
+      "readyAt": 841.3569,
+      "releasedAt": 1947.4248,
+      "durationMs": 1100
+    }
+  },
+  {
+    "fault": "responseDelay",
+    "runId": "f452c548-681a-4f38-b4a9-8a3db47992f0",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2161,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 852.653,
+      "responseAt": 1964.9035,
+      "finishedAt": 1965.0673,
+      "kind": "responseDelay",
+      "status": 200,
+      "readyAt": 859.1739,
+      "releasedAt": 1961.3102,
+      "durationMs": 1100
+    }
+  }
+]

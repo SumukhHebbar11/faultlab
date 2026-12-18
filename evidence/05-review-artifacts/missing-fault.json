@@ -1,0 +1,71 @@
+[
+  {
+    "runId": "5ea1abf3-4bfc-4384-bfec-ff4f8779ff6e",
+    "variant": "fixed",
+    "verdict": "INCONCLUSIVE",
+    "reason": "MISSING_FAULT",
+    "counts": {
+      "expected": 1,
+      "matched": 0,
+      "confirmed": 0
+    },
+    "durationMs": 1023,
+    "cleanup": "verified",
+    "steps": [
+      {
+        "stepId": "load",
+        "outcome": "actionCompleted"
+      },
+      {
+        "stepId": "recovery",
+        "outcome": "passed"
+      }
+    ]
+  },
+  {
+    "runId": "efa71c5e-71d7-4eb1-84e6-9c7991017b8d",
+    "variant": "fixed",
+    "verdict": "INCONCLUSIVE",
+    "reason": "MISSING_FAULT",
+    "counts": {
+      "expected": 1,
+      "matched": 0,
+      "confirmed": 0
+    },
+    "durationMs": 1045,
+    "cleanup": "verified",
+    "steps": [
+      {
+        "stepId": "load",
+        "outcome": "actionCompleted"
+      },
+      {
+        "stepId": "recovery",
+        "outcome": "passed"
+      }
+    ]
+  },
+  {
+    "runId": "5cd7934e-cd30-4cd0-a14b-91433c36d1e9",
+    "variant": "fixed",
+    "verdict": "INCONCLUSIVE",
+    "reason": "MISSING_FAULT",
+    "counts": {
+      "expected": 1,
+      "matched": 0,
+      "confirmed": 0
+    },
+    "durationMs": 1063,
+    "cleanup": "verified",
+    "steps": [
+      {
+        "stepId": "load",
+        "outcome": "actionCompleted"
+      },
+      {
+        "stepId": "recovery",
+        "outcome": "passed"
+      }
+    ]
+  }
+]
