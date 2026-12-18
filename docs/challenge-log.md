@@ -12,7 +12,7 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 4. Test | Conditionally human-approved for bundled fixtures only | [Report](./04-test.md) · [Execution evidence](../evidence/04-test.md) · [Defect register](../evidence/04-test-defects.md) |
 | 5. Review | Complete; human-approved for bundled-only documentation | [Review](./05-review.md) · [Register](../evidence/05-review-findings.md) · [Execution evidence](../evidence/05-review.md) |
 | 6. Document | Complete; CONDITIONAL GO for bundled-only Ship, pending separate approval | [Record](./06-document.md) · [Evidence](../evidence/06-document.md) · [Publication audit](./publication-audit.md) |
-| 7. Ship | Authorized; bundled Windows 11 source release | [Record](./07-ship.md) · [Evidence](../evidence/07-ship.md) |
+| 7. Ship | Complete; CONDITIONAL GO for the bundled Windows 11 release only | [Record](./07-ship.md) · [Evidence](../evidence/07-ship.md) · [v0.1.0](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0) |
 | 8. Automate | Pending; not started | — |
 
 ## Decision history
@@ -46,3 +46,4 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 2026-12-18 | Human approved Stage 5 and authorized Stage 6 only. Preserved the reviewed product, recovered the completed Review continuation, and verified clean install, Chromium download, build, startup and 7/7 focused release checks on the existing Windows host. | Documentation only; no runtime change. |
 | 2026-12-18 | Stage 6: documented the bundled workflow, decisions, verification and publication holds. MIT proposed, not granted. | CONDITIONAL GO for Stage 7 after approval; no shipping, automation, license grant, remote publication or identity rewrite. |
 | 2026-12-18 | Human authorized Stage 7 and public publication to the personal GitHub account, approved MIT with Sumukh Hebbar as copyright holder and publication of existing Git identities and emails. Preserve production ancestry and exclude experimental refs. | Human authorization; Stage 8 not authorized. |
+| 2026-12-18 | Published `v0.1.0` at `62130e0` with the source archive, SHA-256 checksum and private vulnerability reporting. The clean Windows host gates passed; no external target, independent-machine, Narrator or pilot claim. | **CONDITIONAL GO** for the bundled Windows 11 source release. Stage 8 not started. |
