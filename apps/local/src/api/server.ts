@@ -1,11 +1,10 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { existsSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { basename, dirname, join, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import express, { type ErrorRequestHandler, type RequestHandler } from 'express'
-import { chromium } from 'playwright'
+import { headlessChromiumInstalled } from '../runner/installation.ts'
 import { z } from 'zod'
-import { appendRevisionSchema, archiveScenarioSchema, comparisonPairSchema, createScenarioSchema, duplicateScenarioSchema,
+import { appendRevisionSchema, archiveScenarioSchema, capabilitiesSchema, comparisonPairSchema, createScenarioSchema, duplicateScenarioSchema,
   startRunSchema, updateSettingsSchema, verdictKindSchema, type RunSummary } from '../../../../packages/contracts/src/api.ts'
 import { SessionRuns } from './runs.ts'
 import { ApiError } from './error.ts'
@@ -34,16 +33,6 @@ function page<T>(items: T[], key: (item: T) => string, cursor: string | undefine
 
 function contains(query: string, ...terms: string[]) {
   return terms.some(term => term.toLowerCase().includes(query))
-}
-
-function headlessChromiumInstalled() {
-  // The pinned Windows Playwright release uses one revision for full Chromium and
-  // the headless shell. The runner launches the shell even on an --only-shell install.
-  const chromiumDir = dirname(dirname(chromium.executablePath()))
-  const revision = /^chromium-(\d+)$/.exec(basename(chromiumDir))?.[1]
-  return process.platform === 'win32' && process.arch === 'x64' && !!revision && existsSync(join(
-    dirname(chromiumDir), `chromium_headless_shell-${revision}`, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe',
-  ))
 }
 
 export async function listen(port: number, directory = dataDirectory()) {
@@ -132,9 +121,9 @@ export async function listen(port: number, directory = dataDirectory()) {
   }
   const json = [requireJson, express.json({ limit: '192kb', inflate: false })]
   api.get('/capabilities', (_req, res) => {
-    res.json({ targetPolicy: 'demoOnly', reason: 'Independent Chromium egress confinement is not verified.',
-      browser: chromium.name(), browserInstalled: headlessChromiumInstalled(),
-      limits: { activeRuns: 1, steps: 20, runMs: 60000, cleanupMs: 5000 }, storage: 'localJson' })
+    res.json(capabilitiesSchema.parse({ targetPolicy: 'demoOnly', reason: 'Independent Chromium egress confinement is not verified.',
+      browser: 'chromium', browserInstalled: headlessChromiumInstalled(),
+      limits: { activeRuns: 1, steps: 20, runMs: 60000, cleanupMs: 5000 }, storage: 'localJson' }))
   })
   api.post('/scenarios', ...json, async (req, res) => {
     const { contract } = createScenarioSchema.parse(req.body)

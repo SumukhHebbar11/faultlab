@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { z } from 'zod'
 import { createdScenarioSchema, scenarioDetailsSchema, scenarioListSchema } from '../../../../packages/contracts/src/api.ts'
@@ -78,6 +78,8 @@ function Details({ details }: { details: z.infer<typeof scenarioDetailsSchema> }
     createdScenarioSchema.shape.revision)
   const revision = selected === details.revision?.revisionId ? details.revision : history?.data
   const { latestRun } = details
+  const duplication = useRef<AbortController | undefined>(undefined)
+  useEffect(() => () => duplication.current?.abort(), [])
 
   async function changeArchive() {
     setBusy(true)
@@ -90,13 +92,20 @@ function Details({ details }: { details: z.infer<typeof scenarioDetailsSchema> }
   }
 
   async function duplicate() {
+    if (duplication.current) return
+    const request = new AbortController()
+    duplication.current = request
     setBusy(true)
     setError('')
     try {
-      const { scenario: copy } = await jsonApi(path + '/duplicate', createdScenarioSchema, undefined, { revisionId: selected })
-      void navigate('/scenarios/' + copy.scenarioId)
-    } catch (error) { setError(errorMessage(error)) }
-    finally { setBusy(false) }
+      const { scenario: copy } = await jsonApi(path + '/duplicate', createdScenarioSchema, request.signal, { revisionId: selected })
+      if (!request.signal.aborted) void navigate('/scenarios/' + copy.scenarioId)
+    } catch (error) {
+      if (!request.signal.aborted) setError(errorMessage(error))
+    } finally {
+      duplication.current = undefined
+      if (!request.signal.aborted) setBusy(false)
+    }
   }
 
   return <>

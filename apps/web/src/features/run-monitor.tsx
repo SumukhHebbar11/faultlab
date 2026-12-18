@@ -71,7 +71,12 @@ function eventLabel(event: RunEvent, steps: RunSnapshot['steps'], previous?: Run
 
 export function RunDetails() {
   const { id } = useParams()
-  return id ? <Monitor key={id} id={id} /> : null
+  if (!id || !runIdSchema.safeParse(id).success) return <>
+    <PageHeader title="Run Details" />
+    <p role="alert">Invalid run ID.</p>
+    <Link className="m4-link" to="/runs">Back to Test Runs</Link>
+  </>
+  return <Monitor key={id} id={id} />
 }
 
 function Monitor({ id }: { id: string }) {

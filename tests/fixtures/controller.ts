@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect } from '@playwright/test'
 
-export async function productionController() {
+export async function productionController(options: { emptyBrowserCache?: boolean } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'faultlab-restart-e2e-'))
   const origin = 'http://127.0.0.1:4177'
   let controller: ChildProcess | undefined
@@ -20,7 +20,9 @@ export async function productionController() {
     const occupied = await fetch(origin, { signal: AbortSignal.timeout(1000) }).catch(() => null)
     if (occupied) throw new Error('Restart test port is already in use.')
     const child = spawn(process.execPath, ['dist/apps/local/src/api/main.js', '4177'], {
-      env: { ...process.env, FAULTLAB_DATA_DIR: directory }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, FAULTLAB_DATA_DIR: directory,
+        ...(options.emptyBrowserCache && { PLAYWRIGHT_BROWSERS_PATH: join(directory, 'empty-cache') }) },
+      windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     })
     controller = child
     let ready = false

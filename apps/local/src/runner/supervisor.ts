@@ -10,6 +10,7 @@ import { artifactEvent, capture, command, event, scenarioInput, emptyEvidence, r
   type Observation, type ScenarioStart, type Snapshot } from './protocol.ts'
 import { verdict, type Reason } from './verdict.ts'
 import { actionMs } from './steps.ts'
+import { browserCache } from './installation.ts'
 
 let occupied = false
 
@@ -105,7 +106,7 @@ async function supervise(start: ReturnType<typeof command.parse>, probe?: Probe,
   const script = import.meta.url.endsWith('.ts') ? './worker.ts' : './worker.js'
   const worker = fork(new URL(script, import.meta.url), [], {
     execArgv: [], windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'], serialization: 'advanced',
-    env: { SystemRoot, LOCALAPPDATA, USERPROFILE, TEMP: temp, TMP: temp }
+    env: { SystemRoot, LOCALAPPDATA, USERPROFILE, TEMP: temp, TMP: temp, PLAYWRIGHT_BROWSERS_PATH: browserCache }
   })
   const workerExit = closed(worker)
   const guard = spawn(resolve('dist/Job.exe'), [String(worker.pid)], { windowsHide: true })

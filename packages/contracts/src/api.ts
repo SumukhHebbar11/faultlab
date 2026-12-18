@@ -6,6 +6,11 @@ import { scenarioContractSchema, scenarioRevisionSchema, scenarioMetadataSchema,
 import { settingsSchema } from './settings.ts'
 
 export const sessionSchema = z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/) })
+export const capabilitiesSchema = z.strictObject({
+  targetPolicy: z.literal('demoOnly'), reason: z.string().max(256), browser: z.literal('chromium'),
+  browserInstalled: z.boolean(), storage: z.literal('localJson'),
+  limits: z.strictObject({ activeRuns: z.literal(1), steps: z.literal(20), runMs: z.literal(60000), cleanupMs: z.literal(5000) }),
+})
 export const apiErrorSchema = z.strictObject({
   code: z.string(), message: z.string(), fieldErrors: z.record(z.string(), z.string()).optional(),
 })
