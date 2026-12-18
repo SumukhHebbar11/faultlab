@@ -226,7 +226,7 @@ gpt-6.2-sol / effort high / mode default; 1511033 ms, 19299147 total tokens, 118
 
 ## primary session c8a21d9ede26b06d
 
-Started 2026-12-18T08:46:29.360Z; last completed turn 2026-12-18T09:01:03.386Z. Elapsed: 874026 ms; completed turn time: 873823 ms.
+Started 2026-12-18T08:46:29.360Z; last completed turn 2026-12-18T13:33:51.109Z. Elapsed: 17241749 ms; completed turn time: 2242343 ms.
 
 ### Turn 1 — Stage 5 — Independent review and focused remediation
 
@@ -240,6 +240,19 @@ gpt-6.3-astra / effort xhigh / mode default; 873823 ms, 7125181 total tokens, 46
 - **testResults:** 4 targeted failure cases in 34 unit checks, then 41/41 full unit. 0/4 new UI controls before corrections and 4/4 after. Initial primary build failed on missing native packages; clean locked provisioning and subsequent builds passed.
 - **commits:** a65d6a1; 91ba244
 - **details:** Reviewed task summary through the first turn boundary, not a verbatim final response. See [Stage 5](../05-review.md). Logged model, effort and mode are not human-confirmed.
+
+### Turn 2 — Stage 5 — Final remediation and release verification
+
+gpt-6.3-astra / effort xhigh / mode default; 1368520 ms, 10111516 total tokens, 81 logged tool calls.
+
+- **promptExcerpt:** Continue the independent Stage 5 review.
+- **responseExcerpt:** Corrected all five high-priority findings. Conditional GO for bundled-only documentation after approval. Deferred individual deletion and cleanup of profiles abandoned by abrupt controller loss. Developer targets remain NO-GO.
+- **skills:** systematic-debugging; test-driven-development; playwright-e2e-testing; verification-before-completion; commit
+- **capabilities:** PowerShell and local Git; strict TypeScript and production builds; offline dependency installation; Playwright Chromium and axe; compiled worker and loopback storage controls; Windows cleanup checks; fixture screenshot inspection; sanitized evidence collection
+- **commands:** git checkout-index --all --prefix=<temporary-directory>/; npm.cmd ci --offline --no-audit --no-fund; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js; npm.cmd run test:e2e -- --workers=1 --retries=0 --reporter=line; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs; git diff --check
+- **testResults:** First full E2E 36/39: Settings definition semantics and an early reload. After correction 4/4 targeted, then a fresh candidate passed typecheck, build, 41 unit, 32 integration, 19 spike, 24 compiled, 39 E2E and one collector test. Ten Broken failures, ten Fixed passes; three missing faults inconclusive. Real 60 s execution deadline confirmed. A separate kill test passed recovery assertions but left a profile.
+- **commits:** a580cd9; 5bac452; c0d25cf; 4b83e1d
+- **details:** See [Review evidence](../05-review.md) and [findings](../05-review-findings.md). Compiled cases overlap integration checks. No remote review or publication. Telemetry is not human confirmation.
 
 ## delegated session fd43945748a32c97
 

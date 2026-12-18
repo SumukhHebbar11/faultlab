@@ -10,10 +10,10 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 2. Plan | Complete; human-approved | [Plan](./02-plan.md) · [Codex evidence](../evidence/02-plan.md) · [Contributor instructions](../AGENTS.md) |
 | 3. Build | M1–M6 approved. M6.5 NO-GO for developer-owned targets. M7 complete and conditionally human-approved for bundled fixtures only. | [M1: Browser feasibility and security](../evidence/03-build-m1.md) · [M2: React foundation and contracts](../evidence/03-build-m2.md) · [M3: Scenario engine](../evidence/03-build-m3.md) · [M4: Scenario builder and monitor](../evidence/03-build-m4.md) · [M5: Evidence and fix verification](../evidence/03-build-m5.md) · [M6: Local persistence and recovery](../evidence/03-build-m6.md) · [M6.5: Local app feasibility](../evidence/03-build-m6.5.md) · [M7: Guided demos and Build verification](../evidence/03-build-m7.md) |
 | 4. Test | Conditionally human-approved for bundled fixtures only | [Report](./04-test.md) · [Execution evidence](../evidence/04-test.md) · [Defect register](../evidence/04-test-defects.md) |
-| 5. Review | Complete; CONDITIONAL GO for bundled-only documentation, awaiting human approval | [Review](./05-review.md) · [Register](../evidence/05-review-findings.md) · [Execution evidence](../evidence/05-review.md) |
-| 6. Document | Not started | — |
-| 7. Ship | Not started | — |
-| 8. Automate | Not started | — |
+| 5. Review | Complete; human-approved for bundled-only documentation | [Review](./05-review.md) · [Register](../evidence/05-review-findings.md) · [Execution evidence](../evidence/05-review.md) |
+| 6. Document | Complete; CONDITIONAL GO for bundled-only Ship, pending separate approval | [Record](./06-document.md) · [Evidence](../evidence/06-document.md) · [Publication audit](./publication-audit.md) |
+| 7. Ship | Pending; not started | — |
+| 8. Automate | Pending; not started | — |
 
 ## Decision history
 
@@ -43,3 +43,5 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 2026-12-18 | Stage 4: full M7 Chromium regression rerun passed 27/27 at zero retries. Five product defects fixed and two planned-versus-built items retained for Review. No false green in missing, extra, partial or interrupted controls. Narrator speech and the four-person pilot remain pending. | **CONDITIONAL GO for bundled-fixture-only Stage 5 — Review.** Await separate human approval; no publication. |
 | 2026-12-18 | Conditionally approve Stage 4 and authorize Stage 5 only. Verify the Stage 4 branch, collect its session, review before bounded corrections, keep M6.5 NO-GO and commit locally. | Human authorization; no Stage 6 or shipping. |
 | 2026-12-18 | Stage 5: preserved Stage 4 at `15e3c85` and recovered its completed session. [Independent intake](./05-review.md) committed before fixes. Corrected five high-priority issues plus four other findings. After a 36/39 run exposed two new issues, `c0d25cf` passed typecheck, production build, 41 unit, 32 integration, 19 spike, 24 compiled controls, 39 zero-retry E2E and one collector test. Ten expected failures, ten passes and three missing-fault inconclusives; real 60 s deadline overrode a confirmed fault and passing required steps. Deletion and abrupt-kill profile cleanup deferred. | **CONDITIONAL GO for Stage 6 — Document, bundled fixtures only.** Human approval pending. No shipping, user targets, independent egress claim or GitHub review. |
+| 2026-12-18 | Human approved Stage 5 and authorized Stage 6 only. Preserved the reviewed product, recovered the completed Review continuation, and verified clean install, Chromium download, build, startup and 7/7 focused release checks on the existing Windows host. | Documentation only; no runtime change. |
+| 2026-12-18 | Stage 6: documented the bundled workflow, decisions, verification and publication holds. MIT proposed, not granted. | CONDITIONAL GO for Stage 7 after approval; no shipping, automation, license grant, remote publication or identity rewrite. |
