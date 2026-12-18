@@ -139,6 +139,23 @@ gpt-6.2-sol / effort high / mode default; 2037013 ms, 18426119 total tokens, 130
 - **commits:** f2046da; 70dd2bf; 64bcc41
 - **details:** Recovered the completed M4 turn at the start of M5. See [M4 implementation and verification](../03-build-m4.md).
 
+## primary session 5ebac9a886dd113d
+
+Started 2026-12-17T17:40:52.013Z; last completed turn 2026-12-17T18:05:29.365Z. Elapsed: 1477352 ms; completed turn time: 1477144 ms.
+
+### Turn 1 — Stage 3 — Build M5
+
+gpt-6.2-sol / effort high / mode default; 1477144 ms, 10277993 total tokens, 78 logged tool calls.
+
+- **promptExcerpt:** M5: capture actual browser evidence, inspect it, and verify fixes using the same scenario revision and the bundled fixture.
+- **responseExcerpt:** Windows 11 demonstrated a confirmed HTTP 503 under both variants, with the required assertion changing from failed to passed on the identical revision. M6 required separate human authorization.
+- **skills:** brainstorming; writing-plans; test-driven-development; vercel-react-best-practices; playwright-e2e-testing; systematic-debugging; security-best-practices; verification-before-completion; commit
+- **capabilities:** PowerShell; patch editing; npm, TypeScript and Vite; owned fixture and API checks; Chromium, axe and screenshot inspection; local Git; evidence recovery
+- **commands:** npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; npm.cmd run test:e2e; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** Windows 11: strict typechecking and production build passed; 34 unit, 27 integration, 19 spike, 18 Chromium E2E, 1 compiled negative control and 1 evidence collector check passed.
+- **commits:** d501398; e60eeee
+- **details:** Recovered the completed M5 turn on M6 authorization. See [M5 verification and limitations](../03-build-m5.md).
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.
