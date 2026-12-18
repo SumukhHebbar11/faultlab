@@ -1,0 +1,17 @@
+# Security and limitations
+
+FaultLab is a **bundled-fixture-only** Windows laboratory, not a general network interception tool or security scanner. Do not expose the controller remotely, use real credentials/data, or add external targets.
+
+## Protection boundaries
+
+- **Local controller:** exact loopback listener and Host/peer validation, fetch-metadata checks at session bootstrap, Origin checks on mutations, and a random per-launch token for protected REST, SSE and artifact reads. No permissive CORS. Request and stream limits constrain ordinary resource use. This is not multi-user authentication.
+- **Browser:** a fresh sandboxed Chromium run, narrowly scoped routing and explicitly bundled, fixed upstream traffic. The gateway does not follow redirects or forward credentials. A Windows Job Object supervises this process tree. These controls are defense in depth, not proof of complete browser network confinement.
+- **M6.5 NO-GO:** the feasibility work found browser traffic could bypass the gateway; the alternative isolation attempt did not produce a working browser deployment. Developer-provided and arbitrary URLs remain disabled. The [decision record](evidence/03-build-m6.5.md) preserves the negative result; no supported workflow requires reproducing it.
+- **Artifacts and redaction:** token-protected reads check run/evidence ownership and safe files. Observations exclude raw query values, credentials, headers and network bodies. Text is normalized and allowlisted; synthetic input, echo and result regions use fixture-specific screenshot masks. These are not general-purpose anonymization. Review every export and image before sharing.
+- **Local data:** no application-level encryption. Immutable revisions retain authored synthetic values for replay; exports omit authored inputs, free-form labels and image bytes. Keep stores and backups private outside Git. A malicious process running as the same user, hostile host, or deliberate local store rewrite is outside the demonstrated protection boundary.
+
+An abrupt controller termination can leave a temporary browser profile even when no live process survives. Recovery marks interruption; it does not claim cleanup or remove arbitrary temp directories. Optional diagnostics can expire or be cleared, but permanent in-app per-run deletion is not supported. See [Storage and recovery](docs/03-local-storage.md).
+
+## Report a vulnerability privately
+
+Do not put security details, raw logs, tokens, profiles or private screenshots in a public issue. Use GitHub's **Security → Report a vulnerability** if private reporting is enabled after publication. Until a private channel is configured, ask the maintainer for a private contact without disclosing details in the request. Include the commit, OS, affected boundary and a minimal synthetic description, with credentials and private paths removed. No public reporting channel or response SLA is implied.

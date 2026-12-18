@@ -8,3 +8,9 @@ dist/
 playwright-report/
 test-results/
 /.codex-evidence-private/
+
+# Local FaultLab stores, verification scratch, and Codex rollout logs
+/.faultlab-data/
+/.faultlab-scratch/
+/ms-playwright/
+rollout-*.jsonl
