@@ -30,3 +30,12 @@ Frozen intake: `git show 15e3c85:<path>` with one-based lines below. Reproductio
 | U05-01 · Medium | apps/local/src/storage/history.ts:136–150; apps/local/src/runner/Job.cs:79–105; supervisor.ts:227–233 | Job termination on parent loss is distinct from verified normal teardown. Restart has no previous job accounting handshake. M6.5 saw scratch residue. No live survivor established. | Preserve unverified interruption; investigate owner-checked residue cleanup and immediate restart overlap separately. | No for this scope |
 | U05-02 · Medium | apps/local/src/storage/files.ts:25–39,93–145 | Check/open identity and link controls are not a proof against concurrent malicious same-user replacement or power failure. No such exploit observed. | Private local volume, whole-store backups; no stronger integrity claims. | No |
 | U05-03 · Critical outside scope | apps/local/src/runner/browser.ts:20–23; [M6.5 measurements](./03-build-m6.5.md) | The historical WebRTC sink received ten UDP datagrams despite no gateway forwards. Independent confinement is not verified. | Keep user targets disabled. No browser flag substitutes for isolation. | Yes for developer targets; no for bundled fixtures |
+
+## Additional findings during verification
+
+First complete zero-retry E2E at `5bac452`: 36 passed, 3 failed. These are **not** Stage 4 defects. Both were caught by the original suite despite the four new browser tests passing.
+
+| ID · severity | Source at 5bac452 | Evidence and impact | Recommendation | Blocks? |
+|---|---|---|---|---|
+| R05-09 · Medium | apps/web/src/features/feature-pages.tsx:32; tests/e2e/shell.spec.ts:167, stage4-exploration.spec.ts:97 | The new status role overrides the native definition role. Axe reported definition-list on Settings in both themes, compromising term/value semantics. | Keep dd native, nest the live region inside it, test both roles. | Yes, accessibility gate |
+| R05-10 · Low · test | tests/e2e/shell.spec.ts:18,51,62; apps/web/src/features/feature-pages.tsx:17 | Reload after just the heading can cancel a valid in-flight capabilities read. One ERR_ABORTED, no HTTP error. A timing-dependent gate cannot distinguish this cleanup from a broken request. | Wait for the rendered installation value and loaded preferences before reload. Keep all request failure listeners. | Yes, verification gate |

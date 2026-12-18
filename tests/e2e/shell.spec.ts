@@ -20,6 +20,10 @@ async function expectRoute(page: Page, heading: string) {
   await expect(page).toHaveTitle(`${heading} · FaultLab`)
   await expect(page.getByText('Bundled demo only', { exact: true })).toBeVisible()
   await expect(page.locator('input[type=url], iframe')).toHaveCount(0)
+  if (heading === 'Settings') {
+    await expect(page.getByRole('definition').getByRole('status')).toHaveText('Installed')
+    await expect(page.getByRole('button', { name: 'Save preferences' })).toBeEnabled()
+  }
 }
 
 function watchBrowser(page: Page, baseURL: string) {

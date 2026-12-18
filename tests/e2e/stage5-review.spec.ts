@@ -46,7 +46,7 @@ test('leaving Scenario Details detaches the duplicate request after the copy com
 
 test('Settings reports shell presence, not launch success, and handles a failed check', async ({ page }, info) => {
   await page.goto('/settings')
-  await expect(page.getByText('Installed', { exact: true })).toBeVisible()
+  await expect(page.getByRole('definition').getByRole('status')).toHaveText('Installed')
   await expect(page.getByText('Not verified', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('settings.png'), fullPage: true })
   await page.route('**/api/v1/capabilities', route => route.abort())

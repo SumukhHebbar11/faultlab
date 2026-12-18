@@ -29,10 +29,10 @@ export function Settings() {
           </div>
         </header>
         <dl className="detail-list">
-          <div><dt>Chromium headless shell</dt><dd role="status">
+          <div><dt>Chromium headless shell</dt><dd><span role="status">
             {!capabilities ? 'Checking installation…' : !capabilities.data ? 'Installation status unavailable'
               : capabilities.data.browserInstalled ? 'Installed' : 'Not installed'}
-          </dd></div>
+          </span></dd></div>
           <div><dt>Allowed targets</dt><dd>FaultLab’s bundled fixtures</dd></div>
           <div><dt>User-supplied targets</dt><dd><Badge variant="warning"><LockKeyhole aria-hidden="true" /> Disabled</Badge></dd></div>
           <div><dt>Independent Chromium egress confinement</dt><dd>Not verified</dd></div>
