@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { dateTime, digest, id, normalizedText, pathname, schemaVersion } from './common.ts'
+import { demoEntryPaths } from './demo.ts'
 
 // Deliberately no local-target branch until independent confinement is verified.
 export const demoTargetSchema = z.strictObject({ kind: z.literal('demo') }).readonly()
@@ -59,7 +60,7 @@ export const scenarioContractSchema = z.strictObject({
   title: z.string().trim().min(1).max(120),
   description: z.string().trim().max(1024).optional(),
   target: demoTargetSchema,
-  entryPath: pathname,
+  entryPath: z.enum(demoEntryPaths),
   rule: endpointRuleSchema,
   fault: faultSchema,
   steps: z.array(stepSchema).min(1).max(20).readonly(),

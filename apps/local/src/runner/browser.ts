@@ -3,6 +3,7 @@ import { fixture } from '../../../../tests/fixtures/site.ts'
 import { gateway, permitted } from './gateway.ts'
 import type { Block, Observation, Outcome, Probe, ScenarioStart } from './protocol.ts'
 import { executeScenario } from './scenario.ts'
+import { reactFixture } from './demo-fixture.ts'
 
 type Site = Awaited<ReturnType<typeof fixture>>
 type Gateway = Awaited<ReturnType<typeof gateway>>
@@ -11,7 +12,9 @@ type Emit = (message: Observation) => void
 export async function execute(probe: Probe | ScenarioStart, emit: Emit, proceed: Promise<void>,
   stop: AbortSignal): Promise<Outcome> {
   stop.throwIfAborted()
-  await using site = await fixture(typeof probe === 'string' ? undefined : probe.variant)
+  const entry = typeof probe === 'string' ? '/' : probe.revision.contract.entryPath
+  await using site = await (typeof probe !== 'string' && entry !== '/'
+    ? reactFixture(entry, probe.variant) : fixture(typeof probe === 'string' ? undefined : probe.variant))
   await using proxy = await gateway(site.origin)
   const start = performance.now()
   const browser = await chromium.launch({
@@ -42,6 +45,7 @@ export async function execute(probe: Probe | ScenarioStart, emit: Emit, proceed:
         await cdp.detach()
       }
       if (typeof probe !== 'string') return await executeScenario(browser, site, proxy, probe, emit, verify, stop)
+      if (!('sink' in site)) throw new Error('Expected the regression fixture')
       const result = await observe(browser, site, proxy, probe, emit, verify)
       if (result.reason === 'policyDenied') {
         return { ...result, deniedConnections: site.deniedConnections }

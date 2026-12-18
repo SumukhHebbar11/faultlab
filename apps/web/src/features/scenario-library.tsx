@@ -35,6 +35,7 @@ export function ScenarioLibrary() {
       {state?.error && <p role="alert" className="m4-error">{state.error}</p>}
       {!state && <p role="status">Loading scenarios…</p>}
       {state?.data?.scenarios.length === 0 && <p role="status">{query ? 'No scenarios match your search.' : archived ? 'No archived scenarios.' : 'No saved scenarios yet.'}</p>}
+      {state?.data?.scenarios.length === 0 && !query && !archived && <Link className="m4-link" to="/demo">Start with a bundled template</Link>}
       {!!state?.data?.scenarios.length && <ul className="m6-list">
         {state.data.scenarios.map(({ scenario, title, pathname, headAvailable, latestRun }) => <li key={scenario.scenarioId}>
           <div className="m4-heading-row">

@@ -1,4 +1,4 @@
-import { Clock3, LockKeyhole, ShieldCheck } from 'lucide-react'
+import { LockKeyhole, ShieldCheck } from 'lucide-react'
 import { destinations } from '@/app/destinations'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -9,28 +9,7 @@ export { TestRuns } from './run-list'
 export { EvidenceExplorer } from './evidence-explorer'
 export { Comparison } from './comparison'
 export { ScenarioLibrary, ScenarioDetails } from './scenario-library'
-
-export function DemoPlayground() {
-  return (
-    <>
-      <PageHeader title="Demo Playground" description="An owned fixture for testing how a frontend responds to failure." />
-      <section className="detail-panel" aria-labelledby="guided-demo">
-        <header>
-          <span className="feature-icon"><destinations.demo.icon aria-hidden="true" /></span>
-          <div>
-            <h2 id="guided-demo">Guided fail-to-fix example</h2>
-            <p>The interactive demo isn’t connected to this console yet.</p>
-          </div>
-          <Badge variant="outline"><Clock3 aria-hidden="true" /> Not available yet</Badge>
-        </header>
-        <dl className="detail-list">
-          <div><dt>Broken variant</dt><dd>Shows how a frontend can fail to communicate a service error.</dd></div>
-          <div><dt>Fixed variant</dt><dd>Shows a recovery state under the same request fault and assertions.</dd></div>
-        </dl>
-      </section>
-    </>
-  )
-}
+export { DemoPlayground } from './demo-playground'
 
 export function Settings() {
   return (
@@ -47,7 +26,7 @@ export function Settings() {
           </div>
         </header>
         <dl className="detail-list">
-          <div><dt>Allowed target</dt><dd>FaultLab’s bundled fixture</dd></div>
+          <div><dt>Allowed targets</dt><dd>FaultLab’s bundled fixtures</dd></div>
           <div><dt>User-supplied targets</dt><dd><Badge variant="warning"><LockKeyhole aria-hidden="true" /> Disabled</Badge></dd></div>
           <div><dt>Independent Chromium egress confinement</dt><dd>Not verified</dd></div>
         </dl>

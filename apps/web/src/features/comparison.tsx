@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import type { RunReport, RunSummary } from '../../../../packages/contracts/src/api.ts'
 import { comparisonSchema, type Comparison as ComparisonRecord } from '../../../../packages/contracts/src/comparison.ts'
 import { id } from '../../../../packages/contracts/src/common.ts'
@@ -47,7 +47,7 @@ export function Comparison() {
       <section className="m4-panel" aria-labelledby="compare-select">
         <h2 id="compare-select">Select completed runs</h2>
         {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading runs…</p> :
-          !runs.length ? <p>No runs to compare. Complete two runs to get started.</p> :
+          !runs.length ? <p>No runs to compare. <Link className="m4-link" to="/demo">Start a guided demo</Link>, then replay the same revision against the corrected fixture.</p> :
           <RunPicker key={left + ':' + right} runs={runs} left={left} right={right}
             submit={(left, right) => setParams({ left, right })} />}
       </section>

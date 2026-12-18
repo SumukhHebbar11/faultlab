@@ -1,14 +1,14 @@
 import type { Fault, ScenarioContract } from '../../../../packages/contracts/src/scenario.ts'
 import { faultProofSchema, type FaultProof, type StepObservation, type Verdict } from '../../../../packages/contracts/src/run.ts'
+import { demoFeedback } from '../../../../packages/contracts/src/demo.ts'
 
 export type Reason = Extract<Verdict, { kind: 'EXECUTION_ERROR' }>['reason']
 
 // Both expected and rendered text may contain echoed fills or response bytes.
 // Preserve reviewed fixture labels only; the full expectation lives in the revision.
-export function safeText(text: string) {
-  return ['Try again', 'Load', 'Store', 'transport', 'true,true,true', 'false,false,false'].includes(text)
-    ? text : '[redacted]'
-}
+const reviewedText = new Set<string>(['Try again', 'Load', 'Store', 'transport', 'true,true,true', 'false,false,false',
+  ...Object.values(demoFeedback)])
+export function safeText(text: string) { return reviewedText.has(text) ? text : '[redacted]' }
 
 function confirms(fault: Fault, proof: FaultProof) {
   if (!faultProofSchema.safeParse(proof).success) return false

@@ -41,6 +41,7 @@ export function TestRuns() {
       {state?.error && <p role="alert" className="m4-error">{state.error}</p>}
       {!state && <p role="status">Loading runs…</p>}
       {state?.data?.runs.length === 0 && <p role="status">{q || variant || verdict ? 'No runs match these filters.' : 'No test runs yet.'}</p>}
+      {state?.data?.runs.length === 0 && !q && !variant && !verdict && <Link className="m4-link" to="/demo">Start guided demo</Link>}
       {!!state?.data?.runs.length && <ul className="m6-list">{state.data.runs.map(run => {
         const { manifest } = run
         const id = manifest.runId

@@ -24,7 +24,7 @@ export function EvidenceExplorer() {
     <section className="m4-panel" aria-labelledby="evidence-runs">
       <h2 id="evidence-runs">Completed runs</h2>
       {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading runs…</p> : !runs.length
-        ? <p>No evidence to inspect. <Link className="m4-link" to="/scenarios/new">Run a scenario</Link> first.</p>
+        ? <p>No completed runs yet. <Link className="m4-link" to="/demo">Run a guided demo</Link> to collect evidence.</p>
         : <ul className="m4-run-list">{runs.map(({ manifest, title }) => <li key={manifest.runId}>
           <OpenRun id={manifest.runId}><strong>{title}</strong>
             <span>{manifest.target.variant} · {manifest.phase === 'finished' && manifest.verdict.kind.replace('_', ' ')}</span>
@@ -37,7 +37,7 @@ export function EvidenceExplorer() {
 
 export function RunEvidence({ id, source }: { id: string, source?: string | undefined }) {
   const state = useEvidenceRequest(`/runs/${id}/evidence`, runReportSchema)
-  return <section className="m4-panel m5-evidence" aria-labelledby="run-evidence" id="evidence">
+  return <section className="m4-panel m5-evidence" aria-labelledby="run-evidence" id="evidence" tabIndex={-1}>
     <div className="m4-heading-row">
       <h2 id="run-evidence">Evidence Explorer</h2>
       {state?.data && <ExportButton path={`/runs/${id}/export`} kind="run" />}

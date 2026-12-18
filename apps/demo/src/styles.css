@@ -1,0 +1,27 @@
+:root { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: #20282c; background: #f1f3ef; }
+* { box-sizing: border-box; }
+body, h1, h2, p, dd { margin: 0; }
+.bar { padding: 1rem clamp(1rem, 5vw, 3rem); background: #203531; color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; justify-content: space-between; }
+.bar span { color: #d1e4d8; font-size: .88rem; }
+main { padding: clamp(1rem, 5vw, 3rem); max-width: 68rem; margin: auto; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -.045em; line-height: 1.15; }
+h2 { font-size: 1.2rem; margin-block: 1rem .5rem; }
+main > p { color: #41514b; margin: .65rem 0 1.5rem; }
+section { background: #fff; border: 1px solid #d0d9d1; border-radius: .9rem; padding: clamp(1rem, 4vw, 1.75rem); }
+button { font: inherit; font-weight: 650; color: #fff; background: #275549; border: 1px solid #275549; border-radius: .45rem; padding: .6rem .9rem; cursor: pointer; }
+button[aria-disabled="true"] { background: #e7edeb; color: #344942; border-color: #c6d5cd; cursor: default; }
+button:focus-visible { outline: 3px solid #936012; outline-offset: 3px; }
+.retry { color: #275549; background: #fff; }
+.feedback:not(:empty) { margin-block-start: .75rem; padding: .65rem .8rem; border-inline-start: .2rem solid #477f6b; background: #eef6f2; }
+.feedback[data-error="true"] { border-color: #9d4935; color: #832f24; background: #fff0e9; }
+.products, .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; padding: 0; margin-block: 1rem 0; list-style: none; }
+.products li, .metrics div, .profile { display: grid; gap: .4rem; padding: .85rem; background: #f1f5f2; border-radius: .55rem; }
+.swatch { border-radius: .3rem; min-height: 4rem; background: #d4e1d8; }
+.swatch[data-product="Canvas tote"] { background: #efe1cb; }
+.swatch[data-product="Desk lamp"] { background: #ded9e6; }
+.profile { grid-template-columns: auto 1fr; align-items: start; gap: .9rem; margin-block-start: 1rem; }
+.profile h2 { margin-block-start: 0; }
+.profile dl { margin: 0; }
+.avatar { display: grid; place-items: center; inline-size: 2.6rem; block-size: 2.6rem; border-radius: 50%; background: #2d5448; color: #fff; }
+dt { color: #40564e; font-size: .9rem; }
+.metrics dd { font-size: 1.5rem; font-weight: 700; }

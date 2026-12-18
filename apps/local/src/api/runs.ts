@@ -4,7 +4,7 @@ import { runEventSchema, runManifestSchema, type Evidence, type FaultProof, type
 import { runReportSchema, type RunReport, type RunSnapshot, type StartRun } from '../../../../packages/contracts/src/api.ts'
 import type { ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
 import type { Settings } from '../../../../packages/contracts/src/settings.ts'
-import { captureViewport, emptyEvidence, type Artifact } from '../runner/protocol.ts'
+import { captureViewport, emptyEvidence, runnerVersion, type Artifact } from '../runner/protocol.ts'
 import { actionMs } from '../runner/steps.ts'
 import { environment, runAdmittedScenario, runnerAvailable } from '../runner/supervisor.ts'
 
@@ -34,7 +34,7 @@ export class SessionRun {
       schemaVersion: 1, runId: randomUUID(), revisionId: revision.revisionId, revisionDigest: revision.digest,
       target: { kind: 'demo', variant: input.variant }, buildLabel: input.buildLabel,
       viewport: captureViewport[settings.viewport], timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
-      versions: { runner: 'm6', browser: 'pending' }, environment, capture: settings.capture,
+      versions: { runner: runnerVersion, browser: 'pending' }, environment, capture: settings.capture,
       faultCounts: { expected: revision.contract.rule.expectedMatches, matched: 0, confirmed: 0 },
       acceptedAt: new Date().toISOString(), phase: 'accepted', cancelRequested: false,
     })

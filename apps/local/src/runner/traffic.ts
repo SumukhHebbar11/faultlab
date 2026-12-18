@@ -5,6 +5,7 @@ import type { gateway } from './gateway.ts'
 import { permitted } from './gateway.ts'
 import { matches } from './matcher.ts'
 import type { Reason } from './verdict.ts'
+import { fixtureEndpoint } from '../../../../packages/contracts/src/demo.ts'
 
 type Gateway = Awaited<ReturnType<typeof gateway>>
 type Row = Evidence['network'][number]
@@ -61,7 +62,8 @@ type Hooks = {
 
 export async function monitor(context: BrowserContext, page: Page, origin: string, proxy: Gateway,
   contract: ScenarioContract, evidence: Evidence, hooks: Hooks) {
-  const { rule, fault } = contract
+  const { entryPath, rule, fault } = contract
+  const allowedApi = fixtureEndpoint(entryPath)
   const attempts = new Map<Request, Attempt>()
   const chronology = new WeakMap<Request, NonNullable<Row['correlation']>>()
   const statuses = new WeakMap<Request, number>()
@@ -158,8 +160,9 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
     const url = request.url()
     const method = request.method()
     const resourceType = request.resourceType()
-    const navigation = initial && request.isNavigationRequest() && url === origin + '/'
-    const api = (resourceType === 'fetch' || resourceType === 'xhr') && new URL(url).pathname === '/data'
+    const navigation = initial && request.isNavigationRequest() && url === origin + entryPath
+    const api = (resourceType === 'fetch' || resourceType === 'xhr') && new URL(url).pathname === allowedApi &&
+      (method === 'GET' || entryPath === '/')
     if (!permitted(origin, method, url) || !(navigation || api) || request.frame() !== page.mainFrame()) {
       denied.add(request)
       hooks.fail('POLICY_DENIED')

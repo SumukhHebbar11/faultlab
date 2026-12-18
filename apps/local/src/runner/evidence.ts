@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { Page } from 'playwright'
 import { maxScreenshotBytes, type Evidence, type Screenshot, type StepObservation } from '../../../../packages/contracts/src/run.ts'
 import type { Step } from '../../../../packages/contracts/src/scenario.ts'
+import type { DemoEntry } from '../../../../packages/contracts/src/demo.ts'
 import { stepLocator } from './steps.ts'
 
 // Only these exact strings originate from reviewed fixture code. Never serialize
@@ -42,11 +43,12 @@ async function stillObserved(page: Page, row: StepObservation, step: Step) {
 }
 
 export async function captureCheckpoint(page: Page, origin: string, row: StepObservation | undefined,
-  step: Step | undefined, acceptedEpoch: number, stop: AbortSignal): Promise<Shot> {
+  step: Step | undefined, acceptedEpoch: number, stop: AbortSignal, entryPath: DemoEntry = '/'): Promise<Shot> {
+  const entryUrl = origin + entryPath
   // No capture during a step or cleanup. Leave the original supervisor enough
   // execution budget even if this optional capture consumes its whole timeout.
   if (!row || !step || row.outcome === 'error' || row.outcome === 'notRun' || stop.aborted ||
-      page.isClosed() || page.url() !== origin + '/' || performance.timeOrigin + performance.now() - acceptedEpoch > 58500) {
+      page.isClosed() || page.url() !== entryUrl || performance.timeOrigin + performance.now() - acceptedEpoch > 58500) {
     return { status: 'unavailable' }
   }
   let deadline: ReturnType<typeof setTimeout> | undefined
@@ -60,7 +62,7 @@ export async function captureCheckpoint(page: Page, origin: string, row: StepObs
       mask: [page.locator('input, textarea, #echo, #result')], maskColor: '#374151',
     })
     const finishedAt = performance.now()
-    if (expired || stop.aborted || page.url() !== origin + '/' || !await stillObserved(page, row, step)) return { status: 'unavailable' }
+    if (expired || stop.aborted || page.url() !== entryUrl || !await stillObserved(page, row, step)) return { status: 'unavailable' }
     if (bytes.length > maxScreenshotBytes) return { status: 'limit' }
     return { status: 'captured', bytes, screenshot: {
       evidenceId: randomUUID(), contentType: 'image/png', bytes: bytes.length,

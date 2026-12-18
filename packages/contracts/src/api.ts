@@ -9,7 +9,7 @@ export const apiErrorSchema = z.strictObject({
   code: z.string(), message: z.string(), fieldErrors: z.record(z.string(), z.string()).optional(),
 })
 export const createScenarioSchema = z.strictObject({
-  contract: scenarioContractSchema.refine(({ entryPath }) => entryPath === '/', 'Unsupported fixture entry path.'),
+  contract: scenarioContractSchema,
 })
 export const createdScenarioSchema = z.strictObject({ scenario: scenarioMetadataSchema, revision: scenarioRevisionSchema })
 export const appendRevisionSchema = createScenarioSchema.extend({ baseRevisionId: id })

@@ -1,3 +1,4 @@
+import { ArrowRight, FlaskConical } from 'lucide-react'
 import { Link } from 'react-router'
 import { dashboardSchema } from '../../../../packages/contracts/src/api.ts'
 import { PageHeader } from '@/components/page-header'
@@ -9,10 +10,21 @@ export function Dashboard() {
   const state = useEvidenceRequest('/dashboard', dashboardSchema)
   const metrics = state?.data
   return <>
-    <PageHeader title="Dashboard" description="Saved scenarios and observed results from the bundled fixture." />
+    <PageHeader title="Dashboard" description="Your local frontend resilience lab." />
     <div className="m4-stack">
+      <section className="m7-hero" aria-labelledby="start-demo">
+        <div className="m7-hero-content">
+          <h2 id="start-demo">Run a failure. Verify the recovery.</h2>
+          <p>Choose a bundled React example, inject a controlled request fault, and compare how broken and corrected code behave in Chromium.</p>
+          <div className="m5-toolbar">
+            <Button asChild><Link to="/demo">Start guided demo <ArrowRight aria-hidden="true" /></Link></Button>
+            <Button asChild variant="outline"><Link to="/scenarios/new">New scenario</Link></Button>
+          </div>
+        </div>
+        <FlaskConical aria-hidden="true" className="m7-hero-mark" strokeWidth={1.25} />
+      </section>
       <section className="m4-panel" aria-labelledby="local-totals">
-        <div className="m4-heading-row"><h2 id="local-totals">Local totals</h2><Button asChild><Link to="/scenarios/new">New scenario</Link></Button></div>
+        <h2 id="local-totals">Local activity</h2>
         {state?.error && <p className="m4-error" role="alert">{state.error}</p>}
         {!state && <p role="status">Loading local totals…</p>}
         {metrics && <>
@@ -28,7 +40,7 @@ export function Dashboard() {
         <section className="m4-panel" aria-labelledby="recent-runs">
           <div className="m4-heading-row"><h2 id="recent-runs">Recent test runs</h2>
             <Link className="m4-link" to="/runs">View run history</Link></div>
-          {metrics?.recentRuns.length === 0 && <p>No runs yet. <Link className="m4-link" to="/scenarios">Open the scenario library</Link> to get started.</p>}
+          {metrics?.recentRuns.length === 0 && <p>No runs yet. Completed runs and their evidence will appear here.</p>}
           {!!metrics?.recentRuns.length && <ul className="m6-list">{metrics.recentRuns.map(run => <li key={run.manifest.runId}><RunSummary run={run} /></li>)}</ul>}
         </section>
         <section className="m4-panel" aria-labelledby="saved-comparisons">

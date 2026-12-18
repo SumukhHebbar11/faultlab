@@ -3,6 +3,7 @@ import { scenarioRevisionSchema } from '../../../../packages/contracts/src/scena
 import { evidenceSchema, executionErrorReasonSchema, maxScreenshotBytes, runActivitySchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
 import { captureSchema } from '../../../../packages/contracts/src/settings.ts'
 
+export const runnerVersion = 'm7'
 export const viewport = { width: 1280, height: 800 }
 export const captureViewport = { desktop: viewport, compact: { width: 390, height: 844 } }
 export const capture = { screenshot: true, console: true }
@@ -17,7 +18,7 @@ const probe = z.enum(['hold', '503', 'isolation', 'policy', 'loss', 'missing',
   'cancel', 'timeout', 'workerCrash', 'browserCrash'])
 export type Probe = z.infer<typeof probe>
 export const scenarioInput = z.strictObject({
-  revision: scenarioRevisionSchema.refine(r => r.contract.entryPath === '/', 'Unsupported fixture entry path.'),
+  revision: scenarioRevisionSchema,
   variant: runTargetSchema.shape.variant, buildLabel: z.string().trim().min(1).max(120)
 })
 const scenarioStart = z.strictObject({

@@ -171,6 +171,42 @@
 .m5-comparison-result[data-outcome="regression"] { border-block-start-color: var(--destructive); }
 .m5-issues { list-style: disc; padding-inline-start: 1.25rem; }
 .m5-changed { background: var(--accent-tint); }
+.m7-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--accent-line); border-inline-start: 4px solid var(--primary);
+  border-radius: .75rem; background: linear-gradient(110deg, var(--card) 25%, var(--accent-tint));
+}
+.m7-hero-content { display: grid; gap: .8rem; }
+.m7-hero h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -.045em; font-weight: 730; }
+.m7-hero p { max-width: 58ch; color: var(--muted); }
+.m7-hero-mark { flex: none; inline-size: clamp(3rem, 7vw, 6rem); block-size: auto; color: var(--accent-text); margin-inline: 1.5rem; }
+.m7-example-picker { min-inline-size: 0; }
+.m7-example-picker legend { padding-block-end: .55rem; font-weight: 650; }
+.m7-example-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; }
+.m7-example {
+  display: flex; gap: .7rem; align-items: center; min-width: 0; min-height: 4.4rem; padding: .85rem;
+  border: 1px solid var(--line); border-radius: .65rem; background: var(--card); cursor: pointer;
+}
+.m7-example:has(:checked) { border-color: var(--accent-text); background: var(--accent-tint); }
+.m7-example:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
+.m7-example input { accent-color: var(--primary); }
+.m7-example svg { inline-size: 1.05rem; flex: none; color: var(--accent-text); }
+.m7-example small { display: block; color: var(--muted); font-size: .83rem; }
+.m7-lesson code { overflow-wrap: anywhere; color: var(--accent-text); font-size: .83rem; }
+.m7-inspect, .m7-pattern, .m7-template { border: 1px solid var(--line); border-radius: .55rem; padding: .9rem; min-width: 0; }
+.m7-inspect summary { cursor: pointer; font-weight: 650; }
+.m7-inspect ul { list-style: disc; margin: .65rem 0; padding-inline-start: 1.25rem; }
+.m7-inspect .m4-preview { margin-block-start: .65rem; }
+.m7-pattern { background: var(--background); }
+.m7-pattern p, .m7-template p { margin-block-start: .35rem; color: var(--muted); }
+.m7-templates { display: grid; min-width: 0; gap: .65rem; }
+.m7-template > a { margin-block-start: .7rem; }
+.m7-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem 1.25rem; list-style: decimal; padding-inline-start: 1.25rem; }
+.m7-flow li { padding-inline-start: .2rem; }
+.m7-flow li::marker { color: var(--accent-text); font-weight: 650; }
+.m7-flow span { display: block; margin-block-start: .3rem; color: var(--muted); font-size: .9rem; }
+.m7-draft-notice { padding: .65rem .85rem; margin-block-end: 1rem; border-inline-start: 3px solid var(--primary); background: var(--accent-tint); }
+@media (max-width: 600px) { .m7-hero-mark { display: none; } }
 @media (max-width: 780px) { .m5-pair { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 1001px) { .m4-review { position: sticky; top: 1rem; } }
 @media (max-width: 1000px) { .m4-layout { grid-template-columns: minmax(0, 1fr); } }

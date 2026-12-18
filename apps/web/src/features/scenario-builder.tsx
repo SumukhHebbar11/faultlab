@@ -1,6 +1,8 @@
 import { ArrowDown, ArrowUp, Play, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { bundledExamples, demoEntryPaths, fixtureEndpoint } from '../../../../packages/contracts/src/demo.ts'
+import { findDemoTemplate } from '../../../../packages/contracts/src/demo-templates.ts'
 import { createdScenarioSchema, scenarioDetailsSchema, startedRunSchema, type StartRun } from '../../../../packages/contracts/src/api.ts'
 import { delayMsSchema, errorStatusSchema, expectedMatchesSchema, locatorRoleSchema,
   overrideContentTypeSchema, type ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
@@ -75,7 +77,9 @@ function fieldName(path: string) {
 
 export function ScenarioBuilder() {
   const { id } = useParams()
-  return id ? <EditBuilder key={id} id={id} /> : <Builder />
+  const [params] = useSearchParams()
+  const key = params.get('template')
+  return id ? <EditBuilder key={id} id={id} /> : <Builder key={key ?? 'new'} templateKey={key} />
 }
 
 function EditBuilder({ id }: { id: string }) {
@@ -90,9 +94,11 @@ function EditBuilder({ id }: { id: string }) {
     </section></>
 }
 
-function Builder({ initial }: { initial?: ScenarioRevision }) {
+function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; templateKey?: string | null }) {
   const navigate = useNavigate()
-  const [draft, setDraft] = useState(() => initial ? draftFromContract(initial.contract) : initialDraft())
+  const template = findDemoTemplate(templateKey)
+  const startingContract = initial?.contract ?? template
+  const [draft, setDraft] = useState(() => startingContract ? draftFromContract(startingContract) : initialDraft())
   const [showErrors, setShowErrors] = useState(false)
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
@@ -165,15 +171,21 @@ function Builder({ initial }: { initial?: ScenarioRevision }) {
 
   return <>
     <PageHeader title="Scenario Builder" description="Match an exact request, inject a fault, and check what Chromium actually shows." />
+    {templateKey && <p className="m7-draft-notice" role={template ? 'status' : 'alert'}>{template
+      ? 'Template loaded as a draft. Run the Broken variant first to save this revision and see the actual failure.'
+      : <>That template is unavailable. <Link className="m4-link" to="/demo">Choose a bundled template</Link> or edit the regression fixture draft below.</>}</p>}
     <form noValidate onSubmit={submit} className="m4-layout">
       <fieldset disabled={busy} className="m4-stack">
         <section className="m4-panel" aria-labelledby="target-rule">
           <h2 id="target-rule">Target &amp; request rule</h2>
           <div className="m4-grid">
             <Field path="title" label="Scenario name" errors={errors}>{props => <input {...props} value={draft.title} onChange={e => edit({ title: e.target.value })} />}</Field>
-            <Field path="target.kind" label="Approved target" errors={errors}>{props => <select {...props} value={draft.target} onChange={e => edit({ target: e.target.value })}><option value="demo">Bundled FaultLab fixture</option></select>}</Field>
+            <Field path="entryPath" label="Bundled example" errors={errors}>{props => <select {...props} value={draft.entryPath} onChange={e => {
+              const entryPath = demoEntryPaths.find(path => path === e.target.value)
+              if (entryPath) edit({ entryPath, pathname: fixtureEndpoint(entryPath) })
+            }}>{demoEntryPaths.map(path => <option key={path} value={path}>{path === '/' ? 'Synthetic regression fixture' : bundledExamples[path].name}</option>)}</select>}</Field>
             <div className="m4-wide"><Field path="description" label="Description (optional)" errors={errors}>{props => <textarea {...props} rows={2} value={draft.description} onChange={e => edit({ description: e.target.value })} />}</Field></div>
-            <Field path="rule.pathname" label="Exact GET endpoint" errors={errors} help="The fixture requests /data. Match a path only; queries are ignored.">{props => <input {...props} className="font-mono" value={draft.pathname} onChange={e => edit({ pathname: e.target.value })} />}</Field>
+            <Field path="rule.pathname" label="Exact GET endpoint" errors={errors} help={`This fixture requests ${fixtureEndpoint(draft.entryPath)}. Queries are ignored.`}>{props => <input {...props} className="font-mono" value={draft.pathname} onChange={e => edit({ pathname: e.target.value })} />}</Field>
             <Field path="variant" label="Run variant" errors={errors} help="Changing the variant does not change the revision.">{props => <select {...props} value={draft.variant} onChange={e => edit({ variant: e.target.value as Variant })}><option value="broken">Broken</option><option value="fixed">Fixed</option></select>}</Field>
           </div>
         </section>

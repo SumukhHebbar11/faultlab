@@ -1,4 +1,5 @@
 import { scenarioContractSchema, type Fault, type Locator, type ScenarioContract, type Step } from '../../../../packages/contracts/src/scenario.ts'
+import type { DemoEntry } from '../../../../packages/contracts/src/demo.ts'
 
 export const faultLabels = { httpError: 'HTTP error', responseDelay: 'Response hold', abort: 'Transport abort', override: 'Response override' }
 export const stepLabels = { click: 'Click', fill: 'Synthetic fill', visible: 'Visible', notVisible: 'Not visible', textEquals: 'Text equals' }
@@ -17,7 +18,7 @@ export function newStep(kind: Step['kind'] = 'visible'): DraftStep {
 export function initialDraft() {
   return {
     title: 'Service unavailable recovery', description: 'Show a recovery message when the service returns HTTP 503.',
-    target: 'demo', variant: 'broken' as Variant, pathname: '/data', count: '1',
+    target: 'demo', entryPath: '/' as DemoEntry, variant: 'broken' as Variant, pathname: '/data', count: '1',
     mode: 'httpError' as Fault['kind'], status: '503', hold: '750', contentType: 'application/json', body: '{"synthetic":true}',
     steps: [
       { ...newStep('click'), locatorKind: 'role', name: 'Load' },
@@ -30,7 +31,7 @@ export type Draft = ReturnType<typeof initialDraft>
 export function draftFromContract(contract: ScenarioContract): Draft {
   const { title, description, rule, fault, steps } = contract
   return {
-    title, description: description ?? '', target: 'demo', variant: 'broken', pathname: rule.pathname,
+    title, description: description ?? '', target: 'demo', entryPath: contract.entryPath, variant: 'broken', pathname: rule.pathname,
     count: String(rule.expectedMatches), mode: fault.kind, status: fault.kind === 'httpError' ? String(fault.status) : '503',
     hold: fault.kind === 'responseDelay' ? String(fault.ms) : '750',
     contentType: fault.kind === 'override' ? fault.contentType : 'application/json',
@@ -53,7 +54,7 @@ export function validateDraft(draft: Draft) {
   }
   return scenarioContractSchema.safeParse({
     title: draft.title, ...(draft.description.trim() && { description: draft.description }),
-    target: { kind: draft.target }, entryPath: '/',
+    target: { kind: draft.target }, entryPath: draft.entryPath,
     rule: { method: 'GET', pathname: draft.pathname, expectedMatches: Number(draft.count) },
     fault: { kind: draft.mode, ...faults[draft.mode] },
     steps: draft.steps.map(({ id, kind, locatorKind, role, name, testId, value, expected, deadline, required }) => {

@@ -104,7 +104,7 @@ function Monitor({ id }: { id: string }) {
   const finished = manifest?.phase === 'finished'
   const { hash } = useLocation()
   useEffect(() => {
-    if (finished && hash === '#evidence') document.getElementById('evidence')?.scrollIntoView()
+    if (finished && hash === '#evidence') document.getElementById('evidence')?.focus()
   }, [finished, hash])
   const awaitingResult = state?.events.at(-1)?.type === 'terminal' && !finished
   const pending = manifest && manifest.phase !== 'finished' && manifest.cancelRequested
@@ -125,6 +125,7 @@ function Monitor({ id }: { id: string }) {
               {finished ? 'Final verdict' : connection === 'live' ? 'Live' : connection === 'retrying' ? 'Reconnecting' : 'Connecting'}</Badge>
           </div>
           {finished && <p>{manifest.verdict.kind === 'PASSED' ? 'All required assertions passed with the exact fault count confirmed.' : reasons[manifest.verdict.reason]}</p>}
+          {finished && <Button asChild variant="outline"><Link to={`/runs/${id}${source ? '?source=' + source : ''}#evidence`}>Inspect evidence</Link></Button>}
           {activeStep && <p className="m4-hint">Current step: {state.steps.indexOf(activeStep) + 1} · {stepLabels[activeStep.kind]}</p>}
           <dl className="m4-metrics">
             <div><dt>Confirmed / expected faults</dt><dd data-testid="fault-count">{manifest.faultCounts.confirmed} / {manifest.faultCounts.expected}</dd></div>
@@ -156,8 +157,11 @@ function Monitor({ id }: { id: string }) {
               <dl className="m4-meta"><div><dt>Match rule</dt><dd className="font-mono">GET {state.pathname}</dd></div>
                 <div><dt>Revision ID</dt><dd data-testid="revision-id" className="font-mono">{manifest.revisionId}</dd></div>
                 <div><dt>SHA-256</dt><dd data-testid="revision-digest" className="font-mono">{manifest.revisionDigest}</dd></div></dl>
-              {finished && <ReplayRevision revisionId={manifest.revisionId} source={manifest.runId}
-                initialVariant={manifest.target.variant === 'broken' ? 'fixed' : 'broken'} />}
+              {finished && <>
+                <p className="m4-hint">Replay changes the implementation, not the saved contract.</p>
+                <ReplayRevision revisionId={manifest.revisionId} source={manifest.runId}
+                  initialVariant={manifest.target.variant === 'broken' ? 'fixed' : 'broken'} />
+              </>}
 
             </section>
           </aside>

@@ -8,7 +8,7 @@ import { monitor } from './traffic.ts'
 import { emptyEvidence } from './protocol.ts'
 import { captureCheckpoint, recordConsole } from './evidence.ts'
 
-export async function executeScenario(browser: Browser, site: Awaited<ReturnType<typeof fixture>>,
+export async function executeScenario(browser: Browser, site: Omit<Awaited<ReturnType<typeof fixture>>, 'sink'>,
   proxy: Awaited<ReturnType<typeof gateway>>, start: ScenarioStart, emit: (event: Observation) => void,
   verify: () => Promise<void>, stop: AbortSignal): Promise<Outcome> {
   const { contract } = start.revision
@@ -50,7 +50,8 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
     released: () => emit({ kind: 'released' })
   })
   try {
-    const document = await page.goto(site.origin + '/', { waitUntil: 'domcontentloaded', timeout: 10000 })
+    const entryUrl = site.origin + contract.entryPath
+    const document = await page.goto(entryUrl, { waitUntil: 'domcontentloaded', timeout: 10000 })
     if (document?.status() !== 200 || proxy.forwarded !== 1 || site.requests !== 1) fail('SETUP_FAILED')
     if (!failure) {
       await verify()
@@ -84,7 +85,7 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
     const drain = traffic.drain()
     const step = contract.steps.find(step => step.id === checkpoint?.stepId)
     const shot = !start.capture.screenshot || failure || traffic.inFlight ? undefined
-      : captureCheckpoint(page, site.origin, checkpoint, step, start.acceptedEpoch, stop)
+      : captureCheckpoint(page, site.origin, checkpoint, step, start.acceptedEpoch, stop, contract.entryPath)
     await Promise.race([drain, disconnected.promise])
     if (site.leaked || site.deniedConnections || proxy.redirects || proxy.forwarded !== site.requests) fail('POLICY_DENIED')
     const captured = await shot

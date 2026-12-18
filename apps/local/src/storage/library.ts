@@ -38,7 +38,7 @@ export class ScenarioLibrary {
         const revision = this.health.read(revisionId, () => this.files.read('revisions', revisionId + '.json', 196608), scenarioRevisionSchema)
         try {
           if (!revision || revision.revisionId !== revisionId || revision.scenarioId !== scenarioId ||
-              revision.parentRevisionId !== (metadata.revisionIds[index - 1] ?? null) || revision.contract.entryPath !== '/') {
+              revision.parentRevisionId !== (metadata.revisionIds[index - 1] ?? null)) {
             if (!this.health.unsupported.has(revisionId)) this.health.invalid.add(revisionId)
             continue
           }

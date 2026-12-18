@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 import { randomUUID } from 'node:crypto'
 import { parseVerifiedRevision } from '../../../../packages/contracts/src/scenario.ts'
 import { runManifestSchema } from '../../../../packages/contracts/src/run.ts'
-import { artifactEvent, capture, command, event, scenarioInput, emptyEvidence, viewport, type Artifact, type Outcome, type Probe,
+import { artifactEvent, capture, command, event, scenarioInput, emptyEvidence, runnerVersion, viewport, type Artifact, type Outcome, type Probe,
   type Observation, type ScenarioStart, type Snapshot } from './protocol.ts'
 import { verdict, type Reason } from './verdict.ts'
 import { actionMs } from './steps.ts'
@@ -77,7 +77,7 @@ async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption,
   }
   const manifest = runManifestSchema.parse({
     schemaVersion: 1, runId, revisionId: revision.revisionId, revisionDigest: revision.digest,
-    target: { kind: 'demo', variant }, buildLabel, versions: { runner: 'm6', browser: version || 'unavailable' }, environment,
+    target: { kind: 'demo', variant }, buildLabel, versions: { runner: runnerVersion, browser: version || 'unavailable' }, environment,
     viewport: start.viewport, timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
     capture: start.capture, faultCounts: { expected, matched, confirmed: evidence.faults.length },
     phase: 'finished', acceptedAt, finishedAt: new Date().toISOString(),

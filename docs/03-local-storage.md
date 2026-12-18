@@ -11,6 +11,20 @@ npm.cmd start -- 4175
 
 Open [http://127.0.0.1:4175](http://127.0.0.1:4175). One controller owns the data directory regardless of its HTTP port. Closing and reopening the same directory keeps its data. User-supplied test URLs remain disabled.
 
+From the Dashboard, choose **Start guided demo**, inspect a broken implementation, then load its template. **Run scenario** saves the draft as an immutable revision and starts Chromium. In the result, inspect the fault and assertion evidence, replay on **Fixed**, then choose **Compare with source run**. Nothing is seeded into run history.
+
+The build also produces the worker's local React bundles. Run the Windows checks from the checkout root:
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run test:unit
+npm.cmd run test:integration
+npm.cmd run test:spike
+npm.cmd run test:e2e
+```
+
+`test:e2e` includes the M7 release specs. To run just those, use `npm.cmd run test:release`. Tests create isolated stores and do not use the console's default store.
+
 ## Data layout (version 1)
 
 Windows default: `%LOCALAPPDATA%\FaultLab`. To use a separate local store, set `FAULTLAB_DATA_DIR` in the process environment before starting. Use a private local directory outside the source checkout, not a synced folder or network share. The console does not expose filesystem paths in API responses. Files inherit the local user's filesystem permissions; FaultLab does not encrypt the store.
