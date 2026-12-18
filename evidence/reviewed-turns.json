@@ -241,6 +241,22 @@
       }
     ]
   },
+  "ea414038d853fb59": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 3 — Build M6.5",
+        "promptExcerpt": "Authorize a time-boxed Windows confinement investigation without enabling user application targets.",
+        "responseExcerpt": "NO-GO for developer-owned applications. Existing HTTP admission was not independent socket confinement; the native candidate did not render Chromium.",
+        "skills": ["brainstorming", "writing-plans", "test-driven-development", "security-best-practices", "playwright-e2e-testing", "systematic-debugging", "verification-before-completion", "commit", "vscode-ui"],
+        "capabilities": ["PowerShell", "local Git", "Playwright and CDP", "Windows process and token observation", "MSVC and Windows SDK", "read-only WFP inspection", "evidence collection"],
+        "commands": ["npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:integration", "npm.cmd run test:spike", "npm.cmd run test:e2e", "node scripts/collect-evidence.mjs"],
+        "testResults": "36 unit, 32 integration, 19 spike, 20 E2E and 1 collector check passed; the independent confinement gate failed. No production changes.",
+        "commits": ["b264201", "1d4aacd", "5765029", "3b54737"],
+        "details": "Reviewed the completed M6.5 turn at the start of M7. The investigation branch is preserved. See [M6.5 decision and measurements](../03-build-m6.5.md)."
+      }
+    ]
+  },
   "71194bc5b6596f6e": {
     "kind": "primary",
     "turns": [

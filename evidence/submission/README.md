@@ -173,6 +173,23 @@ gpt-6.2-sol / effort high / mode default; 1984555 ms, 9184769 total tokens, 61 l
 - **commits:** 26de84c; aef117e
 - **details:** Reviewed summaries recovered at the start of M6.5. See [M6 verification and limitations](../03-build-m6.md).
 
+## primary session ea414038d853fb59
+
+Started 2026-12-18T02:54:46.738Z; last completed turn 2026-12-18T03:42:39.970Z. Elapsed: 2873232 ms; completed turn time: 2873035 ms.
+
+### Turn 1 — Stage 3 — Build M6.5
+
+gpt-6.3-astra / effort xhigh / mode default; 2873035 ms, 16158433 total tokens, 110 logged tool calls.
+
+- **promptExcerpt:** Authorize a time-boxed Windows confinement investigation without enabling user application targets.
+- **responseExcerpt:** NO-GO for developer-owned applications. Existing HTTP admission was not independent socket confinement; the native candidate did not render Chromium.
+- **skills:** brainstorming; writing-plans; test-driven-development; security-best-practices; playwright-e2e-testing; systematic-debugging; verification-before-completion; commit; vscode-ui
+- **capabilities:** PowerShell; local Git; Playwright and CDP; Windows process and token observation; MSVC and Windows SDK; read-only WFP inspection; evidence collection
+- **commands:** npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; npm.cmd run test:e2e; node scripts/collect-evidence.mjs
+- **testResults:** 36 unit, 32 integration, 19 spike, 20 E2E and 1 collector check passed; the independent confinement gate failed. No production changes.
+- **commits:** b264201; 1d4aacd; 5765029; 3b54737
+- **details:** Reviewed the completed M6.5 turn at the start of M7. The investigation branch is preserved. See [M6.5 decision and measurements](../03-build-m6.5.md).
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.
