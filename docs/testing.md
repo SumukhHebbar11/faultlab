@@ -1,6 +1,6 @@
 # Testing FaultLab
 
-Use the [Windows setup](installation.md) and build first. The real-browser and compiled checks are Windows release-host checks; a hosted CI pass would not replace them. Test stores are isolated from the default application store.
+Use the [Windows setup](installation.md) and build first. The real-browser and compiled checks are Windows release-host checks; a hosted CI pass would not replace them. Test stores are isolated from the default application store. See [Stage 7 execution](../evidence/07-ship.md) for the fresh release validation. The project has no standalone lint script.
 
 | Command | Coverage | Final Stage 5 result |
 | --- | --- | --- |

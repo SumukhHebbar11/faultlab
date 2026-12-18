@@ -6,7 +6,7 @@ From the repository root, with Node 24 and the local Codex logs:
 node scripts/collect-evidence.mjs
 ```
 
-This regenerates the submission pack's [manifest](./submission/manifest.json) and [session summary](./submission/README.md). Include the linked [research](./01-understand.md), [planning](./02-plan.md), [M1](./03-build-m1.md), [M2](./03-build-m2.md), [M3](./03-build-m3.md), [M4](./03-build-m4.md), [M5](./03-build-m5.md), [M6](./03-build-m6.md), [M6.5](./03-build-m6.5.md), [M7](./03-build-m7.md), [Stage 4](./04-test.md), [Stage 5](./05-review.md) and [Stage 6](./06-document.md) evidence when submitting. The output is not sent anywhere.
+This regenerates the submission pack's [manifest](./submission/manifest.json) and [session summary](./submission/README.md). Include the linked [research](./01-understand.md), [planning](./02-plan.md), [M1](./03-build-m1.md), [M2](./03-build-m2.md), [M3](./03-build-m3.md), [M4](./03-build-m4.md), [M5](./03-build-m5.md), [M6](./03-build-m6.md), [M6.5](./03-build-m6.5.md), [M7](./03-build-m7.md), [Stage 4](./04-test.md), [Stage 5](./05-review.md), [Stage 6](./06-document.md) and [Stage 7](./07-ship.md) evidence when submitting. The output is not sent anywhere.
 
 ## After each task and milestone
 

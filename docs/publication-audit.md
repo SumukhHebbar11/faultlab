@@ -2,6 +2,8 @@
 
 **Scope:** proposed source/docs/evidence and locally reachable tracked history, including the preserved M6.5 branch. Publication, history rewriting and identity changes were not authorized.
 
+This is the historical Stage 6 assessment. The subsequent [Stage 7 record](07-ship.md) and [execution evidence](../evidence/07-ship.md) document publication approval and the release-specific audit.
+
 | Area | Finding and disposition |
 | --- | --- |
 | Secrets, personal information, paths and unrelated content | Scanned candidate and reachable text blobs for known credential shapes, private home paths, email shapes and sensitive-material terms. Reviewed candidate matches in context; privacy rules and synthetic controls are not reports of actual secrets or employer/customer data. This is a bounded audit, not a guarantee; see [execution notes](../evidence/06-document.md). |

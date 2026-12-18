@@ -8,7 +8,9 @@
 
 ## Build and start
 
-In PowerShell from the checkout root:
+Clone the repository or download and extract `faultlab-v0.1.0-source.zip` from the [v0.1.0 release](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0). For the ZIP, compare `(Get-FileHash .\faultlab-v0.1.0-source.zip -Algorithm SHA256).Hash` with the published `SHA256SUMS.txt`. The archive is source-only: the dependency and browser downloads and the local build below are required.
+
+In PowerShell from the source root:
 
 ~~~powershell
 npm.cmd ci --no-fund

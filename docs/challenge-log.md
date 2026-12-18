@@ -12,7 +12,7 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 4. Test | Conditionally human-approved for bundled fixtures only | [Report](./04-test.md) · [Execution evidence](../evidence/04-test.md) · [Defect register](../evidence/04-test-defects.md) |
 | 5. Review | Complete; human-approved for bundled-only documentation | [Review](./05-review.md) · [Register](../evidence/05-review-findings.md) · [Execution evidence](../evidence/05-review.md) |
 | 6. Document | Complete; CONDITIONAL GO for bundled-only Ship, pending separate approval | [Record](./06-document.md) · [Evidence](../evidence/06-document.md) · [Publication audit](./publication-audit.md) |
-| 7. Ship | Pending; not started | — |
+| 7. Ship | Authorized; bundled Windows 11 source release | [Record](./07-ship.md) · [Evidence](../evidence/07-ship.md) |
 | 8. Automate | Pending; not started | — |
 
 ## Decision history
@@ -45,3 +45,4 @@ Competition context: Build with Codex (GeeksforGeeks in collaboration with OpenA
 | 2026-12-18 | Stage 5: preserved Stage 4 at `15e3c85` and recovered its completed session. [Independent intake](./05-review.md) committed before fixes. Corrected five high-priority issues plus four other findings. After a 36/39 run exposed two new issues, `c0d25cf` passed typecheck, production build, 41 unit, 32 integration, 19 spike, 24 compiled controls, 39 zero-retry E2E and one collector test. Ten expected failures, ten passes and three missing-fault inconclusives; real 60 s deadline overrode a confirmed fault and passing required steps. Deletion and abrupt-kill profile cleanup deferred. | **CONDITIONAL GO for Stage 6 — Document, bundled fixtures only.** Human approval pending. No shipping, user targets, independent egress claim or GitHub review. |
 | 2026-12-18 | Human approved Stage 5 and authorized Stage 6 only. Preserved the reviewed product, recovered the completed Review continuation, and verified clean install, Chromium download, build, startup and 7/7 focused release checks on the existing Windows host. | Documentation only; no runtime change. |
 | 2026-12-18 | Stage 6: documented the bundled workflow, decisions, verification and publication holds. MIT proposed, not granted. | CONDITIONAL GO for Stage 7 after approval; no shipping, automation, license grant, remote publication or identity rewrite. |
+| 2026-12-18 | Human authorized Stage 7 and public publication to the personal GitHub account, approved MIT with Sumukh Hebbar as copyright holder and publication of existing Git identities and emails. Preserve production ancestry and exclude experimental refs. | Human authorization; Stage 8 not authorized. |

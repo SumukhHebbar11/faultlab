@@ -187,8 +187,8 @@ gpt-6.3-astra / effort xhigh / mode default; 2873035 ms, 16158433 total tokens, 
 - **capabilities:** PowerShell; local Git; Playwright and CDP; Windows process and token observation; MSVC and Windows SDK; read-only WFP inspection; evidence collection
 - **commands:** npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; npm.cmd run test:e2e; node scripts/collect-evidence.mjs
 - **testResults:** 36 unit, 32 integration, 19 spike, 20 E2E and 1 collector check passed; the independent confinement gate failed. No production changes.
-- **commits:** b264201; 1d4aacd; 5765029; 3b54737
-- **details:** Reviewed the completed M6.5 turn at the start of M7. The investigation branch is preserved. See [M6.5 decision and measurements](../03-build-m6.5.md).
+- **commits:** b264201
+- **details:** Reviewed the completed M6.5 turn at the start of M7. Experimental refs are local-only; the self-contained [M6.5 decision and measurements](../03-build-m6.5.md) do not depend on them.
 
 ## primary session b4de8876868b3686
 
@@ -270,6 +270,23 @@ gpt-6.3-astra / effort xhigh / mode default; 83838 ms, 378398 total tokens, 8 lo
 - **testResults:** Design review only; no test execution or separate code changes.
 - **commits:** none
 - **details:** Reviewed the plan in a65d6a1. This is a delegated local review, not human approval or GitHub PR review. Do not add overlapping durations.
+
+## primary session 62f3d5335b7593e9
+
+Started 2026-12-18T13:36:41.041Z; last completed turn 2026-12-18T13:50:45.963Z. Elapsed: 844922 ms; completed turn time: 844745 ms.
+
+### Turn 1 — Stage 6 — Document
+
+gpt-6.2-sol / effort medium / mode default; 844745 ms, 5105776 total tokens, 56 logged tool calls.
+
+- **promptExcerpt:** Stage 5 — Review has received human approval. Proceed exclusively with Stage 6.
+- **responseExcerpt:** Documented the bundled-only workflow and publication holds. Clean setup and the focused Chromium release suite passed on the existing Windows host; nothing was published.
+- **skills:** pages:write-page; verification-before-completion; commit
+- **capabilities:** PowerShell and local Git; Node/npm and Playwright Chromium; PNG inspection and Markdown/link checks; Codex evidence collection
+- **commands:** npm.cmd ci --no-fund; npx.cmd --no-install playwright install chromium --only-shell; npm.cmd run build; npm.cmd run test:release; node scripts/collect-evidence.mjs
+- **testResults:** Clean same-host install, pinned browser provisioning, build, startup and 7/7 release tests passed. No runtime change.
+- **commits:** 623cadb; 9dbdb89
+- **details:** Stage 7 recovered this completed turn. See [Stage 6 evidence](../06-document.md). Logged model, effort and mode are not human confirmation.
 
 ## Unavailable or withheld
 

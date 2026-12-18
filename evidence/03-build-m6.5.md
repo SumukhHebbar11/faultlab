@@ -2,6 +2,8 @@
 
 **NO-GO for user targets on the current Windows 11 release.** Human approval covered M6 and this investigation only. Leave the [approved gate](../docs/02-plan.md#5-local-trust-and-isolation) closed. No M7, publication, production target selector, API, environment override or dependency change.
 
+**Publication note:** This record contains the measurements and decision. Experimental branch names and hashes below are historical provenance only; the test harness is deliberately not published and is not needed to read this record, run the bundled lab, or reproduce its supported release tests.
+
 A real browser loaded our synthetic app, fetched a script and an API, and displayed a confirmed injected 503. **It also sent 10 datagrams to a different local port while the HTTP gateway forwarded nothing.** A Chromium setting suppressed that particular traffic, but it is not independent enforcement. A Windows AppContainer stopped delivery from our native test client in the measured cases; we could not get sandboxed Chromium to render inside it. Those are separate experiments, not a combined solution.
 
 **Positioning:** “A local Chromium resilience lab for the included demo. Design a fault, prove the browser experienced it, and replay the same saved scenario to compare broken and fixed behavior.” Do not say “test your app,” imply arbitrary localhost support, promise backend reset outside the fixture, or claim a network sandbox.

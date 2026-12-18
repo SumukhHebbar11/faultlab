@@ -14,4 +14,4 @@ An abrupt controller termination can leave a temporary browser profile even when
 
 ## Report a vulnerability privately
 
-Do not put security details, raw logs, tokens, profiles or private screenshots in a public issue. Use GitHub's **Security → Report a vulnerability** if private reporting is enabled after publication. Until a private channel is configured, ask the maintainer for a private contact without disclosing details in the request. Include the commit, OS, affected boundary and a minimal synthetic description, with credentials and private paths removed. No public reporting channel or response SLA is implied.
+Use GitHub's [private vulnerability reporting form](https://github.com/SumukhHebbar11/faultlab/security/advisories/new) (**Security → Report a vulnerability**). Include the commit, OS, affected boundary and a minimal synthetic description, with credentials and private paths removed. If the form is unavailable, ask the maintainer for a private contact without disclosing details in the request. Do not put security details, raw logs, tokens, profiles or private screenshots in a public issue. No response SLA is implied.
