@@ -19,6 +19,7 @@ const titles = {
 }
 const issues = {
   SAME_RUN: 'Select two distinct runs.',
+  UNCHANGED_VARIANT: 'The same fixture variant produced different outcomes. This does not establish a fix or regression.',
   REVISION: 'The scenario revision IDs or canonical digests differ. Assertions cannot be aligned.',
   BROWSER: 'Chromium versions differ or were not observed.',
   RUNNER: 'Runner versions differ.',

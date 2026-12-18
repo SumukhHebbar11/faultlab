@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { dateTime, digest, id, schemaVersion } from './common.ts'
-import { evidenceSchema, faultProofSchema, runEventSchema, runManifestSchema, runTargetSchema, stepObservationSchema } from './run.ts'
+import { evidenceSchema, faultProofSchema, runEventSchema, runManifestSchema, runTargetSchema, stepObservationSchema,
+  supportsPass, type Evidence } from './run.ts'
 import { scenarioContractSchema, scenarioRevisionSchema, scenarioMetadataSchema, stepIdSchema } from './scenario.ts'
 import { settingsSchema } from './settings.ts'
 
@@ -37,11 +38,45 @@ export type RunSnapshot = z.infer<typeof runSnapshotSchema>
 export type RunSummary = z.infer<typeof runSummarySchema>
 export type StartRun = z.infer<typeof startRunSchema>
 
+type ReportData = { run: RunSnapshot, evidence: Evidence }
+
+export function proofAgrees({ run, evidence }: ReportData) {
+  return run.manifest.faultCounts.confirmed === evidence.faults.length &&
+    evidence.faults.every((proof, index) => proof.match === index + 1) &&
+    JSON.stringify(run.faults) === JSON.stringify(evidence.faults)
+}
+
+export function stepsAgree({ run, evidence }: ReportData) {
+  const { manifest, steps, observations } = run
+  if (manifest.phase !== 'finished' || steps.length !== observations.length ||
+    new Set(steps.map(step => step.id)).size !== steps.length ||
+    JSON.stringify(observations) !== JSON.stringify(evidence.steps)) return false
+  let failed = false
+  let required = false
+  for (const [index, step] of steps.entries()) {
+    const row = observations[index]!
+    if (row.stepId !== step.id) return false
+    if (failed) {
+      if (row.outcome !== 'notRun' || row.reason !== 'EARLIER_ASSERTION_FAILED') return false
+    } else if (row.outcome === 'actionCompleted') {
+      if (row.action !== step.kind || step.required) return false
+    } else {
+      if (!('expectation' in row) || row.expectation.kind !== step.kind || row.required !== step.required || !supportsPass(row)) return false
+      required ||= row.required
+      failed = row.required && row.outcome === 'failed'
+    }
+  }
+  return required && (manifest.verdict.kind === 'INCONCLUSIVE' || failed === (manifest.verdict.kind === 'FAILED'))
+}
+
 export const runReportSchema = z.strictObject({
   run: runSnapshotSchema,
   evidence: evidenceSchema,
 }).refine(({ run, evidence }) => run.manifest.phase === 'finished' && run.manifest.runId === evidence.runId,
   'Only a completed run may have an evidence report.')
+  // Preserve partial and contradictory evidence for execution errors, including interruptions.
+  .refine(report => report.run.manifest.phase === 'finished' && (report.run.manifest.verdict.kind === 'EXECUTION_ERROR' ||
+    report.run.cleanup === 'verified' && proofAgrees(report) && stepsAgree(report)), 'Terminal evidence does not support this verdict.')
 export type RunReport = z.infer<typeof runReportSchema>
 
 export const scenarioListSchema = z.strictObject({

@@ -1,5 +1,5 @@
 import type { Fault, ScenarioContract } from '../../../../packages/contracts/src/scenario.ts'
-import { faultProofSchema, type FaultProof, type StepObservation, type Verdict } from '../../../../packages/contracts/src/run.ts'
+import { faultProofSchema, supportsPass, type FaultProof, type StepObservation, type Verdict } from '../../../../packages/contracts/src/run.ts'
 import { demoFeedback } from '../../../../packages/contracts/src/demo.ts'
 
 export type Reason = Extract<Verdict, { kind: 'EXECUTION_ERROR' }>['reason']
@@ -35,6 +35,7 @@ export function verdict(contract: ScenarioContract, matched: number, proofs: Fau
   for (const [index, step] of contract.steps.entries()) {
     const row = observations[index]
     if (!row || row.stepId !== step.id) return error('REQUIRED_STEP_NOT_RUN')
+    if (!supportsPass(row)) return error('CRITICAL_EVIDENCE_FAILED')
     if (row.outcome === 'error') return error(row.reason)
     if (failed && row.outcome === 'notRun' && row.reason === 'EARLIER_ASSERTION_FAILED') continue
     if (failed || row.outcome === 'notRun') return error('REQUIRED_STEP_NOT_RUN')

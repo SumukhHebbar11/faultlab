@@ -135,6 +135,17 @@ export const stepObservationSchema = z.discriminatedUnion('outcome', [
   z.strictObject({ ...observation, outcome: z.literal('error'), reason: executionErrorReasonSchema }),
 ])
 
+// A matching sample after the deadline can still fail. Only a claimed pass
+// must agree with the sample. Text is compared after the worker's redaction.
+export function supportsPass(row: StepObservation) {
+  if (row.outcome !== 'passed') return true
+  switch (row.expectation.kind) {
+    case 'visible': return row.observed === 'visible'
+    case 'notVisible': return row.observed === 'absent' || row.observed === 'hidden'
+    case 'textEquals': return row.observed === row.expectation.text
+  }
+}
+
 const evidenceWarning = z.enum(['SCREENSHOT_UNAVAILABLE', 'CONSOLE_UNAVAILABLE', 'NETWORK_TRUNCATED', 'CONSOLE_TRUNCATED', 'EVIDENCE_BUDGET_REACHED'])
 export const screenshotSchema = z.strictObject({
   evidenceId: id, contentType: z.literal('image/png'), bytes: z.int().positive().max(maxEvidenceBytes),
@@ -173,9 +184,13 @@ export const evidenceSchema = z.strictObject({
   (record) => new TextEncoder().encode(JSON.stringify(record)).byteLength + (record.screenshot?.bytes ?? 0) <= maxEvidenceBytes,
   'Evidence metadata and screenshot together must fit within 5 MiB.',
 ).refine(
-  ({ captureStatus, screenshot, steps }) => (!captureStatus || (captureStatus.screenshot === 'captured') === !!screenshot) &&
-    (!screenshot?.stepId || steps.some(step => step.stepId === screenshot.stepId && step.at === screenshot.checkpointAt &&
-      (screenshot.checkpoint !== 'requiredFailure' || step.outcome === 'failed' && step.required))),
+  ({ captureStatus, screenshot, steps }) => {
+    if (captureStatus && (captureStatus.screenshot === 'captured') !== !!screenshot) return false
+    if (!screenshot?.stepId) return true // Legacy v1 images have no step attribution.
+    const last = steps.findLast(step => step.outcome !== 'notRun')
+    return !!last && last.outcome !== 'error' && last.stepId === screenshot.stepId && last.at === screenshot.checkpointAt &&
+      screenshot.checkpoint === (last.outcome === 'failed' && last.required ? 'requiredFailure' : 'lastStep')
+  },
   'Screenshot must refer to the recorded checkpoint.',
 )
 

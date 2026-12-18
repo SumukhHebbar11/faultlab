@@ -34,6 +34,36 @@ function report(runId: string, kind: Verdict, overrides: object = {}) {
 }
 
 describe('same-revision verification', () => {
+  it('rejects contradictory observations, missing snapshot copies and misnumbered proof', () => {
+    for (const change of ['contradiction', 'copy', 'missing proof', 'index', 'required'] as const) {
+      const baseline = report(leftId, failed)
+      const candidate = report(rightId, passed)
+      const { run, evidence } = candidate
+      const row = evidence.steps[0]!
+      if (row.outcome !== 'passed') throw new Error('Expected a passing control')
+      if (change === 'contradiction') row.observed = 'absent'
+      if (change === 'required') row.required = false
+      run.observations = change === 'copy' ? [] : [row]
+      if (change === 'missing proof') run.faults = []
+      if (change === 'index') {
+        baseline.evidence.faults[0]!.match = baseline.run.faults[0]!.match = 2
+        evidence.faults[0]!.match = run.faults[0]!.match = 2
+      }
+      expect(runReportSchema.safeParse(candidate).success, change).toBe(false)
+      expect(compareRuns(baseline, candidate).result.outcome, change).toBe('inconclusive')
+    }
+  })
+
+  it('does not call an outcome flip on the same fixture a verified change, regardless of label', () => {
+    const a = report(leftId, failed)
+    const b = report(rightId, passed, { target: { kind: 'demo', variant: 'broken' }, buildLabel: 'new label' })
+    for (const result of [compareRuns(a, b).result, compareRuns(b, a).result]) {
+      expect(result.outcome).toBe('inconclusive')
+      expect(result.issues).toContain('UNCHANGED_VARIANT')
+    }
+    expect(compareRuns(a, report(rightId, failed, { target: a.run.manifest.target })).result.outcome).toBe('bothFailed')
+  })
+
   it.each([
     [failed, passed, 'fixVerified'], [passed, failed, 'regression'],
     [passed, passed, 'bothPassed'], [failed, failed, 'bothFailed'],

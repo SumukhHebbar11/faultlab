@@ -56,6 +56,16 @@ it('refuses an assertion observation for a different expectation', () => {
   expect(verdict(target, 1, [proof], [wrong])).toMatchObject({ reason: 'CRITICAL_EVIDENCE_FAILED' })
 })
 
+it('never accepts a pass that contradicts its own observed state', () => {
+  for (const [kind, observed] of [['visible', 'absent'], ['notVisible', 'visible'], ['textEquals', 'Load']] as const) {
+    const fields = kind === 'textEquals' ? { expected: 'Try again' } : {}
+    const target = scenarioContractSchema.parse({ ...contract, steps: [{ ...contract.steps[0], kind, ...fields }] })
+    const expectation = kind === 'textEquals' ? { kind, text: 'Try again' } : { kind }
+    expect(verdict(target, 1, [proof], [{ ...pass, expectation, observed }]))
+      .toEqual({ kind: 'EXECUTION_ERROR', reason: 'CRITICAL_EVIDENCE_FAILED' })
+  }
+})
+
 it('errors outrank short counts, which outrank behaviour', () => {
   for (const step of [pass, fail]) {
     expect(verdict(contract, 0, [], [step])).toEqual({ kind: 'INCONCLUSIVE', reason: 'MISSING_FAULT' })

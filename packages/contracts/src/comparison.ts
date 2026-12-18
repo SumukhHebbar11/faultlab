@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { runReportSchema, type RunReport } from './api.ts'
+import { proofAgrees, runReportSchema, stepsAgree, type RunReport } from './api.ts'
 import { schemaVersion } from './common.ts'
 import { stepIdSchema } from './scenario.ts'
 import type { FaultProof, StepObservation } from './run.ts'
 
 const outcome = z.enum(['fixVerified', 'regression', 'bothPassed', 'bothFailed', 'inconclusive'])
-const condition = z.enum(['SAME_RUN', 'REVISION', 'BROWSER', 'RUNNER', 'ENVIRONMENT', 'VIEWPORT', 'TIMEOUTS',
+const condition = z.enum(['SAME_RUN', 'UNCHANGED_VARIANT', 'REVISION', 'BROWSER', 'RUNNER', 'ENVIRONMENT', 'VIEWPORT', 'TIMEOUTS',
   'CAPTURE', 'TARGET', 'CLEANUP', 'FAULTS', 'VERDICTS', 'ASSERTIONS'])
 const assertionOutcome = z.enum(['passed', 'failed', 'error', 'notRun', 'missing'])
 const assertionPair = z.strictObject({
@@ -56,12 +56,13 @@ export function compareRuns(left: RunReport, right: RunReport): Comparison {
     const { expected, matched, confirmed } = run.manifest.faultCounts
     return expected === matched && expected === confirmed && confirmed === evidence.faults.length
   }
-  if (!confirmed(left) || !confirmed(right) || !same(
+  if (!confirmed(left) || !confirmed(right) || !proofAgrees(left) || !proofAgrees(right) || !same(
     left.evidence.faults.map(proofSignature), right.evidence.faults.map(proofSignature),
   )) issues.push('FAULTS')
   const av = a.phase === 'finished' ? a.verdict.kind : undefined
   const bv = b.phase === 'finished' ? b.verdict.kind : undefined
   if ((av !== 'PASSED' && av !== 'FAILED') || (bv !== 'PASSED' && bv !== 'FAILED')) issues.push('VERDICTS')
+  else if (av !== bv && a.target.variant === b.target.variant) issues.push('UNCHANGED_VARIANT')
 
   const align = revisionMatches && same(left.run.steps, right.run.steps)
   const assertions = align ? left.run.steps.flatMap((step, index) => {
@@ -72,11 +73,7 @@ export function compareRuns(left: RunReport, right: RunReport): Comparison {
       left: assertionResult(before), right: assertionResult(after),
       observedChanged: !!before && !!after && 'observed' in before && 'observed' in after && before.observed !== after.observed }]
   }) : []
-  const required = assertions.filter(row => row.required)
-  const supports = (verdict: typeof av, side: 'left' | 'right') =>
-    verdict === 'PASSED' ? required.every(row => row[side] === 'passed')
-      : verdict !== 'FAILED' || required.some(row => row[side] === 'failed')
-  if (revisionMatches && (!align || !required.length || !supports(av, 'left') || !supports(bv, 'right'))) issues.push('ASSERTIONS')
+  if (revisionMatches && (!align || !stepsAgree(left) || !stepsAgree(right))) issues.push('ASSERTIONS')
 
   let outcome: z.infer<typeof resultSchema>['outcome'] = 'inconclusive'
   if (!issues.length) {

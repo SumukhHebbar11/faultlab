@@ -139,6 +139,21 @@ const staged = {
 const evidence = { schemaVersion: 1, runId, network: [], console: [], steps: [], faults: [], screenshot: null, warnings: [], truncated: { network: false, console: false } }
 
 describe('run snapshots and evidence', () => {
+  it('binds a screenshot to the final executed step, not an earlier action or a skipped suffix', () => {
+    const load = { stepId: 'load', outcome: 'actionCompleted', action: 'click', at: 1 }
+    const failure = { stepId: 'check', outcome: 'failed', required: true, at: 2,
+      expectation: { kind: 'visible' }, observed: 'absent' }
+    const skipped = { stepId: 'skip', outcome: 'notRun', reason: 'EARLIER_ASSERTION_FAILED', at: 3 }
+    const base = { evidenceId: revisionId, contentType: 'image/png', bytes: 100 }
+    const shot = { ...base, checkpoint: 'requiredFailure', stepId: 'check', checkpointAt: 2, startedAt: 4, finishedAt: 5 }
+    const valid = (screenshot: object) => evidenceSchema.safeParse({ ...evidence, steps: [load, failure, skipped], screenshot }).success
+    expect(valid(base)).toBe(true) // v1 descriptor with no attributed checkpoint
+    expect(valid(shot)).toBe(true)
+    expect(valid({ ...shot, checkpoint: 'lastStep', stepId: 'load', checkpointAt: 1 })).toBe(false)
+    expect(valid({ ...shot, checkpoint: 'lastStep', stepId: 'skip', checkpointAt: 3 })).toBe(false)
+    expect(valid({ ...shot, checkpoint: 'lastStep' })).toBe(false)
+  })
+
   it('keeps cancellation a lifecycle action and requires a terminal verdict', () => {
     expect(runManifestSchema.parse(staged).phase).toBe('running')
     expect(runManifestSchema.safeParse({ ...staged, verdict: { kind: 'PASSED' } }).success).toBe(false)
