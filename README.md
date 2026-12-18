@@ -55,4 +55,4 @@ FaultLab does **not** run arbitrary websites or developer-provided apps. Browser
 - [User guide](docs/user-guide.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 - [Build with Codex evidence across all eight stages](evidence/README.md) · [Stage 7 release record](docs/07-ship.md) · [Stage 8 automation](docs/08-automate.md)
 
-FaultLab was built for the Build with Codex challenge. The evidence follows the project from research through release, including failed checks and scope reductions. The original project is [MIT-licensed](LICENSE); see [third-party notices](THIRD-PARTY-NOTICES.md) for upstream terms.
+FaultLab was built for the Build with Codex challenge. The evidence follows the project from research through release and automation, including failed checks and scope reductions. The original project is [MIT-licensed](LICENSE); see [third-party notices](THIRD-PARTY-NOTICES.md) for upstream terms.

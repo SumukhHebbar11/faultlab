@@ -332,6 +332,21 @@
       }
     ]
   },
+  "1e19b30187aae39c": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 7 — Ship",
+        "summary": "Published the approved bundled Windows 11 source release at v0.1.0 after clean release-host verification and publication review.",
+        "skills": ["verification-before-completion", "commit", "playwright-e2e-testing", "pages:write-page", "systematic-debugging"],
+        "capabilities": ["PowerShell and Git", "GitHub REST and Credential Manager", "locked npm and sandboxed Playwright", "Gitleaks and PNG inspection", "evidence collection"],
+        "commands": ["npm.cmd ci --no-fund", "npx.cmd --no-install playwright install chromium --only-shell", "npm.cmd run build", "npm.cmd run test:release -- --workers=1 --retries=0", "git -c core.autocrlf=false archive --format=zip", "node scripts/collect-evidence.mjs"],
+        "testResults": "41 unit, 32 integration, 19 browser, 24 compiled controls, 39 full E2E, 7 focused release and 1 collector test passed. The published archive also passed 7 focused checks after clean extraction on the same Windows 11 host.",
+        "commits": ["62130e0", "8ab88b3"],
+        "details": "Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links."
+      }
+    ]
+  },
   "62f3d5335b7593e9": {
     "kind": "primary",
     "turns": [

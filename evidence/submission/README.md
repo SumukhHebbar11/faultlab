@@ -288,6 +288,22 @@ gpt-6.2-sol / effort medium / mode default; 844745 ms, 5105776 total tokens, 56 
 - **commits:** 623cadb; 9dbdb89
 - **details:** Stage 7 recovered this completed turn. See [Stage 6 evidence](../06-document.md). Logged model, effort and mode are not human confirmation.
 
+## primary session 1e19b30187aae39c
+
+Started 2026-12-18T14:02:51.990Z; last completed turn 2026-12-18T14:22:37.098Z. Elapsed: 1185108 ms; completed turn time: 1184917 ms.
+
+### Turn 1 — Stage 7 — Ship
+
+gpt-6.2-sol / effort high / mode default; 1184917 ms, 6559541 total tokens, 59 logged tool calls.
+
+- **summary:** Published the approved bundled Windows 11 source release at v0.1.0 after clean release-host verification and publication review.
+- **skills:** verification-before-completion; commit; playwright-e2e-testing; pages:write-page; systematic-debugging
+- **capabilities:** PowerShell and Git; GitHub REST and Credential Manager; locked npm and sandboxed Playwright; Gitleaks and PNG inspection; evidence collection
+- **commands:** npm.cmd ci --no-fund; npx.cmd --no-install playwright install chromium --only-shell; npm.cmd run build; npm.cmd run test:release -- --workers=1 --retries=0; git -c core.autocrlf=false archive --format=zip; node scripts/collect-evidence.mjs
+- **testResults:** 41 unit, 32 integration, 19 browser, 24 compiled controls, 39 full E2E, 7 focused release and 1 collector test passed. The published archive also passed 7 focused checks after clean extraction on the same Windows 11 host.
+- **commits:** 62130e0; 8ab88b3
+- **details:** Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links.
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.

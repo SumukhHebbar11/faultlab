@@ -5271,6 +5271,315 @@
           }
         }
       ]
+    },
+    {
+      "key": "1e19b30187aae39c",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-18T14:02:51.990Z",
+      "lastCompletedAt": "2026-12-18T14:22:37.098Z",
+      "elapsedThroughLastCompletedTurnMs": 1185108,
+      "activeCompletedTurnMs": 1184917,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-18T14:02:52.410Z",
+          "completedAt": "2026-12-18T14:22:37.098Z",
+          "durationMs": 1184917,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 6528866,
+            "cached_input_tokens": 6392277,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 30675,
+            "reasoning_output_tokens": 4986,
+            "total_tokens": 6559541
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 8
+          },
+          "toolCallCounts": {
+            "exec": 59
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-18T14:03:02.702Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:03:15.371Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:03:28.443Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:03:54.665Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:04:20.104Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:04:45.378Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:05:14.103Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:05:27.760Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:05:44.652Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:06:30.166Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:06:54.629Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:07:06.633Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:07:22.021Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:08:11.003Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:08:38.496Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:09:01.318Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:09:55.665Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:10:11.773Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:10:22.045Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:10:49.902Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:11:04.908Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:11:21.262Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:11:38.534Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:11:55.015Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:12:13.058Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:12:30.016Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:12:44.215Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:12:53.304Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:13:02.628Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:13:29.433Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:13:49.992Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:14:02.806Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:14:17.845Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:14:38.804Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:14:57.995Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:15:18.106Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:15:45.222Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:16:03.137Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:16:15.539Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:16:32.246Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:16:45.039Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:17:00.497Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:17:29.158Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:17:38.222Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:17:56.933Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:18:18.648Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:18:29.313Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:18:51.951Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:19:14.451Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:19:19.567Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:20:03.960Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:20:11.270Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:20:26.107Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:20:48.995Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:21:03.616Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:21:26.638Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:21:35.094Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:21:52.321Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T14:22:16.730Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 7 — Ship",
+            "summary": "Published the approved bundled Windows 11 source release at v0.1.0 after clean release-host verification and publication review.",
+            "skills": [
+              "verification-before-completion",
+              "commit",
+              "playwright-e2e-testing",
+              "pages:write-page",
+              "systematic-debugging"
+            ],
+            "capabilities": [
+              "PowerShell and Git",
+              "GitHub REST and Credential Manager",
+              "locked npm and sandboxed Playwright",
+              "Gitleaks and PNG inspection",
+              "evidence collection"
+            ],
+            "commands": [
+              "npm.cmd ci --no-fund",
+              "npx.cmd --no-install playwright install chromium --only-shell",
+              "npm.cmd run build",
+              "npm.cmd run test:release -- --workers=1 --retries=0",
+              "git -c core.autocrlf=false archive --format=zip",
+              "node scripts/collect-evidence.mjs"
+            ],
+            "testResults": "41 unit, 32 integration, 19 browser, 24 compiled controls, 39 full E2E, 7 focused release and 1 collector test passed. The published archive also passed 7 focused checks after clean extraction on the same Windows 11 host.",
+            "commits": [
+              "62130e0",
+              "8ab88b3"
+            ],
+            "details": "Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links."
+          }
+        }
+      ]
     }
   ],
   "unavailable": {
