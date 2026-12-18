@@ -1,0 +1,186 @@
+[
+  {
+    "fault": "httpError",
+    "runId": "e7c3f872-a81d-4fd0-803d-bc7b4de31542",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2982,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 1194.1636,
+      "responseAt": 1197.8248,
+      "finishedAt": 1198.8736,
+      "kind": "httpError",
+      "status": 503
+    }
+  },
+  {
+    "fault": "httpError",
+    "runId": "7692723b-4c3a-4ee2-a1b3-3dc7393946da",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 1369,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 1121.9934,
+      "responseAt": 1127.0432,
+      "finishedAt": 1127.9086,
+      "kind": "httpError",
+      "status": 503
+    }
+  },
+  {
+    "fault": "abort",
+    "runId": "aeb3dc47-78f1-4cbc-8921-a33a634561eb",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2799,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 1015.5003,
+      "kind": "abort",
+      "failure": "aborted",
+      "failedAt": 1026.4041
+    }
+  },
+  {
+    "fault": "abort",
+    "runId": "3840f830-3421-4b25-be23-1c624c4de76c",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 1203,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 998.4623,
+      "kind": "abort",
+      "failure": "aborted",
+      "failedAt": 1004.6484
+    }
+  },
+  {
+    "fault": "override",
+    "runId": "de6d8011-443a-4ba8-9c5b-e233c51d677a",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2783,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 1018.5199,
+      "responseAt": 1027.6527,
+      "finishedAt": 1027.7282,
+      "kind": "override",
+      "status": 200,
+      "contentType": "application/json",
+      "bytesVerified": true
+    }
+  },
+  {
+    "fault": "override",
+    "runId": "dd0dd5c9-e77c-4fb8-a606-64e47e0c054c",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 1170,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 964.818,
+      "responseAt": 970.47,
+      "finishedAt": 970.5062,
+      "kind": "override",
+      "status": 200,
+      "contentType": "application/json",
+      "bytesVerified": true
+    }
+  },
+  {
+    "fault": "responseDelay",
+    "runId": "928df3cb-ca6c-41a6-8ca5-ea04a6d748d2",
+    "variant": "broken",
+    "verdict": "FAILED",
+    "reason": "ASSERTION_FAILED",
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2737,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 955.9316,
+      "responseAt": 2080.3189,
+      "finishedAt": 2080.4992,
+      "kind": "responseDelay",
+      "status": 200,
+      "readyAt": 962.5655,
+      "releasedAt": 2077.1098,
+      "durationMs": 1100
+    }
+  },
+  {
+    "fault": "responseDelay",
+    "runId": "f9279c95-5574-4dc3-835f-c840f023d645",
+    "variant": "fixed",
+    "verdict": "PASSED",
+    "reason": null,
+    "counts": {
+      "expected": 1,
+      "matched": 1,
+      "confirmed": 1
+    },
+    "durationMs": 2420,
+    "cleanup": "verified",
+    "proof": {
+      "match": 1,
+      "at": 1073.1966,
+      "responseAt": 2196.4899,
+      "finishedAt": 2196.6331,
+      "kind": "responseDelay",
+      "status": 200,
+      "readyAt": 1080.687,
+      "releasedAt": 2192.0744,
+      "durationMs": 1100
+    }
+  }
+]
