@@ -225,6 +225,22 @@
       }
     ]
   },
+  "ef9f8d9c96ec5b22": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 3 — Build M6",
+        "promptExcerpt": "M6: scenario library, durable local persistence, retention and recovery. Recover M5 and keep execution bundled-fixture-only.",
+        "responseExcerpt": "On Windows 11 the same revision survived restarts and verified a failed-to-passed fix with 1/1 confirmed 503 on each run. An interrupted run did not resume. No M7 work or publication.",
+        "skills": ["brainstorming", "writing-plans", "test-driven-development", "vercel-react-best-practices", "shadcn", "playwright-e2e-testing", "systematic-debugging", "security-best-practices", "verification-before-completion", "commit"],
+        "capabilities": ["PowerShell", "patch editing", "npm, TypeScript and Vite", "loopback APIs and process control", "Playwright Chromium, axe and image inspection", "local Git", "evidence recovery"],
+        "commands": ["npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:integration", "npm.cmd run test:spike", "node --test --test-name-pattern='healthy response plus' dist/apps/local/src/runner/scenario.integration.js", "npm.cmd run test:e2e", "node --test scripts/collect-evidence.test.mjs", "node scripts/collect-evidence.mjs"],
+        "testResults": "Windows 11: typecheck and build passed, 36 unit, 32 integration, 19 spike, 20 Chromium E2E, 1 compiled missing-fault control and 1 collector test passed.",
+        "commits": ["26de84c", "aef117e"],
+        "details": "Reviewed summaries recovered at the start of M6.5. See [M6 verification and limitations](../03-build-m6.md)."
+      }
+    ]
+  },
   "71194bc5b6596f6e": {
     "kind": "primary",
     "turns": [

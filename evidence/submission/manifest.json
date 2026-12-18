@@ -2363,6 +2363,335 @@
           }
         }
       ]
+    },
+    {
+      "key": "ef9f8d9c96ec5b22",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-18T02:17:34.214Z",
+      "lastCompletedAt": "2026-12-18T02:50:38.920Z",
+      "elapsedThroughLastCompletedTurnMs": 1984706,
+      "activeCompletedTurnMs": 1984555,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-18T02:17:34.601Z",
+          "completedAt": "2026-12-18T02:50:38.920Z",
+          "durationMs": 1984555,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 9111507,
+            "cached_input_tokens": 8897486,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 73262,
+            "reasoning_output_tokens": 19785,
+            "total_tokens": 9184769
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 7
+          },
+          "toolCallCounts": {
+            "exec": 60,
+            "other": 1
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-18T02:17:42.228Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:17:55.040Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:18:06.390Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:18:26.176Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:18:45.930Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:18:59.037Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:19:29.552Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:20:14.647Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:20:55.785Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:21:37.649Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:22:52.037Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:23:00.744Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:24:02.056Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:25:16.062Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:25:36.703Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:25:53.382Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:26:10.273Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:26:58.685Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:27:56.753Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:28:21.995Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:28:45.572Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:29:59.425Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:30:48.590Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:31:44.691Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:32:23.994Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:32:44.841Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:33:08.509Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:33:26.082Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:33:50.616Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:34:58.931Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:35:15.998Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:35:46.862Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:36:25.275Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:37:05.246Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:37:36.619Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:38:08.370Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:38:56.059Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:39:13.538Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:39:55.425Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:40:47.380Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:41:08.918Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:41:25.601Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:42:12.296Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:43:01.688Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:43:21.923Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:43:58.980Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:44:26.982Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:44:50.515Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:45:01.665Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:45:19.726Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:45:35.612Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:46:17.881Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:46:50.194Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:47:32.902Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:47:47.260Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:48:01.954Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:48:22.826Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T02:49:08.325Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:49:29.783Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:49:48.700Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T02:50:09.203Z",
+              "tool": "exec"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 3 — Build M6",
+            "promptExcerpt": "M6: scenario library, durable local persistence, retention and recovery. Recover M5 and keep execution bundled-fixture-only.",
+            "responseExcerpt": "On Windows 11 the same revision survived restarts and verified a failed-to-passed fix with 1/1 confirmed 503 on each run. An interrupted run did not resume. No M7 work or publication.",
+            "skills": [
+              "brainstorming",
+              "writing-plans",
+              "test-driven-development",
+              "vercel-react-best-practices",
+              "shadcn",
+              "playwright-e2e-testing",
+              "systematic-debugging",
+              "security-best-practices",
+              "verification-before-completion",
+              "commit"
+            ],
+            "capabilities": [
+              "PowerShell",
+              "patch editing",
+              "npm, TypeScript and Vite",
+              "loopback APIs and process control",
+              "Playwright Chromium, axe and image inspection",
+              "local Git",
+              "evidence recovery"
+            ],
+            "commands": [
+              "npm.cmd run typecheck",
+              "npm.cmd run build",
+              "npm.cmd run test:unit",
+              "npm.cmd run test:integration",
+              "npm.cmd run test:spike",
+              "node --test --test-name-pattern='healthy response plus' dist/apps/local/src/runner/scenario.integration.js",
+              "npm.cmd run test:e2e",
+              "node --test scripts/collect-evidence.test.mjs",
+              "node scripts/collect-evidence.mjs"
+            ],
+            "testResults": "Windows 11: typecheck and build passed, 36 unit, 32 integration, 19 spike, 20 Chromium E2E, 1 compiled missing-fault control and 1 collector test passed.",
+            "commits": [
+              "26de84c",
+              "aef117e"
+            ],
+            "details": "Reviewed summaries recovered at the start of M6.5. See [M6 verification and limitations](../03-build-m6.md)."
+          }
+        }
+      ]
     }
   ],
   "unavailable": {

@@ -156,6 +156,23 @@ gpt-6.2-sol / effort high / mode default; 1477144 ms, 10277993 total tokens, 78 
 - **commits:** d501398; e60eeee
 - **details:** Recovered the completed M5 turn on M6 authorization. See [M5 verification and limitations](../03-build-m5.md).
 
+## primary session ef9f8d9c96ec5b22
+
+Started 2026-12-18T02:17:34.214Z; last completed turn 2026-12-18T02:50:38.920Z. Elapsed: 1984706 ms; completed turn time: 1984555 ms.
+
+### Turn 1 — Stage 3 — Build M6
+
+gpt-6.2-sol / effort high / mode default; 1984555 ms, 9184769 total tokens, 61 logged tool calls.
+
+- **promptExcerpt:** M6: scenario library, durable local persistence, retention and recovery. Recover M5 and keep execution bundled-fixture-only.
+- **responseExcerpt:** On Windows 11 the same revision survived restarts and verified a failed-to-passed fix with 1/1 confirmed 503 on each run. An interrupted run did not resume. No M7 work or publication.
+- **skills:** brainstorming; writing-plans; test-driven-development; vercel-react-best-practices; shadcn; playwright-e2e-testing; systematic-debugging; security-best-practices; verification-before-completion; commit
+- **capabilities:** PowerShell; patch editing; npm, TypeScript and Vite; loopback APIs and process control; Playwright Chromium, axe and image inspection; local Git; evidence recovery
+- **commands:** npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; node --test --test-name-pattern='healthy response plus' dist/apps/local/src/runner/scenario.integration.js; npm.cmd run test:e2e; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** Windows 11: typecheck and build passed, 36 unit, 32 integration, 19 spike, 20 Chromium E2E, 1 compiled missing-fault control and 1 collector test passed.
+- **commits:** 26de84c; aef117e
+- **details:** Reviewed summaries recovered at the start of M6.5. See [M6 verification and limitations](../03-build-m6.md).
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.
