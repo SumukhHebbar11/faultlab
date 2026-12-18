@@ -273,6 +273,22 @@
       }
     ]
   },
+  "58259fe2f4c226e2": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 4 — Test",
+        "promptExcerpt": "Test the approved bundled-fixture M7 baseline, recover M7 and keep the work local.",
+        "responseExcerpt": "Conditional GO for Review after five fixes. Browser installation status and individual history deletion remained open; no human usability result was inferred.",
+        "skills": ["playwright-e2e-testing", "verification-before-completion", "pages:write-page", "systematic-debugging", "brainstorming", "writing-plans", "test-driven-development", "computer-use:computer-use", "commit"],
+        "capabilities": ["PowerShell and local Git worktree", "npm and TypeScript builds", "Playwright Chromium and axe", "synthetic HTTP and storage checks", "Computer Use", "evidence collection"],
+        "commands": ["npm.cmd ci --no-fund", "npx.cmd playwright install chromium", "npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:integration", "npm.cmd run test:spike", "node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js", "npm.cmd run test:e2e -- --retries=0", "node --test scripts/collect-evidence.test.mjs", "node scripts/collect-evidence.mjs"],
+        "testResults": "37 unit, 32 integration, 19 spike, 24 compiled, 27 baseline E2E, 35 candidate E2E, one later extended case and one collector test passed. Provisioning and pre-fix failures retained. Worker cache isolation not established.",
+        "commits": ["16d167c", "15e3c85"],
+        "details": "Completed turn recovered in Stage 5. Reviewed summaries, not raw transcript. See [Test evidence](../04-test.md) and [Review caveats](../05-review.md). Runtime telemetry is not human confirmation."
+      }
+    ]
+  },
   "b4de8876868b3686": {
     "kind": "primary",
     "turns": [

@@ -207,6 +207,23 @@ gpt-6.2-sol / effort high / mode default; 1675906 ms, 15155769 total tokens, 93 
 - **commits:** 839ed0d; 04c8e42
 - **details:** Recovered at the start of Stage 4. See [M7 gates and limitations](../03-build-m7.md). Model, effort and mode are log telemetry, not human confirmation.
 
+## primary session 58259fe2f4c226e2
+
+Started 2026-12-18T08:18:02.022Z; last completed turn 2026-12-18T08:43:13.282Z. Elapsed: 1511260 ms; completed turn time: 1511033 ms.
+
+### Turn 1 — Stage 4 — Test
+
+gpt-6.2-sol / effort high / mode default; 1511033 ms, 19299147 total tokens, 118 logged tool calls.
+
+- **promptExcerpt:** Test the approved bundled-fixture M7 baseline, recover M7 and keep the work local.
+- **responseExcerpt:** Conditional GO for Review after five fixes. Browser installation status and individual history deletion remained open; no human usability result was inferred.
+- **skills:** playwright-e2e-testing; verification-before-completion; pages:write-page; systematic-debugging; brainstorming; writing-plans; test-driven-development; computer-use:computer-use; commit
+- **capabilities:** PowerShell and local Git worktree; npm and TypeScript builds; Playwright Chromium and axe; synthetic HTTP and storage checks; Computer Use; evidence collection
+- **commands:** npm.cmd ci --no-fund; npx.cmd playwright install chromium; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:integration; npm.cmd run test:spike; node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js; npm.cmd run test:e2e -- --retries=0; node --test scripts/collect-evidence.test.mjs; node scripts/collect-evidence.mjs
+- **testResults:** 37 unit, 32 integration, 19 spike, 24 compiled, 27 baseline E2E, 35 candidate E2E, one later extended case and one collector test passed. Provisioning and pre-fix failures retained. Worker cache isolation not established.
+- **commits:** 16d167c; 15e3c85
+- **details:** Completed turn recovered in Stage 5. Reviewed summaries, not raw transcript. See [Test evidence](../04-test.md) and [Review caveats](../05-review.md). Runtime telemetry is not human confirmation.
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.

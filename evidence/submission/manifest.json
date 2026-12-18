@@ -3670,6 +3670,563 @@
           }
         }
       ]
+    },
+    {
+      "key": "58259fe2f4c226e2",
+      "kind": "primary",
+      "parentKey": null,
+      "startedAt": "2026-12-18T08:18:02.022Z",
+      "lastCompletedAt": "2026-12-18T08:43:13.282Z",
+      "elapsedThroughLastCompletedTurnMs": 1511260,
+      "activeCompletedTurnMs": 1511033,
+      "cliVersion": "0.170.0",
+      "lifetimeDurationMs": null,
+      "turns": [
+        {
+          "ordinal": 1,
+          "startedAt": "2026-12-18T08:18:02.473Z",
+          "completedAt": "2026-12-18T08:43:13.282Z",
+          "durationMs": 1511033,
+          "runtime": {
+            "model": "gpt-6.2-sol",
+            "effort": "high",
+            "mode": "default"
+          },
+          "tokens": {
+            "input_tokens": 19251662,
+            "cached_input_tokens": 19022648,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 47485,
+            "reasoning_output_tokens": 10279,
+            "total_tokens": 19299147
+          },
+          "loggedMessageItems": {
+            "user": 2,
+            "assistant": 8
+          },
+          "toolCallCounts": {
+            "exec": 69,
+            "other": 49
+          },
+          "toolCalls": [
+            {
+              "at": "2026-12-18T08:18:12.108Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:18:22.313Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:18:39.208Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:18:47.801Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:18:57.055Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:19:03.792Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:19:12.374Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:19:18.637Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:19:26.649Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:19:35.236Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:19:57.897Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:20:01.946Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:20:10.081Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:20:21.410Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:20:39.767Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:21:02.314Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:21:06.614Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:21:10.121Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:21:16.282Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:21:27.919Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:21:51.902Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:22:03.653Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:22:28.655Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:22:37.404Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:22:41.833Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:22:44.220Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:22:51.996Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:23:00.449Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:23:11.521Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:24:39.529Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:24:42.948Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:24:49.407Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:24:53.750Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:24:56.844Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:24:58.836Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:25:08.825Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:25:30.130Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:25:41.228Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:26:12.143Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:26:26.137Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:26:48.395Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:26:59.126Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:27:09.178Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:27:11.779Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:27:35.109Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:27:54.025Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:28:01.179Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:28:06.318Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:28:15.551Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:28:21.382Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:28:32.415Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:28:41.808Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:28:52.813Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:28:55.880Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:29:00.837Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:29:08.120Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:29:38.110Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:29:41.205Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:29:53.033Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:30:00.028Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:30:07.892Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:30:21.279Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:30:32.409Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:30:48.849Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:30:59.883Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:31:05.446Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:31:16.280Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:31:20.112Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:31:29.329Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:31:39.892Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:31:48.783Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:32:04.346Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:32:18.363Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:32:29.435Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:32:41.709Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:33:01.969Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:33:10.507Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:33:19.904Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:33:52.942Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:34:40.180Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:34:50.161Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:35:04.008Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:35:19.302Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:35:34.869Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:35:38.702Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:35:55.150Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:36:11.683Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:36:15.030Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:36:23.912Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:37:20.807Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:37:32.569Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:37:51.266Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:38:04.153Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:38:16.965Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:38:39.398Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:38:50.679Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:39:00.453Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:39:09.525Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:39:31.235Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:39:39.143Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:39:54.467Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:40:03.773Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:40:11.101Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:40:19.320Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:40:27.506Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:40:35.161Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:40:46.383Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:40:51.744Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:41:01.611Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:41:04.177Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:41:25.354Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:41:35.325Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:41:48.622Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:41:56.701Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:42:08.641Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:42:25.386Z",
+              "tool": "other"
+            },
+            {
+              "at": "2026-12-18T08:42:44.619Z",
+              "tool": "exec"
+            },
+            {
+              "at": "2026-12-18T08:42:54.156Z",
+              "tool": "other"
+            }
+          ],
+          "reviewed": {
+            "stage": "Stage 4 — Test",
+            "promptExcerpt": "Test the approved bundled-fixture M7 baseline, recover M7 and keep the work local.",
+            "responseExcerpt": "Conditional GO for Review after five fixes. Browser installation status and individual history deletion remained open; no human usability result was inferred.",
+            "skills": [
+              "playwright-e2e-testing",
+              "verification-before-completion",
+              "pages:write-page",
+              "systematic-debugging",
+              "brainstorming",
+              "writing-plans",
+              "test-driven-development",
+              "computer-use:computer-use",
+              "commit"
+            ],
+            "capabilities": [
+              "PowerShell and local Git worktree",
+              "npm and TypeScript builds",
+              "Playwright Chromium and axe",
+              "synthetic HTTP and storage checks",
+              "Computer Use",
+              "evidence collection"
+            ],
+            "commands": [
+              "npm.cmd ci --no-fund",
+              "npx.cmd playwright install chromium",
+              "npm.cmd run typecheck",
+              "npm.cmd run build",
+              "npm.cmd run test:unit",
+              "npm.cmd run test:integration",
+              "npm.cmd run test:spike",
+              "node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js",
+              "npm.cmd run test:e2e -- --retries=0",
+              "node --test scripts/collect-evidence.test.mjs",
+              "node scripts/collect-evidence.mjs"
+            ],
+            "testResults": "37 unit, 32 integration, 19 spike, 24 compiled, 27 baseline E2E, 35 candidate E2E, one later extended case and one collector test passed. Provisioning and pre-fix failures retained. Worker cache isolation not established.",
+            "commits": [
+              "16d167c",
+              "15e3c85"
+            ],
+            "details": "Completed turn recovered in Stage 5. Reviewed summaries, not raw transcript. See [Test evidence](../04-test.md) and [Review caveats](../05-review.md). Runtime telemetry is not human confirmation."
+          }
+        }
+      ]
     }
   ],
   "unavailable": {
