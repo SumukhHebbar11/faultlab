@@ -224,6 +224,40 @@ gpt-6.2-sol / effort high / mode default; 1511033 ms, 19299147 total tokens, 118
 - **commits:** 16d167c; 15e3c85
 - **details:** Completed turn recovered in Stage 5. Reviewed summaries, not raw transcript. See [Test evidence](../04-test.md) and [Review caveats](../05-review.md). Runtime telemetry is not human confirmation.
 
+## primary session c8a21d9ede26b06d
+
+Started 2026-12-18T08:46:29.360Z; last completed turn 2026-12-18T09:01:03.386Z. Elapsed: 874026 ms; completed turn time: 873823 ms.
+
+### Turn 1 — Stage 5 — Independent review and focused remediation
+
+gpt-6.3-astra / effort xhigh / mode default; 873823 ms, 7125181 total tokens, 46 logged tool calls.
+
+- **promptExcerpt:** Verify the Stage 4 tip, independently review the fixture-only system before making bounded corrections, then run the release regressions locally.
+- **responseExcerpt:** Initial findings were preserved before changes. Malformed links, contradictory evidence, checkpoint attribution, browser cache selection, variant comparisons and stale navigation received focused corrections. Final suite pending at the turn boundary.
+- **skills:** brainstorming; writing-plans; security-best-practices; vercel-react-best-practices; shadcn; playwright-e2e-testing; systematic-debugging; test-driven-development; verification-before-completion; commit
+- **capabilities:** PowerShell and Git history/worktree checks; source review and patch editing; one read-only plan review; offline npm and strict TypeScript; loopback synthetic controls; Playwright Chromium and screenshot inspection; local evidence collection
+- **commands:** git worktree list --porcelain; git switch -c stage5/review stage4/test; node scripts/collect-evidence.mjs; npm.cmd ci --offline --no-audit --no-fund; npm.cmd run typecheck; npm.cmd run build; npm.cmd run test:unit; npm.cmd run test:e2e -- tests/e2e/stage5-review.spec.ts --retries=0 --workers=1; node --test scripts/collect-evidence.test.mjs
+- **testResults:** 4 targeted failure cases in 34 unit checks, then 41/41 full unit. 0/4 new UI controls before corrections and 4/4 after. Initial primary build failed on missing native packages; clean locked provisioning and subsequent builds passed.
+- **commits:** a65d6a1; 91ba244
+- **details:** Reviewed task summary through the first turn boundary, not a verbatim final response. See [Stage 5](../05-review.md). Logged model, effort and mode are not human-confirmed.
+
+## delegated session fd43945748a32c97
+
+Started 2026-12-18T08:54:59.715Z; last completed turn 2026-12-18T08:56:23.598Z. Elapsed: 83883 ms; completed turn time: 83838 ms.
+
+### Turn 1 — Stage 5 — bounded plan cross-check
+
+gpt-6.3-astra / effort xhigh / mode default; 83838 ms, 378398 total tokens, 8 logged tool calls.
+
+- **promptExcerpt:** Review the proposed safeguards for evidence, browser installation and navigation without editing files or running tests.
+- **responseExcerpt:** Keep errors and interrupted data readable, validate passing observations and final checkpoint identity, resolve the cache in the controller and detach unmounted requests.
+- **skills:** none
+- **capabilities:** Read-only local source and plan inspection
+- **commands:** none
+- **testResults:** Design review only; no test execution or separate code changes.
+- **commits:** none
+- **details:** Reviewed the plan in a65d6a1. This is a delegated local review, not human approval or GitHub PR review. Do not add overlapping durations.
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.

@@ -273,6 +273,49 @@
       }
     ]
   },
+  "c8a21d9ede26b06d": {
+    "kind": "primary",
+    "turns": [
+      {
+        "stage": "Stage 5 — Independent review and focused remediation",
+        "promptExcerpt": "Verify the Stage 4 tip, independently review the fixture-only system before making bounded corrections, then run the release regressions locally.",
+        "responseExcerpt": "Initial findings were preserved before changes. Malformed links, contradictory evidence, checkpoint attribution, browser cache selection, variant comparisons and stale navigation received focused corrections. Final suite pending at the turn boundary.",
+        "skills": ["brainstorming", "writing-plans", "security-best-practices", "vercel-react-best-practices", "shadcn", "playwright-e2e-testing", "systematic-debugging", "test-driven-development", "verification-before-completion", "commit"],
+        "capabilities": ["PowerShell and Git history/worktree checks", "source review and patch editing", "one read-only plan review", "offline npm and strict TypeScript", "loopback synthetic controls", "Playwright Chromium and screenshot inspection", "local evidence collection"],
+        "commands": ["git worktree list --porcelain", "git switch -c stage5/review stage4/test", "node scripts/collect-evidence.mjs", "npm.cmd ci --offline --no-audit --no-fund", "npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:e2e -- tests/e2e/stage5-review.spec.ts --retries=0 --workers=1", "node --test scripts/collect-evidence.test.mjs"],
+        "testResults": "4 targeted failure cases in 34 unit checks, then 41/41 full unit. 0/4 new UI controls before corrections and 4/4 after. Initial primary build failed on missing native packages; clean locked provisioning and subsequent builds passed.",
+        "commits": ["a65d6a1", "91ba244"],
+        "details": "Reviewed task summary through the first turn boundary, not a verbatim final response. See [Stage 5](../05-review.md). Logged model, effort and mode are not human-confirmed."
+        },
+        {
+          "stage": "Stage 5 — Final remediation and release verification",
+          "promptExcerpt": "Continue the independent Stage 5 review.",
+          "responseExcerpt": "Corrected all five high-priority findings. Conditional GO for bundled-only documentation after approval. Deferred individual deletion and cleanup of profiles abandoned by abrupt controller loss. Developer targets remain NO-GO.",
+          "skills": ["systematic-debugging", "test-driven-development", "playwright-e2e-testing", "verification-before-completion", "commit"],
+          "capabilities": ["PowerShell and local Git", "strict TypeScript and production builds", "offline dependency installation", "Playwright Chromium and axe", "compiled worker and loopback storage controls", "Windows cleanup checks", "fixture screenshot inspection", "sanitized evidence collection"],
+          "commands": ["git checkout-index --all --prefix=<temporary-directory>/", "npm.cmd ci --offline --no-audit --no-fund", "npm.cmd run typecheck", "npm.cmd run build", "npm.cmd run test:unit", "npm.cmd run test:integration", "npm.cmd run test:spike", "node --test --test-concurrency=1 dist/apps/local/src/runner/scenario.integration.js", "npm.cmd run test:e2e -- --workers=1 --retries=0 --reporter=line", "node --test scripts/collect-evidence.test.mjs", "node scripts/collect-evidence.mjs", "git diff --check"],
+          "testResults": "First full E2E 36/39: Settings definition semantics and an early reload. After correction 4/4 targeted, then a fresh candidate passed typecheck, build, 41 unit, 32 integration, 19 spike, 24 compiled, 39 E2E and one collector test. Ten Broken failures, ten Fixed passes; three missing faults inconclusive. Real 60 s execution deadline confirmed. A separate kill test passed recovery assertions but left a profile.",
+          "commits": ["a580cd9", "5bac452", "c0d25cf", "4b83e1d"],
+          "details": "See [Review evidence](../05-review.md) and [findings](../05-review-findings.md). Compiled cases overlap integration checks. No remote review or publication. Telemetry is not human confirmation."
+      }
+    ]
+  },
+  "fd43945748a32c97": {
+    "kind": "delegated",
+    "turns": [
+      {
+        "stage": "Stage 5 — bounded plan cross-check",
+        "promptExcerpt": "Review the proposed safeguards for evidence, browser installation and navigation without editing files or running tests.",
+        "responseExcerpt": "Keep errors and interrupted data readable, validate passing observations and final checkpoint identity, resolve the cache in the controller and detach unmounted requests.",
+        "skills": [],
+        "capabilities": ["Read-only local source and plan inspection"],
+        "commands": [],
+        "testResults": "Design review only; no test execution or separate code changes.",
+        "commits": [],
+        "details": "Reviewed the plan in a65d6a1. This is a delegated local review, not human approval or GitHub PR review. Do not add overlapping durations."
+      }
+    ]
+  },
   "58259fe2f4c226e2": {
     "kind": "primary",
     "turns": [
