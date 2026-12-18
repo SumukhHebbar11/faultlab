@@ -36,8 +36,11 @@ async function releaseApi(request: APIRequestContext, origin: string) {
       const report = runReportSchema.parse(await (await request.get(url + '/evidence', { headers })).json())
       const { manifest, cleanup } = report.run
       if (manifest.phase !== 'finished') throw new Error('Expected terminal report')
+      expect(manifest).toMatchObject({ runId, revisionId, target: { kind: 'demo', variant },
+        versions: { browser: '160.0.8195.19' } })
       return { report, measurement: {
-        runId, variant, verdict: manifest.verdict.kind, reason: 'reason' in manifest.verdict ? manifest.verdict.reason : null,
+        runId: manifest.runId, variant: manifest.target.variant, verdict: manifest.verdict.kind,
+        reason: 'reason' in manifest.verdict ? manifest.verdict.reason : null,
         counts: manifest.faultCounts, durationMs: executionDuration(manifest), cleanup,
       } }
     },
@@ -160,13 +163,22 @@ test('one immutable catalogue revision yields ten failures and ten passes withou
   for (let pair = 1; pair <= 10; pair++) {
     for (const variant of ['broken', 'fixed'] as const) {
       const { report, measurement } = await api.run(revision.revisionId, variant)
-      browser = report.run.manifest.versions.browser
-      results.push({ pair, ...measurement })
+      const { manifest } = report.run
+      browser = manifest.versions.browser
+      const steps = report.evidence.steps.map(({ stepId, outcome }) => ({ stepId, outcome }))
+      results.push({ pair, ...measurement, revisionId: manifest.revisionId, digest: manifest.revisionDigest,
+        browser, proof: report.evidence.faults[0], steps })
       await writeFile(output, JSON.stringify({ revisionId: revision.revisionId, digest: revision.digest, browser, results }, null, 2))
       expect.soft(report.run.manifest).toMatchObject({ revisionId: revision.revisionId, revisionDigest: revision.digest })
       expect.soft(measurement).toMatchObject({ verdict: variant === 'broken' ? 'FAILED' : 'PASSED', cleanup: 'verified',
         reason: variant === 'broken' ? 'ASSERTION_FAILED' : null, counts: { matched: 1, confirmed: 1, expected: 1 } })
       expect.soft(report.evidence.faults[0]).toMatchObject({ kind: 'httpError', status: 503 })
+      expect.soft(steps).toEqual([
+        { stepId: 'load', outcome: 'actionCompleted' },
+        { stepId: 'feedback', outcome: variant === 'broken' ? 'failed' : 'passed' },
+        { stepId: 'recovery', outcome: variant === 'broken' ? 'notRun' : 'passed' },
+      ])
+      expect.soft(report.run.steps.filter(step => step.required).map(step => step.id)).toEqual(['feedback', 'recovery'])
       expect.soft(measurement.durationMs).toBeGreaterThan(0)
     }
   }
