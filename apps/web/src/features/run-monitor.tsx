@@ -1,5 +1,5 @@
 import { Activity, Square } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { id as runIdSchema } from '../../../../packages/contracts/src/common.ts'
 import { runSnapshotSchema, type RunSnapshot } from '../../../../packages/contracts/src/api.ts'
@@ -81,12 +81,16 @@ function Monitor({ id }: { id: string }) {
   const [cancelling, setCancelling] = useState(false)
   const [cancelError, setCancelError] = useState('')
   const cancelRequest = useRef<AbortController | undefined>(undefined)
+  const cancelButton = useRef<HTMLButtonElement>(null)
+  const statusHeading = useRef<HTMLHeadingElement>(null)
+  const restoreCancelFocus = useRef(false)
   useEffect(() => () => cancelRequest.current?.abort(), [])
 
   async function cancel() {
     if (!state || state.manifest.phase === 'finished' || state.manifest.cancelRequested || cancelRequest.current) return
     const request = new AbortController()
     cancelRequest.current = request
+    restoreCancelFocus.current = document.activeElement === cancelButton.current
     setCancelling(true)
     setCancelError('')
     try {
@@ -102,6 +106,11 @@ function Monitor({ id }: { id: string }) {
 
   const manifest = state?.manifest
   const finished = manifest?.phase === 'finished'
+  useLayoutEffect(() => {
+    if (!finished || !restoreCancelFocus.current) return
+    if (document.activeElement === document.body) statusHeading.current?.focus()
+    restoreCancelFocus.current = false
+  }, [finished])
   const { hash } = useLocation()
   useEffect(() => {
     if (finished && hash === '#evidence') document.getElementById('evidence')?.focus()
@@ -120,7 +129,7 @@ function Monitor({ id }: { id: string }) {
     {!state || !manifest ? <p className="m4-hint">{failure ? <Link className="m4-link" to="/runs">Back to Test Runs</Link> : 'Loading current run…'}</p> :
       <div className="m4-stack">
         <section className="m4-panel m4-run-banner" aria-labelledby="run-state">
-          <div className="m4-heading-row"><h2 id="run-state"><Activity aria-hidden="true" /> {finished ? verdictLabel[manifest.verdict.kind] : phaseLabel[manifest.phase]}</h2>
+          <div className="m4-heading-row"><h2 id="run-state" ref={statusHeading} tabIndex={-1}><Activity aria-hidden="true" /> {finished ? verdictLabel[manifest.verdict.kind] : phaseLabel[manifest.phase]}</h2>
             <Badge variant={finished ? manifest.verdict.kind === 'PASSED' ? 'success' : manifest.verdict.kind === 'INCONCLUSIVE' ? 'warning' : 'destructive' : 'outline'}>
               {finished ? 'Final verdict' : connection === 'live' ? 'Live' : connection === 'retrying' ? 'Reconnecting' : 'Connecting'}</Badge>
           </div>
@@ -133,7 +142,7 @@ function Monitor({ id }: { id: string }) {
             <div><dt>Bundled fixture</dt><dd className="capitalize">{manifest.target.variant}</dd></div>
           </dl>
           {connection === 'retrying' && !finished && <p className="m4-hint">Connection interrupted. Reconnecting will resume the monitor, not start another run.</p>}
-          {!finished && <Button variant="outline" onClick={() => void cancel()} disabled={!!pending || cancelling || awaitingResult}>
+          {!finished && <Button ref={cancelButton} variant="outline" onClick={() => void cancel()} disabled={!!pending || cancelling || awaitingResult}>
             <Square aria-hidden="true" /> {pending || cancelling ? 'Cancelling…' : 'Cancel run'}</Button>}
           {cancelError && !finished && <p role="alert" className="m4-error">{cancelError}</p>}
         </section>

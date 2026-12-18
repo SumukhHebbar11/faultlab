@@ -101,6 +101,13 @@ test('rejects unrelated origins, invalid bodies and unknown run IDs', async () =
       assert.equal(result.headers.get('Access-Control-Allow-Origin'), null)
     }
     assert.equal((await fetch(base + run + '/events')).status, 403)
+    const invalidToken = (token[0] === 'a' ? 'b' : 'a') + token.slice(1)
+    const invalidSession = await fetch(base + '/capabilities', { headers: { ...headers, 'X-FaultLab-Token': invalidToken } })
+    assert.equal(invalidSession.status, 403)
+    assert.equal((await invalidSession.json()).code, 'SESSION_DENIED')
+    const unsupportedMethod = await fetch(base + '/settings', { method: 'PUT', headers })
+    assert.equal(unsupportedMethod.status, 405)
+    assert.equal((await unsupportedMethod.json()).code, 'METHOD_DENIED')
     assert.equal((await fetch(base + run, { headers })).status, 404)
     assert.equal((await fetch(base + '/runs/nope', { headers })).status, 400)
     assert.equal((await fetch(base + '/runs', { method: 'POST', headers, body: '{' })).status, 400)

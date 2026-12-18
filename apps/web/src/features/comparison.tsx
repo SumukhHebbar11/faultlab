@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { RunReport, RunSummary } from '../../../../packages/contracts/src/api.ts'
 import { comparisonSchema, type Comparison as ComparisonRecord } from '../../../../packages/contracts/src/comparison.ts'
@@ -37,10 +37,33 @@ export function Comparison() {
   const [params, setParams] = useSearchParams()
   const left = params.get('left') ?? ''
   const right = params.get('right') ?? ''
-  const valid = id.safeParse(left).success && id.safeParse(right).success
+  const leftValid = id.safeParse(left).success
+  const rightValid = id.safeParse(right).success
+  const valid = leftValid && rightValid
+  const malformed = (left && !leftValid) || (right && !rightValid)
   const query = valid ? new URLSearchParams({ left, right }).toString() : undefined
   const state = useEvidenceRequest(query && `/compare?${query}`, comparisonSchema)
   const { runs, error } = useCompletedRuns()
+  const submitted = useRef<string | undefined>(undefined)
+  const resultId = state?.data ? 'compare-outcome' : state?.error ? 'compare-error' : undefined
+
+  useLayoutEffect(() => {
+    if (query && query === submitted.current && resultId) {
+      document.getElementById(resultId)?.focus()
+      submitted.current = undefined
+    }
+  }, [query, resultId])
+
+  function submit(left: string, right: string) {
+    const next = new URLSearchParams({ left, right })
+    if (next.toString() === query && resultId) {
+      document.getElementById(resultId)?.focus()
+      return
+    }
+    submitted.current = next.toString()
+    setParams(next)
+  }
+
   return <>
     <PageHeader title="Comparison" description="Compare a baseline and candidate from the same immutable revision." />
     <div className="m4-stack">
@@ -49,11 +72,11 @@ export function Comparison() {
         {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading runs…</p> :
           !runs.length ? <p>No runs to compare. <Link className="m4-link" to="/demo">Start a guided demo</Link>, then replay the same revision against the corrected fixture.</p> :
           <RunPicker key={left + ':' + right} runs={runs} left={left} right={right}
-            submit={(left, right) => setParams({ left, right })} />}
+            submit={submit} />}
       </section>
-      {state?.error && <p role="alert" className="m4-panel">{state.error}</p>}
+      {state?.error && <p id="compare-error" tabIndex={-1} role="alert" className="m4-panel">{state.error}</p>}
       {valid && !state && <p role="status">Loading comparison…</p>}
-      {!valid && right && <p role="status">Select two valid run IDs to compare.</p>}
+      {malformed && <p role="alert">Select valid run IDs to compare.</p>}
       {state?.data && query && <ComparisonDetails key={query} data={state.data} query={query} />}
     </div>
   </>
@@ -109,7 +132,7 @@ function ComparisonDetails({ data, query }: { data: ComparisonRecord, query: str
 
   return <>
     <section className="m4-panel m5-comparison-result" aria-labelledby="compare-outcome" data-outcome={result.outcome}>
-      <div className="m4-heading-row"><h2 id="compare-outcome">{titles[result.outcome]}</h2>
+      <div className="m4-heading-row"><h2 id="compare-outcome" tabIndex={-1}>{titles[result.outcome]}</h2>
         <ExportButton kind="comparison" path={`/compare/export?${query}`} /></div>
       {(result.outcome === 'fixVerified' || result.outcome === 'regression') && <div className="m5-toolbar">
         <Button variant="outline" onClick={() => void record()} disabled={recording || saved}>Save comparison</Button>

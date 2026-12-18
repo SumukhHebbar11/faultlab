@@ -105,7 +105,7 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
   const [notice, setNotice] = useState('')
   const flight = useRef<AbortController | undefined>(undefined)
   const pending = useRef<StartRun | undefined>(undefined)
-  const savedScenario = useRef<string | undefined>(undefined)
+  const savedRevision = useRef(initial)
   const errorSummary = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | undefined>(undefined)
   const parsed = validateDraft(draft)
@@ -138,24 +138,22 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
     setBusy(true)
     try {
       const saveOnly = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'save'
-      if (!pending.current) {
-        const path = initial ? `/scenarios/${initial.scenarioId}/revisions` : '/scenarios'
-        const { scenario, revision } = await jsonApi(path, createdScenarioSchema, request.signal, {
-          contract: parsed.data, ...(initial && { baseRevisionId: initial.revisionId }),
+      let revision = savedRevision.current
+      // A successful save advances the edit base even when run admission failed.
+      // Changing only run inputs must reuse that immutable revision.
+      if (!revision || JSON.stringify(revision.contract) !== JSON.stringify(parsed.data)) {
+        const path = revision ? `/scenarios/${revision.scenarioId}/revisions` : '/scenarios'
+        const result = await jsonApi(path, createdScenarioSchema, request.signal, {
+          contract: parsed.data, ...(revision && { baseRevisionId: revision.revisionId }),
         })
-        savedScenario.current = scenario.scenarioId
-        if (saveOnly) {
-          if (!request.signal.aborted) void navigate(`/scenarios/${scenario.scenarioId}`)
-          return
-        }
-        pending.current = { revisionId: revision.revisionId, variant: draft.variant, buildLabel: draft.variant, clientRequestId: crypto.randomUUID() }
+        revision = savedRevision.current = result.revision
+        pending.current = undefined
       }
       if (saveOnly) {
-        // A prior save-and-run already committed this revision, but admission failed.
-        const scenarioId = initial?.scenarioId ?? savedScenario.current
-        if (scenarioId && !request.signal.aborted) void navigate(`/scenarios/${scenarioId}`)
+        if (!request.signal.aborted) void navigate(`/scenarios/${revision.scenarioId}`)
         return
       }
+      pending.current ??= { revisionId: revision.revisionId, variant: draft.variant, buildLabel: draft.variant, clientRequestId: crypto.randomUUID() }
       const { runId } = await jsonApi('/runs', startedRunSchema, request.signal, pending.current)
       if (!request.signal.aborted) void navigate(`/runs/${runId}`)
     } catch (error) {

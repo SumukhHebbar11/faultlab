@@ -337,7 +337,7 @@
 .scope-banner svg { width: 17px; height: 17px; flex: none; margin-top: 2px; }
 .scope-banner p { display: flex; flex-wrap: wrap; column-gap: 10px; }
 .scope-banner strong { font-weight: 720; }
-.page-header { display: grid; gap: 5px; margin-block: 2px 0; }
+.page-header { display: grid; gap: 5px; margin-block: 2px 0; overflow-wrap: anywhere; }
 .page-header h1 { font-size: clamp(1.75rem, 2.3vw, 2.1rem); font-weight: 720; letter-spacing: -.035em; line-height: 1.2; }
 .page-header p { max-width: 65ch; color: var(--muted); }
 
