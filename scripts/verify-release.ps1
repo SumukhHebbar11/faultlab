@@ -42,7 +42,12 @@ if ($checksum -cnotmatch "\A([a-fA-F0-9]{64})  $name(?:\r?\n)?\z") {
 $expected = $Matches[1]
 $stream = [IO.File]::OpenRead([IO.Path]::GetFullPath($Archive))
 try {
-    $actual = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    try {
+        $actual = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '')
+    } finally {
+        $sha256.Dispose()
+    }
     if ($actual -ine $expected) { throw 'Archive SHA-256 mismatch.' }
     $stream.Position = 0
     $zip = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Read, $true)

@@ -30,7 +30,19 @@ runs:
         if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'))) {
           throw 'Windows x64 .NET Framework v4 C# compiler is missing.'
         }
+        # FaultLab rejects noncanonical storage ancestors. Isolate tests outside the
+        # checkout rather than relaxing storage checks for the runner's default TEMP.
+        node -e "const p = require('node:os').tmpdir(); const fs = require('node:fs'); console.log('Default TEMP matches its native path: ' + (p.toLowerCase() === fs.realpathSync.native(p).toLowerCase()));"
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the runner default TEMP.' }
+        $scratch = Join-Path $env:RUNNER_TEMP ('faultlab-scratch-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $scratch | Out-Null
+        node -e "const p = process.argv[1]; const fs = require('node:fs'); if (p.toLowerCase() !== fs.realpathSync.native(p).toLowerCase()) process.exit(1);" $scratch
+        if ($LASTEXITCODE -ne 0) { throw 'FaultLab scratch path is not canonical.' }
+        $integrity = (whoami.exe /groups /fo csv | Select-String -Pattern 'S-1-16-([0-9]+)' | Select-Object -First 1)
+        if ($integrity) { "Windows runner integrity RID: $($integrity.Matches[0].Groups[1].Value) (guardian requires 8192)." }
         Add-Content -LiteralPath $env:GITHUB_ENV -Value @(
+          "TEMP=$scratch"
+          "TMP=$scratch"
           "PLAYWRIGHT_BROWSERS_PATH=$(Join-Path $env:RUNNER_TEMP 'faultlab-browser')"
-          "FAULTLAB_DATA_DIR=$(Join-Path $env:RUNNER_TEMP 'faultlab-data')"
+          "FAULTLAB_DATA_DIR=$(Join-Path $scratch 'faultlab-data')"
         )
