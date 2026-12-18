@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { scenarioRevisionSchema } from '../../../../packages/contracts/src/scenario.ts'
 import { evidenceSchema, executionErrorReasonSchema, maxScreenshotBytes, runActivitySchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
+import { captureSchema } from '../../../../packages/contracts/src/settings.ts'
 
 export const viewport = { width: 1280, height: 800 }
+export const captureViewport = { desktop: viewport, compact: { width: 390, height: 844 } }
 export const capture = { screenshot: true, console: true }
 export function emptyEvidence(runId: string): Evidence & { captureStatus: NonNullable<Evidence['captureStatus']> } {
   return { schemaVersion: 1, runId, network: [], console: [], steps: [], faults: [], screenshot: null,
@@ -21,6 +23,8 @@ export const scenarioInput = z.strictObject({
 const scenarioStart = z.strictObject({
   kind: z.literal('scenario'), runId: z.uuid(), revision: scenarioInput.shape.revision,
   variant: scenarioInput.shape.variant, acceptedEpoch: z.number().positive(),
+  viewport: z.strictObject({ width: z.int().min(320).max(1920), height: z.int().min(320).max(1080) }),
+  capture: captureSchema,
 })
 export type ScenarioStart = z.infer<typeof scenarioStart>
 export const command = z.discriminatedUnion('kind', [

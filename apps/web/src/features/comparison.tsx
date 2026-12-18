@@ -3,8 +3,10 @@ import { useSearchParams } from 'react-router'
 import type { RunReport, RunSummary } from '../../../../packages/contracts/src/api.ts'
 import { comparisonSchema, type Comparison as ComparisonRecord } from '../../../../packages/contracts/src/comparison.ts'
 import { id } from '../../../../packages/contracts/src/common.ts'
+import { executionDuration } from '../../../../packages/contracts/src/run.ts'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import { errorMessage, jsonApi } from '@/lib/local-api'
 import {
   EvidenceTable, expectedText, ExportButton, FaultDetails, ms, OpenRun, resultLabel,
   ScreenshotViewer, useCompletedRuns, useEvidenceRequest,
@@ -87,14 +89,33 @@ function RunPicker({ runs, left, right, submit }: {
 function ComparisonDetails({ data, query }: { data: ComparisonRecord, query: string }) {
   const { left, right, result } = data
   const [a, b] = [left.run.manifest, right.run.manifest]
+  const [recording, setRecording] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [recordError, setRecordError] = useState('')
   const bothShots = left.evidence.screenshot && right.evidence.screenshot
   const paired = bothShots && a.revisionId === b.revisionId && a.revisionDigest === b.revisionDigest &&
     left.evidence.screenshot?.stepId && left.evidence.screenshot.stepId === right.evidence.screenshot?.stepId
   const candidateRows = runRows(right)
+  async function record() {
+    setRecording(true)
+    setRecordError('')
+    try {
+      const savedPair = await jsonApi('/compare', comparisonSchema, undefined, { left: a.runId, right: b.runId })
+      if (savedPair.result.outcome === 'fixVerified' || savedPair.result.outcome === 'regression') setSaved(true)
+      else setRecordError('These runs no longer support a saved fix or regression.')
+    } catch (error) { setRecordError(errorMessage(error)) }
+    finally { setRecording(false) }
+  }
+
   return <>
     <section className="m4-panel m5-comparison-result" aria-labelledby="compare-outcome" data-outcome={result.outcome}>
       <div className="m4-heading-row"><h2 id="compare-outcome">{titles[result.outcome]}</h2>
         <ExportButton kind="comparison" path={`/compare/export?${query}`} /></div>
+      {(result.outcome === 'fixVerified' || result.outcome === 'regression') && <div className="m5-toolbar">
+        <Button variant="outline" onClick={() => void record()} disabled={recording || saved}>Save comparison</Button>
+        {saved && <p role="status">Comparison saved.</p>}
+        {recordError && <p role="alert">{recordError}</p>}
+      </div>}
       {result.outcome === 'fixVerified' && <p>The previously failing required assertion now passes, with the intended fault confirmed in both runs. This result applies to this revision and these runs; it does not establish causation or rule out other defects.</p>}
       {result.outcome === 'regression' && <p>A required assertion failed in the candidate under the same confirmed fault.</p>}
       {!!result.issues.length && <ul className="m5-issues">{result.issues.map(issue => <li key={issue}>{issues[issue]}</li>)}</ul>}
@@ -151,6 +172,7 @@ function observed(row: RunReport['evidence']['steps'][number] | undefined) {
 function runRows({ run }: RunReport): [string, string][] {
   const m = run.manifest
   const { environment, timeouts, capture, viewport, faultCounts } = m
+  const duration = executionDuration(m)
   return [
     ['Final verdict', m.phase === 'finished' ? m.verdict.kind.replace('_', ' ') : 'Unavailable'],
     ['Confirmed / expected faults', `${faultCounts.confirmed} / ${faultCounts.expected}`],
@@ -164,6 +186,6 @@ function runRows({ run }: RunReport): [string, string][] {
     ['Timeouts', `Launch ${ms(timeouts.launchMs)} · navigation ${ms(timeouts.navigationMs)} · action ${ms(timeouts.actionMs)} · run ${ms(timeouts.runMs)} · cleanup ${ms(timeouts.cleanupMs)}`],
     ['Capture', `Screenshots ${capture.screenshot ? 'on' : 'off'} · console ${capture.console ? 'on' : 'off'}`],
     ['Cleanup', run.cleanup],
-    ['Elapsed (context only)', m.phase === 'finished' ? ms(Date.parse(m.finishedAt) - Date.parse(m.acceptedAt)) : 'Unavailable'],
+    ['Elapsed (context only)', duration === null ? 'Unavailable' : ms(duration)],
   ]
 }

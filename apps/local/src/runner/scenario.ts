@@ -5,14 +5,14 @@ import type { Observation, Outcome, ScenarioStart } from './protocol.ts'
 import type { Reason } from './verdict.ts'
 import { executeStep } from './steps.ts'
 import { monitor } from './traffic.ts'
-import { emptyEvidence, viewport } from './protocol.ts'
+import { emptyEvidence } from './protocol.ts'
 import { captureCheckpoint, recordConsole } from './evidence.ts'
 
 export async function executeScenario(browser: Browser, site: Awaited<ReturnType<typeof fixture>>,
   proxy: Awaited<ReturnType<typeof gateway>>, start: ScenarioStart, emit: (event: Observation) => void,
   verify: () => Promise<void>, stop: AbortSignal): Promise<Outcome> {
   const { contract } = start.revision
-  const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: false, viewport })
+  const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: false, viewport: start.viewport })
   const page = await context.newPage()
   const evidence = emptyEvidence(start.runId)
   const { captureStatus } = evidence
@@ -22,9 +22,11 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
     if (level === 'warning' || level === 'error') recordConsole(evidence, level, msg.text(), stepId)
   }
   const onError = (error: Error) => recordConsole(evidence, 'pageError', error.message, stepId)
-  page.on('console', onConsole)
-  page.on('pageerror', onError)
-  captureStatus.console = 'partial'
+  if (start.capture.console) {
+    page.on('console', onConsole)
+    page.on('pageerror', onError)
+    captureStatus.console = 'partial'
+  }
   let failure: Reason | undefined
   const fail = (reason: Reason) => { failure ??= reason }
   const disconnected = Promise.withResolvers<void>()
@@ -81,7 +83,7 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
     // proof drains, capture the checkpoint without inserting waits between steps.
     const drain = traffic.drain()
     const step = contract.steps.find(step => step.id === checkpoint?.stepId)
-    const shot = failure || traffic.inFlight ? undefined
+    const shot = !start.capture.screenshot || failure || traffic.inFlight ? undefined
       : captureCheckpoint(page, site.origin, checkpoint, step, start.acceptedEpoch, stop)
     await Promise.race([drain, disconnected.promise])
     if (site.leaked || site.deniedConnections || proxy.redirects || proxy.forwarded !== site.requests) fail('POLICY_DENIED')
@@ -94,7 +96,7 @@ export async function executeScenario(browser: Browser, site: Awaited<ReturnType
       captureStatus.screenshot = captured.status
       evidence.warnings.push(captured.status === 'limit' ? 'EVIDENCE_BUDGET_REACHED' : 'SCREENSHOT_UNAVAILABLE')
     }
-    if (!failure && !stop.aborted) captureStatus.console = 'complete'
+    if (start.capture.console && !failure && !stop.aborted) captureStatus.console = 'complete'
   } catch {
     fail('SETUP_FAILED')
   } finally {

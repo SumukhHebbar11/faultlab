@@ -1,42 +1,14 @@
-import { ArrowRight, Clock3, LockKeyhole, ShieldCheck } from 'lucide-react'
-import { Link } from 'react-router'
+import { Clock3, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { destinations } from '@/app/destinations'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Empty } from '@/components/ui/empty'
+import { StorageSettings } from './storage-settings'
 export { ScenarioBuilder } from './scenario-builder'
 export { RunDetails } from './run-monitor'
 export { TestRuns } from './run-list'
 export { EvidenceExplorer } from './evidence-explorer'
 export { Comparison } from './comparison'
-
-const placeholders = {
-  library: {
-    description: 'Browse saved scenarios and replay an exact revision.',
-    title: 'No saved scenarios',
-    detail: 'Saving and opening revisions isn’t connected yet. Editing a saved scenario will create a new revision without changing earlier runs.',
-    next: 'builder',
-  },
-} as const
-
-function FeaturePage({ destination }: { destination: keyof typeof placeholders }) {
-  const page = placeholders[destination]
-  const { label, icon } = destinations[destination]
-  const next = destinations[page.next]
-  return (
-    <>
-      <PageHeader title={label} description={page.description} />
-      <Empty icon={icon} title={page.title} description={page.detail}>
-        <Button asChild variant="outline">
-          <Link to={next.path}>{next.label} <ArrowRight aria-hidden="true" data-icon="inline-end" /></Link>
-        </Button>
-      </Empty>
-    </>
-  )
-}
-
-export function ScenarioLibrary() { return <FeaturePage destination="library" /> }
+export { ScenarioLibrary, ScenarioDetails } from './scenario-library'
 
 export function DemoPlayground() {
   return (
@@ -63,7 +35,9 @@ export function DemoPlayground() {
 export function Settings() {
   return (
     <>
-      <PageHeader title="Settings" description="Review the console’s test scope and appearance." />
+      <PageHeader title="Settings" description="Manage local storage and default capture preferences." />
+      <div className="m4-stack">
+      <StorageSettings />
       <section className="detail-panel" aria-labelledby="target-policy">
         <header>
           <span className="feature-icon"><ShieldCheck aria-hidden="true" /></span>
@@ -87,6 +61,7 @@ export function Settings() {
           </div>
         </header>
       </section>
+      </div>
     </>
   )
 }

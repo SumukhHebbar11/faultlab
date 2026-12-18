@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { request } from 'node:http'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { runSnapshotSchema } from '../../../../packages/contracts/src/api.ts'
 import { runEventSchema } from '../../../../packages/contracts/src/run.ts'
 import { parseVerifiedRevision, revisionDigest } from '../../../../packages/contracts/src/scenario.ts'
-import { listen } from './server.ts'
+import { listen as start } from './server.ts'
+
+async function listen(port: number) {
+  const directory = mkdtempSync(join(tmpdir(), 'faultlab-api-'))
+  const app = await start(port, directory)
+  return { origin: app.origin, close: async () => {
+    await app.close()
+    rmSync(directory, { recursive: true, force: true })
+  } }
+}
 
 test('serves run-bound evidence and exports only sanitized fixed-field data', { timeout: 40000 }, async () => {
   const app = await listen(0)

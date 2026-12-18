@@ -3,7 +3,6 @@ import { createBrowserRouter, Link, type RouteObject } from 'react-router'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/empty'
-import { Dashboard } from '@/features/dashboard'
 import { destinations, type DestinationId } from './destinations'
 import { RouteLoading, ScopeBanner, Shell, type RouteMeta } from './shell'
 
@@ -45,10 +44,12 @@ export const router = createBrowserRouter([{
   Component: Shell,
   ErrorBoundary: ShellError,
   children: [
-    { index: true, Component: Dashboard, ErrorBoundary: RouteError, handle: { destination: 'dashboard', title: 'Dashboard' } satisfies RouteMeta },
+    { index: true, lazy: async () => ({ Component: (await import('@/features/dashboard')).Dashboard }),
+      HydrateFallback: RouteLoading, ErrorBoundary: RouteError, handle: { destination: 'dashboard', title: 'Dashboard' } satisfies RouteMeta },
     feature('builder', 'ScenarioBuilder'),
     feature('builder', 'ScenarioBuilder', '/scenarios/:id/edit', { title: 'Scenario Builder', parent: 'library' }),
     feature('library', 'ScenarioLibrary'),
+    feature('library', 'ScenarioDetails', '/scenarios/:id', { title: 'Scenario Details', parent: 'library' }),
     feature('runs', 'TestRuns'),
     feature('runs', 'RunDetails', '/runs/:id', { title: 'Run Details', parent: 'runs' }),
     feature('evidence', 'EvidenceExplorer'),

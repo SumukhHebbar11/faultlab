@@ -1,45 +1,67 @@
-import { ArrowRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { runListSchema, type RunSummary } from '../../../../packages/contracts/src/api.ts'
+import { runListSchema, verdictKindSchema } from '../../../../packages/contracts/src/api.ts'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
-import { errorMessage, jsonApi } from '@/lib/local-api'
+import { useEvidenceRequest } from './evidence-ui'
+import { ReplayRevision } from './replay-revision'
+import { RunSummary } from './run-summary'
 
 export function TestRuns() {
-  const [runs, setRuns] = useState<RunSummary[]>()
-  const [cursor, setCursor] = useState<string | null>(null)
-  const [query, setQuery] = useState({ page: '' })
-  const [error, setError] = useState('')
-  useEffect(() => {
-    const request = new AbortController()
-    const path = query.page ? `/runs?cursor=${encodeURIComponent(query.page)}` : '/runs'
-    void jsonApi(path, runListSchema, request.signal).then(result => {
-      if (request.signal.aborted) return
-      setRuns(current => query.page ? [...(current ?? []), ...result.runs] : result.runs)
-      setCursor(result.nextCursor)
-    }).catch(reason => { if (!request.signal.aborted) setError(errorMessage(reason)) })
-    return () => request.abort()
-  }, [query])
-
-  function load(page: string) {
-    setCursor(null)
-    setError('')
-    setQuery({ page })
-  }
-
+  const [cursor, setCursor] = useState('')
+  const [q, setSearch] = useState('')
+  const [variant, setVariant] = useState('')
+  const [verdict, setVerdict] = useState('')
+  const [baseline, setBaseline] = useState('')
+  const [candidate, setCandidate] = useState('')
+  const query = new URLSearchParams({ q, ...(variant && { variant }), ...(verdict && { verdict }), ...(cursor && { cursor }) })
+  const state = useEvidenceRequest('/runs?' + query, runListSchema)
+  const next = state?.data?.nextCursor
   return <>
-    <PageHeader title="Test Runs" description="Runs from this controller session. Restarting the controller clears the list." />
-    <section className="m4-panel" aria-labelledby="session-runs">
-      <div className="m4-heading-row"><h2 id="session-runs">Session runs</h2><Button variant="outline" onClick={() => load('')}>Refresh list</Button></div>
-      {error && <p role="alert" className="m4-error">{error}</p>}
-      {!runs && !error && <p role="status" className="m4-hint">Loading runs…</p>}
-      {runs?.length === 0 && <p>No runs in this session. <Link className="m4-link" to="/scenarios/new">Build a scenario</Link> to start one.</p>}
-      {!!runs?.length && <ul className="m4-run-list">{runs.map(({ manifest, title, pathname }) => <li key={manifest.runId}>
-        <Link to={`/runs/${manifest.runId}`}><strong>{title}</strong><span>{manifest.target.variant} · GET {pathname}</span>
-          <span>{manifest.phase === 'finished' ? manifest.verdict.kind.replace('_', ' ') : manifest.phase}</span><ArrowRight aria-hidden="true" /></Link>
-      </li>)}</ul>}
-      {cursor && <Button variant="outline" onClick={() => load(cursor)}>Load more runs</Button>}
+    <PageHeader title="Test Runs" description="Search stored executions, inspect evidence, or compare two runs of one revision." />
+    <section className="m4-panel" aria-labelledby="run-history">
+      <h2 id="run-history">Run history</h2>
+      <div className="m6-filters">
+        <div className="m4-field"><label htmlFor="runs-search">Search runs</label>
+          <input id="runs-search" type="search" maxLength={120} value={q} onChange={e => { setSearch(e.target.value); setCursor('') }} /></div>
+        <div className="m4-field"><label htmlFor="runs-variant">Fixture variant</label>
+          <select id="runs-variant" value={variant} onChange={e => { setVariant(e.target.value); setCursor('') }}>
+            <option value="">All variants</option><option value="broken">Broken</option><option value="fixed">Fixed</option>
+          </select></div>
+        <div className="m4-field"><label htmlFor="runs-verdict">Verdict</label>
+          <select id="runs-verdict" value={verdict} onChange={e => { setVerdict(e.target.value); setCursor('') }}>
+            <option value="">All verdicts</option>{verdictKindSchema.options.map(kind => <option key={kind} value={kind}>{kind.replace('_', ' ')}</option>)}
+          </select></div>
+      </div>
+      {(baseline || candidate) && <div className="m5-toolbar" aria-label="Comparison selection" role="group">
+        <span role="status">Baseline: {baseline.slice(0, 8) || 'not selected'} · Candidate: {candidate.slice(0, 8) || 'not selected'}</span>
+        {baseline && candidate && baseline !== candidate && <Button asChild><Link to={`/compare?left=${baseline}&right=${candidate}`}>Compare selected runs</Link></Button>}
+        <Button variant="outline" onClick={() => { setBaseline(''); setCandidate('') }}>Clear selection</Button>
+      </div>}
+      {state?.error && <p role="alert" className="m4-error">{state.error}</p>}
+      {!state && <p role="status">Loading runs…</p>}
+      {state?.data?.runs.length === 0 && <p role="status">{q || variant || verdict ? 'No runs match these filters.' : 'No test runs yet.'}</p>}
+      {!!state?.data?.runs.length && <ul className="m6-list">{state.data.runs.map(run => {
+        const { manifest } = run
+        const id = manifest.runId
+        return <li key={id}>
+          <RunSummary run={run} />
+          {manifest.phase === 'finished' && <>
+            <div className="m5-toolbar">
+              <Button variant="outline" asChild><Link to={`/runs/${id}#evidence`}>Open evidence</Link></Button>
+              <Button variant="ghost" aria-pressed={baseline === id} onClick={() => setBaseline(baseline === id ? '' : id)}>Use as baseline</Button>
+              <Button variant="ghost" aria-pressed={candidate === id} onClick={() => setCandidate(candidate === id ? '' : id)}>Use as candidate</Button>
+            </div>
+            <details className="m4-preview"><summary>Replay original revision</summary>
+              <ReplayRevision revisionId={manifest.revisionId} source={id} initialVariant={manifest.target.variant} />
+            </details>
+          </>}
+        </li>
+      })}</ul>}
+      <div className="m5-toolbar">
+        {cursor && <Button variant="outline" onClick={() => setCursor('')}>Back to newest</Button>}
+        {next && <Button variant="outline" onClick={() => setCursor(next)}>Older runs</Button>}
+      </div>
     </section>
   </>
 }

@@ -3,28 +3,21 @@ import { runEventSchema, runManifestSchema, type Evidence, type FaultProof, type
   type StepObservation } from '../../../../packages/contracts/src/run.ts'
 import { runReportSchema, type RunReport, type RunSnapshot, type StartRun } from '../../../../packages/contracts/src/api.ts'
 import type { ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
-import { capture, emptyEvidence, viewport, type Artifact } from '../runner/protocol.ts'
+import type { Settings } from '../../../../packages/contracts/src/settings.ts'
+import { captureViewport, emptyEvidence, type Artifact } from '../runner/protocol.ts'
 import { actionMs } from '../runner/steps.ts'
 import { environment, runAdmittedScenario, runnerAvailable } from '../runner/supervisor.ts'
 
-export class ApiError extends Error {
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.code = code
-  }
-  readonly status: number
-  readonly code: string
-}
+import { ApiError } from './error.ts'
+import { summarize, type RunHistory } from '../storage/history.ts'
 
 type Payload<T = RunEvent> = T extends RunEvent ? Pick<T, 'type' | 'data'> : never
 
-class SessionRun {
+export class SessionRun {
   readonly stop = new AbortController()
   readonly elapsedFrom = performance.now()
   readonly events: RunEvent[] = []
-  readonly listeners = new Set<(event: RunEvent) => void>()
+  readonly listeners = new Set<(event: RunEvent | null) => void>()
   readonly revision: ScenarioRevision
   private evidence: Evidence
   private artifact?: Artifact
@@ -33,14 +26,15 @@ class SessionRun {
   faults: FaultProof[] = []
   cleanup: RunSnapshot['cleanup'] = 'pending'
   cursor = 0
+  commitFailed = false
 
-  constructor(revision: ScenarioRevision, input: StartRun) {
+  constructor(revision: ScenarioRevision, input: StartRun, settings: Settings) {
     this.revision = revision
     this.manifest = runManifestSchema.parse({
       schemaVersion: 1, runId: randomUUID(), revisionId: revision.revisionId, revisionDigest: revision.digest,
       target: { kind: 'demo', variant: input.variant }, buildLabel: input.buildLabel,
-      viewport, timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
-      versions: { runner: 'm5', browser: 'pending' }, environment, capture,
+      viewport: captureViewport[settings.viewport], timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
+      versions: { runner: 'm6', browser: 'pending' }, environment, capture: settings.capture,
       faultCounts: { expected: revision.contract.rule.expectedMatches, matched: 0, confirmed: 0 },
       acceptedAt: new Date().toISOString(), phase: 'accepted', cancelRequested: false,
     })
@@ -49,8 +43,15 @@ class SessionRun {
   }
 
   publish(payload: Payload) {
-    const event = runEventSchema.parse({ schemaVersion: 1, runId: this.manifest.runId,
+    this.deliver(this.event(payload))
+  }
+
+  private event(payload: Payload) {
+    return runEventSchema.parse({ schemaVersion: 1, runId: this.manifest.runId,
       seq: this.cursor + 1, at: Math.min(65000, performance.now() - this.elapsedFrom), ...payload })
+  }
+
+  private deliver(event: RunEvent) {
     this.cursor = event.seq
     this.events.push(event)
     if (this.events.length > 256) this.events.shift()
@@ -77,31 +78,20 @@ class SessionRun {
   }
 
   snapshot(): RunSnapshot {
+    if (this.commitFailed) throw new ApiError(507, 'STORAGE_WRITE_FAILED', 'The result could not be committed. Restart after restoring storage access to recover this run.')
     return { ...this.summary(), cleanup: this.cleanup, cursor: this.cursor, events: this.events, observations: this.observations, faults: this.faults,
       steps: this.revision.contract.steps.map(step => ({ id: step.id, kind: step.kind,
         required: 'required' in step && step.required })) }
   }
 
-  report(): RunReport {
-    if (this.manifest.phase !== 'finished') throw new ApiError(409, 'RUN_ACTIVE', 'Evidence is available after cleanup and terminal commit.')
-    return runReportSchema.parse({ run: this.snapshot(), evidence: this.evidence })
-  }
-
-  png(evidenceId: string): Buffer {
-    if (this.manifest.phase !== 'finished' || this.artifact?.evidenceId !== evidenceId ||
-        this.evidence.screenshot?.evidenceId !== evidenceId) {
-      throw new ApiError(404, 'ARTIFACT_NOT_FOUND', 'This screenshot is not available for that run.')
-    }
-    return this.artifact.bytes
-  }
-
-  async execute(input: StartRun) {
+  async execute(input: StartRun, commit: (report: RunReport, artifact: Artifact | undefined) => void) {
     const { runId, acceptedAt } = this.manifest
     this.phase('preparing')
     let verdict: Extract<RunManifest, { phase: 'finished' }>['verdict']
     try {
       const { manifest, evidence, artifact, diagnostics } = await runAdmittedScenario({ revision: this.revision,
-        variant: input.variant, buildLabel: input.buildLabel }, this.stop.signal, { runId, acceptedAt, observe: message => {
+        variant: input.variant, buildLabel: input.buildLabel }, this.stop.signal, { runId, acceptedAt,
+          capture: this.manifest.capture, viewport: this.manifest.viewport, observe: message => {
           if (message.kind === 'activity') {
             if (message.data.kind === 'browserReady') this.phase('running')
             this.publish({ type: 'activity', data: message.data })
@@ -142,10 +132,19 @@ class SessionRun {
     const { cancelRequested: _, ...fields } = this.manifest as Exclude<RunManifest, { phase: 'finished' }>
     const terminal = runManifestSchema.parse({ ...fields, phase: 'finished', verdict,
       finishedAt: new Date(Math.max(Date.now(), Date.parse(acceptedAt))).toISOString() })
-    this.manifest = terminal
     if (terminal.phase === 'finished') {
       for (const code of this.evidence.warnings) this.publish({ type: 'warning', data: { code } })
-      this.publish({ type: 'terminal', data: terminal })
+      const event = this.event({ type: 'terminal', data: terminal })
+      try {
+        commit(runReportSchema.parse({ run: { ...this.snapshot(), manifest: terminal, cursor: event.seq,
+          events: [...this.events, event].slice(-256) }, evidence: this.evidence }), this.artifact)
+      } catch {
+        this.commitFailed = true
+        for (const listener of this.listeners) listener(null)
+        return
+      }
+      this.manifest = terminal
+      this.deliver(event)
     }
   }
 
@@ -157,45 +156,38 @@ class SessionRun {
 }
 
 export class SessionRuns {
-  readonly records = new Map<string, SessionRun>()
-  private readonly requests = new Map<string, { input: string, runId: string }>()
   private active: { run: SessionRun, finished: Promise<void> } | undefined
 
-  start(input: StartRun, revision: ScenarioRevision | undefined) {
-    this.prune()
-    const existing = this.requests.get(input.clientRequestId)
-    const signature = JSON.stringify([input.revisionId, input.variant, input.buildLabel])
-    if (existing) {
-      if (existing.input !== signature) throw new ApiError(409, 'DUPLICATE_KEY', 'This request ID already refers to different run inputs.')
-      this.get(existing.runId)
-      return existing.runId
-    }
-    if (!revision) throw new ApiError(404, 'REVISION_NOT_FOUND', 'This scenario revision is not in the current session.')
+  private readonly history: RunHistory
+
+  constructor(history: RunHistory) { this.history = history }
+
+  start(input: StartRun, revision: () => ScenarioRevision) {
+    const existing = this.history.existing(input)
+    if (existing) return existing
     if (this.active || !runnerAvailable()) throw new ApiError(409, 'BUSY', 'A run is active or previous cleanup could not be verified.')
-    if (this.requests.size >= 256) throw new ApiError(409, 'SESSION_FULL', 'The launch has reached its run limit. Restart the console to start a new session.')
-    if (this.records.size >= 50) this.records.delete(this.records.keys().next().value!)
-    const run = new SessionRun(revision, input)
+    const run = new SessionRun(revision(), input, this.history.settings)
     const { runId } = run.manifest
-    this.records.set(runId, run)
-    this.requests.set(input.clientRequestId, { input: signature, runId })
-    const finished = run.execute(input).finally(() => { this.active = undefined })
+    this.history.admit(run.snapshot(), input)
+    const finished = run.execute(input, (report, artifact) => this.history.finish(report, artifact))
+      .finally(() => { if (!run.commitFailed) this.active = undefined })
     this.active = { run, finished }
     return runId
   }
 
-  get(runId: string) {
-    this.prune()
-    const run = this.records.get(runId)
-    if (!run) throw new ApiError(404, 'RUN_NOT_FOUND', 'This run is not in the current session.')
-    return run
+  live(runId: string) {
+    return this.active?.run.manifest.runId === runId ? this.active.run : undefined
   }
 
-  prune(now = Date.now()) {
-    const cutoff = now - 30 * 24 * 60 * 60 * 1000
-    for (const [id, { manifest }] of this.records) {
-      if (manifest.phase === 'finished' && Date.parse(manifest.finishedAt) <= cutoff) this.records.delete(id)
-    }
-    // Every run has a 5 MiB evidence ceiling and this store admits at most 50.
+  snapshot(runId: string) {
+    return this.live(runId)?.snapshot() ?? this.history.get(runId).run
+  }
+
+  summaries() {
+    return this.history.ordered().map(({ run }) => {
+      const live = this.live(run.manifest.runId)
+      return summarize(live && !live.commitFailed ? live.snapshot() : run)
+    })
   }
 
   async stop() {

@@ -1,78 +1,46 @@
-import { ArrowDown, ArrowRight, CircleHelp, ClipboardCheck, GitCompareArrows, ListChecks, Radio } from 'lucide-react'
 import { Link } from 'react-router'
-import { destinations } from '@/app/destinations'
+import { dashboardSchema } from '../../../../packages/contracts/src/api.ts'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
-
-const workflow = [
-  { icon: Radio, title: 'Declare the fault', description: 'Match one endpoint and specify how it fails.' },
-  { icon: ClipboardCheck, title: 'Assert the behaviour', description: 'Check what users actually see in the browser.' },
-  { icon: GitCompareArrows, title: 'Replay the same revision', description: 'Compare evidence before and after a fix.' },
-] as const
-
-const shortcuts = [
-  { ...destinations.library, detail: 'Find saved scenario revisions.' },
-  { ...destinations.evidence, detail: 'Inspect fault proof and assertions.' },
-  { ...destinations.comparison, detail: 'Compare two runs of one revision.' },
-] as const
+import { useEvidenceRequest } from './evidence-ui'
+import { RunSummary } from './run-summary'
 
 export function Dashboard() {
-  return (
-    <>
-      <PageHeader title="Dashboard" />
-      <section className="intro-panel" aria-labelledby="intro-title">
-        <div className="intro-copy">
-          <div className="intro-kicker"><span aria-hidden="true" /> Frontend resilience testing</div>
-          <h2 id="intro-title">Break it before your users do.</h2>
-          <p>Design how to test frontend failures, verify what the browser observed, and replay the same scenario after a fix.</p>
-          <div className="flex flex-wrap gap-2.5">
-            <Button asChild>
-              <Link to={destinations.demo.path}>Explore demo <ArrowRight aria-hidden="true" data-icon="inline-end" /></Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to={destinations.builder.path}>Open Scenario Builder</Link>
-            </Button>
-          </div>
-        </div>
-        <div className="workflow">
-          <h3><ListChecks aria-hidden="true" /> How FaultLab works</h3>
-          <ol>
-            {workflow.map(({ icon: Icon, title, description }) => (
-              <li key={title}>
-                <span className="workflow-icon"><Icon aria-hidden="true" /></span>
-                <div><strong>{title}</strong><p>{description}</p></div>
-              </li>
-            ))}
-          </ol>
-        </div>
+  const state = useEvidenceRequest('/dashboard', dashboardSchema)
+  const metrics = state?.data
+  return <>
+    <PageHeader title="Dashboard" description="Saved scenarios and observed results from the bundled fixture." />
+    <div className="m4-stack">
+      <section className="m4-panel" aria-labelledby="local-totals">
+        <div className="m4-heading-row"><h2 id="local-totals">Local totals</h2><Button asChild><Link to="/scenarios/new">New scenario</Link></Button></div>
+        {state?.error && <p className="m4-error" role="alert">{state.error}</p>}
+        {!state && <p role="status">Loading local totals…</p>}
+        {metrics && <>
+          <dl className="m6-metrics">
+            <div><dt>Saved scenarios</dt><dd data-testid="saved-scenarios">{metrics.savedScenarios}</dd></div>
+            {metrics.verdicts.map(({ kind, count }) => <div key={kind}><dt>{kind.replace('_', ' ')}</dt>
+              <dd data-testid={`verdict-${kind}`}>{count}</dd></div>)}
+          </dl>
+          <p className="m4-hint">{metrics.archivedScenarios} archived · Verdict counts describe completed FaultLab runs only.</p>
+        </>}
       </section>
-      <ul className="shortcut-grid" aria-label="Workspace shortcuts">
-        {shortcuts.map(({ path, label, icon: Icon, detail }) => (
-          <li key={path}>
-            <Link className="shortcut" to={path}>
-              <span className="feature-icon"><Icon aria-hidden="true" /></span>
-              <span className="shortcut-copy"><strong>{label}</strong><span>{detail}</span></span>
-              <ArrowRight className="shortcut-arrow" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <section className="activity-panel" aria-labelledby="activity-title">
-        <header>
-          <h2 id="activity-title">Recent test runs</h2>
-          <Button variant="ghost" asChild>
-            <Link to={destinations.runs.path}>View test runs <ArrowRight aria-hidden="true" data-icon="inline-end" /></Link>
-          </Button>
-        </header>
-        <div className="activity-empty">
-          <span className="feature-icon"><ArrowDown aria-hidden="true" /></span>
-          <div>
-            <h3>Runs in this session</h3>
-            <p>Open Test Runs to resume monitoring or review a result. Restarting the controller clears temporary runs.</p>
-          </div>
-        </div>
-      </section>
-      <p className="workspace-note"><CircleHelp aria-hidden="true" /> The bundled fixture is enabled. User-supplied targets and durable evidence are unavailable.</p>
-    </>
-  )
+      <div className="m4-grid items-start">
+        <section className="m4-panel" aria-labelledby="recent-runs">
+          <div className="m4-heading-row"><h2 id="recent-runs">Recent test runs</h2>
+            <Link className="m4-link" to="/runs">View run history</Link></div>
+          {metrics?.recentRuns.length === 0 && <p>No runs yet. <Link className="m4-link" to="/scenarios">Open the scenario library</Link> to get started.</p>}
+          {!!metrics?.recentRuns.length && <ul className="m6-list">{metrics.recentRuns.map(run => <li key={run.manifest.runId}><RunSummary run={run} /></li>)}</ul>}
+        </section>
+        <section className="m4-panel" aria-labelledby="saved-comparisons">
+          <h2 id="saved-comparisons">Recent fixes and regressions</h2>
+          {metrics?.comparisons.length === 0 && <p>No saved fixes or regressions yet. Verified changes appear here when you save a comparison.</p>}
+          {!!metrics?.comparisons.length && <ul className="m6-list">{metrics.comparisons.map(({ left, right, recordedAt, outcome }) =>
+            <li key={left + right}>
+              <Link className="m4-link" to={`/compare?left=${left}&right=${right}`}>{outcome === 'fixVerified' ? 'Verified fix' : 'Observed regression'} · {right.slice(0, 8)}</Link>
+              <time className="m4-hint" dateTime={recordedAt}>{new Date(recordedAt).toLocaleString()}</time>
+            </li>)}</ul>}
+        </section>
+      </div>
+    </div>
+  </>
 }

@@ -164,6 +164,8 @@ export const evidenceSchema = z.strictObject({
   }).optional(),
   warnings: z.array(evidenceWarning).max(5),
   truncated: z.strictObject({ network: z.boolean(), console: z.boolean() }),
+  diagnosticsRemoved: z.strictObject({ reason: z.enum(['retention', 'manual']),
+    network: z.boolean(), console: z.boolean(), screenshot: z.boolean() }).optional(),
 }).refine(
   ({ faults }) => new Set(faults.map(({ match }) => match)).size === faults.length,
   { path: ['faults'], message: 'Fault proof may only be recorded once per match.' },
@@ -202,3 +204,10 @@ export type Evidence = z.infer<typeof evidenceSchema>
 export type FaultProof = z.infer<typeof faultProofSchema>
 export type StepObservation = z.infer<typeof stepObservationSchema>
 export type Verdict = z.infer<typeof verdictSchema>
+
+/** The recovery timestamp is not a measurement of the interrupted execution. */
+export function executionDuration(manifest: RunManifest) {
+  if (manifest.phase !== 'finished' ||
+      manifest.verdict.kind === 'EXECUTION_ERROR' && manifest.verdict.reason === 'INTERRUPTED') return null
+  return Date.parse(manifest.finishedAt) - Date.parse(manifest.acceptedAt)
+}

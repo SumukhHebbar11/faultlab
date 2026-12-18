@@ -31,7 +31,8 @@ export function runScenario(input: unknown, signal?: AbortSignal) {
   return admit(input, signal)
 }
 
-type Admission = { runId: string, acceptedAt: string, observe: (observation: Observation) => void }
+type Admission = Pick<ScenarioStart, 'viewport' | 'capture'> &
+  { runId: string, acceptedAt: string, observe: (observation: Observation) => void }
 export function runAdmittedScenario(input: unknown, signal: AbortSignal, admission: Admission) {
   return admit(input, signal, undefined, admission)
 }
@@ -49,6 +50,7 @@ async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption,
   const { revision, variant, buildLabel } = scenarioInput.parse(input)
   const runId = admission?.runId ?? randomUUID()
   const start: ScenarioStart = { kind: 'scenario', runId, revision, variant,
+    viewport: admission?.viewport ?? viewport, capture: admission?.capture ?? capture,
     acceptedEpoch: performance.timeOrigin + performance.now() }
   const acceptedAt = admission?.acceptedAt ?? new Date().toISOString()
   const result = await supervise(start, probe, signal, admission?.observe)
@@ -75,9 +77,9 @@ async function admit(input: unknown, signal?: AbortSignal, probe?: Interruption,
   }
   const manifest = runManifestSchema.parse({
     schemaVersion: 1, runId, revisionId: revision.revisionId, revisionDigest: revision.digest,
-    target: { kind: 'demo', variant }, buildLabel, versions: { runner: 'm5', browser: version || 'unavailable' }, environment,
-    viewport, timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
-    capture, faultCounts: { expected, matched, confirmed: evidence.faults.length },
+    target: { kind: 'demo', variant }, buildLabel, versions: { runner: 'm6', browser: version || 'unavailable' }, environment,
+    viewport: start.viewport, timeouts: { launchMs: 10000, navigationMs: 10000, actionMs, runMs: 60000, cleanupMs: 5000 },
+    capture: start.capture, faultCounts: { expected, matched, confirmed: evidence.faults.length },
     phase: 'finished', acceptedAt, finishedAt: new Date().toISOString(),
     verdict: verdict(revision.contract, matched, evidence.faults, evidence.steps, reason)
   })

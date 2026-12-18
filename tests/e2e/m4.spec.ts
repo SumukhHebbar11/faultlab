@@ -191,7 +191,7 @@ test('disconnects SSE, reconnects without re-execution, and reopens an unmounted
 test('a missing or expired run link offers recovery without showing a verdict', async ({ page }) => {
   await page.goto('/runs/e42fb703-ce91-4c21-9a6a-9d43eac4a845')
   await expect(page.getByRole('heading', { name: 'Run Details' })).toBeVisible()
-  await expect(page.getByRole('alert')).toContainText('This run is not in the current session.')
+  await expect(page.getByRole('alert')).toContainText('This run was not found in saved history.')
   await expect(verdict(page, 'PASSED')).toHaveCount(0)
   await page.getByRole('link', { name: 'Back to Test Runs' }).click()
   await expect(page.getByRole('heading', { name: 'Test Runs', exact: true })).toBeVisible()

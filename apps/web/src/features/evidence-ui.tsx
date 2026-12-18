@@ -85,15 +85,23 @@ export function useCompletedRuns() {
 }
 
 async function read(signal: AbortSignal) {
-  const first = await jsonApi('/runs', runListSchema, signal)
-  const next = first.nextCursor && await jsonApi(`/runs?cursor=${first.nextCursor}`, runListSchema, signal)
-  return [...first.runs, ...(next ? next.runs : [])].filter(run => run.manifest.phase === 'finished')
+  const runs = []
+  let cursor: string | null = null
+  do {
+    const path: string = cursor ? `/runs?cursor=${cursor}` : '/runs'
+    const result = await jsonApi(path, runListSchema, signal)
+    runs.push(...result.runs)
+    cursor = result.nextCursor
+  } while (cursor && runs.length < 1000)
+  return runs.filter(run => run.manifest.phase === 'finished')
 }
 
 export function ScreenshotViewer({ report, onlyStep }: { report: RunReport, onlyStep?: string | undefined }) {
   const { evidence, run } = report
   const shot = evidence.screenshot
   const status = evidence.captureStatus?.screenshot
+  if (evidence.diagnosticsRemoved?.screenshot) return <p>Screenshot removed {evidence.diagnosticsRemoved.reason === 'manual'
+    ? 'by local cleanup' : 'by the retention policy'}.</p>
   if (onlyStep && shot?.stepId !== onlyStep) {
     return <p>No screenshot was captured for this assertion. {status === 'failed' && 'The checkpoint capture failed.'}
       {status === 'limit' && 'The screenshot exceeded the capture limit.'}</p>

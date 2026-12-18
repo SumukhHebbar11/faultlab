@@ -1,13 +1,15 @@
 import { ArrowDown, ArrowUp, Play, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { createdScenarioSchema, startedRunSchema, type StartRun } from '../../../../packages/contracts/src/api.ts'
+import { createdScenarioSchema, scenarioDetailsSchema, startedRunSchema, type StartRun } from '../../../../packages/contracts/src/api.ts'
 import { delayMsSchema, errorStatusSchema, expectedMatchesSchema, locatorRoleSchema,
-  overrideContentTypeSchema } from '../../../../packages/contracts/src/scenario.ts'
+  overrideContentTypeSchema, type ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
+import { id as uuid } from '../../../../packages/contracts/src/common.ts'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { errorMessage, jsonApi, LocalApiError } from '@/lib/local-api'
-import { faultLabels, initialDraft, newStep, stepLabels, validateDraft, type Draft, type DraftStep, type Variant } from './scenario-draft'
+import { draftFromContract, faultLabels, initialDraft, newStep, stepLabels, validateDraft, type Draft, type DraftStep, type Variant } from './scenario-draft'
+import { useEvidenceRequest } from './evidence-ui'
 
 type Errors = Record<string, string>
 type FieldProps = { id: string, 'aria-invalid': boolean, 'aria-describedby'?: string }
@@ -73,20 +75,31 @@ function fieldName(path: string) {
 
 export function ScenarioBuilder() {
   const { id } = useParams()
-  return id ? <><PageHeader title="Scenario Builder" />
-    <section className="m4-panel"><h2>Saved scenario editing is not available</h2><p>M4 uses temporary revisions only.</p>
-      <Button asChild><Link to="/scenarios/new">Start a new scenario</Link></Button></section></> : <Builder />
+  return id ? <EditBuilder key={id} id={id} /> : <Builder />
 }
 
-function Builder() {
+function EditBuilder({ id }: { id: string }) {
+  const path = uuid.safeParse(id).success ? '/scenarios/' + id : undefined
+  const state = useEvidenceRequest(path, scenarioDetailsSchema)
+  if (state?.data?.revision && !state.data.scenario.archived) return <Builder initial={state.data.revision} />
+  return <><PageHeader title="Scenario Builder" />
+    <section className="m4-panel">
+      {state?.data ? <p>{state.data.scenario.archived ? 'Restore this scenario before editing.' : 'The current revision cannot be read.'}</p> : state?.error || !path
+        ? <p role="alert">{state?.error ?? 'Invalid scenario ID.'}</p> : <p role="status">Loading saved revision…</p>}
+      <Button asChild variant="outline"><Link to="/scenarios">Back to Scenario Library</Link></Button>
+    </section></>
+}
+
+function Builder({ initial }: { initial?: ScenarioRevision }) {
   const navigate = useNavigate()
-  const [draft, setDraft] = useState(initialDraft)
+  const [draft, setDraft] = useState(() => initial ? draftFromContract(initial.contract) : initialDraft())
   const [showErrors, setShowErrors] = useState(false)
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const flight = useRef<AbortController | undefined>(undefined)
   const pending = useRef<StartRun | undefined>(undefined)
+  const savedScenario = useRef<string | undefined>(undefined)
   const errorSummary = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | undefined>(undefined)
   const parsed = validateDraft(draft)
@@ -118,9 +131,24 @@ function Builder() {
     flight.current = request
     setBusy(true)
     try {
+      const saveOnly = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'save'
       if (!pending.current) {
-        const { revision } = await jsonApi('/scenarios', createdScenarioSchema, request.signal, { contract: parsed.data })
+        const path = initial ? `/scenarios/${initial.scenarioId}/revisions` : '/scenarios'
+        const { scenario, revision } = await jsonApi(path, createdScenarioSchema, request.signal, {
+          contract: parsed.data, ...(initial && { baseRevisionId: initial.revisionId }),
+        })
+        savedScenario.current = scenario.scenarioId
+        if (saveOnly) {
+          if (!request.signal.aborted) void navigate(`/scenarios/${scenario.scenarioId}`)
+          return
+        }
         pending.current = { revisionId: revision.revisionId, variant: draft.variant, buildLabel: draft.variant, clientRequestId: crypto.randomUUID() }
+      }
+      if (saveOnly) {
+        // A prior save-and-run already committed this revision, but admission failed.
+        const scenarioId = initial?.scenarioId ?? savedScenario.current
+        if (scenarioId && !request.signal.aborted) void navigate(`/scenarios/${scenarioId}`)
+        return
       }
       const { runId } = await jsonApi('/runs', startedRunSchema, request.signal, pending.current)
       if (!request.signal.aborted) void navigate(`/runs/${runId}`)
@@ -206,8 +234,11 @@ function Builder() {
               <ul>{Object.entries(errors).map(([path, message]) => <li key={path}><a href={`#${path}`} onClick={e => { e.preventDefault(); document.getElementById(path)?.focus() }}>{fieldName(path)}</a>: {message}</li>)}</ul></div>}
           </div>
           {failure && <p role="alert" className="m4-error">{failure}</p>}
-          <Button type="submit" disabled={busy}><Play aria-hidden="true" /> {busy ? 'Starting run…' : 'Run scenario'}</Button>
-          <p className="m4-hint">Creates an immutable revision for this controller session. Revisions and runs disappear on restart.</p>
+          <div className="m5-toolbar">
+            <Button type="submit" disabled={busy}><Play aria-hidden="true" /> {busy ? 'Saving…' : 'Run scenario'}</Button>
+            <Button type="submit" value="save" variant="outline" disabled={busy}>{initial ? 'Save new revision' : 'Save scenario'}</Button>
+          </div>
+          <p className="m4-hint">Running saves a revision first. Saved revisions are immutable.</p>
         </section>
       </aside>
     </form>

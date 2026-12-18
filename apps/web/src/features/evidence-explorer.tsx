@@ -153,6 +153,7 @@ function contextLabel(steps: Steps, stepId?: string) {
 }
 
 function Network({ evidence, steps, filter, query }: { evidence: Evidence, steps: Steps, filter: string, query: string }) {
+  if (evidence.diagnosticsRemoved?.network) return <p>Network diagnostics were removed. Confirmed fault records are retained.</p>
   const rows = evidence.network.map((row, index) => {
     const endpoint = row.path.kind === 'matched' ? row.path.pathname : 'Masked'
     const outcome = row.outcome === 'http' ? `HTTP ${row.status}`
@@ -180,6 +181,7 @@ function Network({ evidence, steps, filter, query }: { evidence: Evidence, steps
 }
 
 function Console({ evidence, steps, filter, query }: { evidence: Evidence, steps: Steps, filter: string, query: string }) {
+  if (evidence.diagnosticsRemoved?.console) return <p>Console diagnostics were removed.</p>
   const rows = evidence.console.map((row, index) => ({ row, index, step: contextLabel(steps, row.stepId) }))
     .filter(({ row, step }) => (!filter || row.level === filter) && matchesSearch(query, row.message, observationNames[row.level], step))
   const status = evidence.captureStatus?.console

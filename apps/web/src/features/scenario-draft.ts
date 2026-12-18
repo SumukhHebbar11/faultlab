@@ -1,4 +1,4 @@
-import { scenarioContractSchema, type Fault, type Locator, type Step } from '../../../../packages/contracts/src/scenario.ts'
+import { scenarioContractSchema, type Fault, type Locator, type ScenarioContract, type Step } from '../../../../packages/contracts/src/scenario.ts'
 
 export const faultLabels = { httpError: 'HTTP error', responseDelay: 'Response hold', abort: 'Transport abort', override: 'Response override' }
 export const stepLabels = { click: 'Click', fill: 'Synthetic fill', visible: 'Visible', notVisible: 'Not visible', textEquals: 'Text equals' }
@@ -26,6 +26,25 @@ export function initialDraft() {
   }
 }
 export type Draft = ReturnType<typeof initialDraft>
+
+export function draftFromContract(contract: ScenarioContract): Draft {
+  const { title, description, rule, fault, steps } = contract
+  return {
+    title, description: description ?? '', target: 'demo', variant: 'broken', pathname: rule.pathname,
+    count: String(rule.expectedMatches), mode: fault.kind, status: fault.kind === 'httpError' ? String(fault.status) : '503',
+    hold: fault.kind === 'responseDelay' ? String(fault.ms) : '750',
+    contentType: fault.kind === 'override' ? fault.contentType : 'application/json',
+    body: fault.kind === 'override' ? fault.body : '{"synthetic":true}',
+    steps: steps.map(step => ({
+      id: step.id, kind: step.kind, locatorKind: step.locator.kind,
+      role: step.locator.kind === 'role' ? step.locator.role : 'button',
+      name: step.locator.kind === 'role' ? step.locator.name : '',
+      testId: step.locator.kind === 'testId' ? step.locator.value : '',
+      value: step.kind === 'fill' ? step.value : '', expected: step.kind === 'textEquals' ? step.expected : '',
+      deadline: 'timeoutMs' in step ? String(step.timeoutMs) : '3000', required: 'required' in step && step.required,
+    })),
+  }
+}
 
 export function validateDraft(draft: Draft) {
   const faults = {

@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { id } from './common.ts'
+import { dateTime, digest, id, schemaVersion } from './common.ts'
 import { evidenceSchema, faultProofSchema, runEventSchema, runManifestSchema, runTargetSchema, stepObservationSchema } from './run.ts'
-import { scenarioContractSchema, scenarioRevisionSchema, scenarioSchema, stepIdSchema } from './scenario.ts'
+import { scenarioContractSchema, scenarioRevisionSchema, scenarioMetadataSchema, stepIdSchema } from './scenario.ts'
+import { settingsSchema } from './settings.ts'
 
 export const sessionSchema = z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/) })
 export const apiErrorSchema = z.strictObject({
@@ -10,7 +11,10 @@ export const apiErrorSchema = z.strictObject({
 export const createScenarioSchema = z.strictObject({
   contract: scenarioContractSchema.refine(({ entryPath }) => entryPath === '/', 'Unsupported fixture entry path.'),
 })
-export const createdScenarioSchema = z.strictObject({ scenario: scenarioSchema, revision: scenarioRevisionSchema })
+export const createdScenarioSchema = z.strictObject({ scenario: scenarioMetadataSchema, revision: scenarioRevisionSchema })
+export const appendRevisionSchema = createScenarioSchema.extend({ baseRevisionId: id })
+export const duplicateScenarioSchema = z.strictObject({ revisionId: id })
+export const archiveScenarioSchema = z.strictObject({ generation: z.int().positive(), archived: z.boolean() })
 export const startRunSchema = z.strictObject({
   revisionId: id, variant: runTargetSchema.shape.variant, buildLabel: z.string().trim().min(1).max(120), clientRequestId: id,
 })
@@ -18,6 +22,7 @@ export const startedRunSchema = z.strictObject({ runId: id })
 export const runSummarySchema = z.strictObject({
   manifest: runManifestSchema,
   title: z.string(), pathname: z.string(),
+  assertions: z.strictObject({ passed: z.int().nonnegative(), failed: z.int().nonnegative(), total: z.int().nonnegative() }).optional(),
 })
 export const runListSchema = z.strictObject({ runs: z.array(runSummarySchema).max(25), nextCursor: id.nullable() })
 export const runSnapshotSchema = runSummarySchema.extend({
@@ -38,3 +43,33 @@ export const runReportSchema = z.strictObject({
 }).refine(({ run, evidence }) => run.manifest.phase === 'finished' && run.manifest.runId === evidence.runId,
   'Only a completed run may have an evidence report.')
 export type RunReport = z.infer<typeof runReportSchema>
+
+export const scenarioListSchema = z.strictObject({
+  scenarios: z.array(z.strictObject({ scenario: scenarioMetadataSchema, title: z.string(), pathname: z.string(),
+    headAvailable: z.boolean(), latestRun: runSummarySchema.nullable() })).max(25),
+  nextCursor: id.nullable(),
+})
+export const scenarioDetailsSchema = z.strictObject({
+  scenario: scenarioMetadataSchema, revision: scenarioRevisionSchema.nullable(),
+  revisions: z.array(z.strictObject({ revisionId: id, parentRevisionId: id.nullable(), createdAt: dateTime, digest, title: z.string() })).max(1000),
+  latestRun: runSummarySchema.nullable(),
+})
+export const comparisonPairSchema = z.strictObject({ left: id, right: id })
+export const comparisonRecordSchema = comparisonPairSchema.extend({
+  schemaVersion, recordedAt: dateTime, outcome: z.enum(['fixVerified', 'regression']),
+})
+export const verdictKindSchema = z.enum(['PASSED', 'FAILED', 'INCONCLUSIVE', 'EXECUTION_ERROR'])
+export const dashboardSchema = z.strictObject({
+  savedScenarios: z.int().nonnegative(), archivedScenarios: z.int().nonnegative(),
+  verdicts: z.array(z.strictObject({ kind: verdictKindSchema, count: z.int().nonnegative() })).max(4),
+  recentRuns: z.array(runSummarySchema).max(8), comparisons: z.array(comparisonRecordSchema).max(8),
+})
+export const storageStatusSchema = z.strictObject({
+  bytes: z.int().nonnegative(), diagnosticsBytes: z.int().nonnegative(), diagnosticsRuns: z.int().nonnegative(),
+  affectedRuns: z.int().nonnegative(), invalidRecords: z.int().nonnegative(), unsupportedRecords: z.int().nonnegative(),
+  writeFailed: z.boolean(),
+})
+export const storageSettingsSchema = z.strictObject({
+  preferences: settingsSchema, generation: z.int().nonnegative(), storage: storageStatusSchema,
+})
+export const updateSettingsSchema = z.strictObject({ preferences: settingsSchema, generation: z.int().nonnegative() })

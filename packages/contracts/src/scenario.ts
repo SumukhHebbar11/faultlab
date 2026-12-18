@@ -77,6 +77,12 @@ export const scenarioSchema = z.strictObject({
   currentRevisionId: id,
 }).readonly()
 
+export const scenarioMetadataSchema = scenarioSchema.unwrap().extend({
+  generation: z.int().positive(),
+  archived: z.boolean(),
+  updatedAt: dateTime,
+}).readonly()
+
 export const scenarioRevisionSchema = z.strictObject({
   schemaVersion,
   scenarioId: id,
@@ -120,5 +126,5 @@ export type Fault = z.infer<typeof faultSchema>
 export type Locator = z.infer<typeof locatorSchema>
 export type Step = z.infer<typeof stepSchema>
 export type ScenarioContract = z.infer<typeof scenarioContractSchema>
-export type Scenario = z.infer<typeof scenarioSchema>
+export type Scenario = z.infer<typeof scenarioMetadataSchema>
 export type ScenarioRevision = z.infer<typeof scenarioRevisionSchema>

@@ -1,15 +1,16 @@
-import { Activity, ArrowRight, RotateCcw, Square } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Activity, Square } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { id as runIdSchema } from '../../../../packages/contracts/src/common.ts'
-import { runSnapshotSchema, startedRunSchema, type RunSnapshot, type StartRun } from '../../../../packages/contracts/src/api.ts'
-import type { RunEvent, RunManifest, Verdict } from '../../../../packages/contracts/src/run.ts'
+import { runSnapshotSchema, type RunSnapshot } from '../../../../packages/contracts/src/api.ts'
+import { executionDuration, type RunEvent, type RunManifest, type Verdict } from '../../../../packages/contracts/src/run.ts'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { errorMessage, jsonApi, LocalApiError } from '@/lib/local-api'
+import { errorMessage, jsonApi } from '@/lib/local-api'
 import { useRunConnection } from './run-connection'
-import { stepLabels, type Variant } from './scenario-draft'
+import { stepLabels } from './scenario-draft'
+import { ReplayRevision } from './replay-revision'
 import { RunEvidence } from './evidence-explorer'
 import { proofLabel } from './evidence-ui'
 
@@ -38,7 +39,8 @@ function Elapsed({ manifest }: { manifest: RunManifest }) {
     const id = setInterval(() => setNow(Date.now()), 250)
     return () => clearInterval(id)
   }, [finishedAt])
-  return <span className="font-mono">{seconds((finishedAt ? Date.parse(finishedAt) : now) - start)}</span>
+  const elapsed = finishedAt ? executionDuration(manifest) : now - start
+  return <span className="font-mono">{elapsed === null ? 'Unavailable' : seconds(elapsed)}</span>
 }
 
 function eventLabel(event: RunEvent, steps: RunSnapshot['steps'], previous?: RunManifest['faultCounts']) {
@@ -100,6 +102,10 @@ function Monitor({ id }: { id: string }) {
 
   const manifest = state?.manifest
   const finished = manifest?.phase === 'finished'
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (finished && hash === '#evidence') document.getElementById('evidence')?.scrollIntoView()
+  }, [finished, hash])
   const awaitingResult = state?.events.at(-1)?.type === 'terminal' && !finished
   const pending = manifest && manifest.phase !== 'finished' && manifest.cancelRequested
   const started = state?.events.findLast(event => event.type === 'activity' && event.data.kind === 'stepStarted')
@@ -135,6 +141,7 @@ function Monitor({ id }: { id: string }) {
             {finished && <Results state={state} />}
             <section className="m4-panel" aria-labelledby="timeline-title">
               <h2 id="timeline-title">Execution timeline</h2>
+              {!state.events.length && <p className="m4-hint">No execution timeline was durably committed.</p>}
               <ol className="m4-timeline">{state.events.map(event => {
                 const label = eventLabel(event, state.steps, previous)
                 if (event.type === 'fault') previous = event.data
@@ -149,8 +156,9 @@ function Monitor({ id }: { id: string }) {
               <dl className="m4-meta"><div><dt>Match rule</dt><dd className="font-mono">GET {state.pathname}</dd></div>
                 <div><dt>Revision ID</dt><dd data-testid="revision-id" className="font-mono">{manifest.revisionId}</dd></div>
                 <div><dt>SHA-256</dt><dd data-testid="revision-digest" className="font-mono">{manifest.revisionDigest}</dd></div></dl>
-              {finished && <Replay manifest={manifest} />}
-              <p className="m4-hint">Available only in this controller session.</p>
+              {finished && <ReplayRevision revisionId={manifest.revisionId} source={manifest.runId}
+                initialVariant={manifest.target.variant === 'broken' ? 'fixed' : 'broken'} />}
+
             </section>
           </aside>
         </div>
@@ -177,43 +185,4 @@ function Results({ state }: { state: RunSnapshot }) {
     <p className={state.cleanup === 'verified' ? 'm4-hint' : 'm4-error'}>{state.cleanup === 'verified'
       ? 'Worker and browser cleanup verified.' : 'Worker and browser cleanup was not verified.'}</p>
   </section>
-}
-
-function Replay({ manifest }: { manifest: Extract<RunManifest, { phase: 'finished' }> }) {
-  const navigate = useNavigate()
-  const [variant, setVariant] = useState<Variant>(manifest.target.variant === 'broken' ? 'fixed' : 'broken')
-  const [busy, setBusy] = useState(false)
-  const [failure, setFailure] = useState('')
-  const pending = useRef<StartRun | undefined>(undefined)
-  const flight = useRef<AbortController | undefined>(undefined)
-  useEffect(() => () => flight.current?.abort(), [])
-
-  async function replay(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (flight.current) return
-    const request = new AbortController()
-    flight.current = request
-    setBusy(true)
-    setFailure('')
-    pending.current ??= { revisionId: manifest.revisionId, variant, buildLabel: variant, clientRequestId: crypto.randomUUID() }
-    try {
-      const { runId } = await jsonApi('/runs', startedRunSchema, request.signal, pending.current)
-      if (!request.signal.aborted) void navigate(`/runs/${runId}?source=${manifest.runId}`)
-    } catch (error) {
-      if (!request.signal.aborted) setFailure(error instanceof LocalApiError && error.code === 'REVISION_NOT_FOUND'
-        ? 'The revision is no longer available. Create a new scenario to run again.' : errorMessage(error))
-    } finally {
-      flight.current = undefined
-      if (!request.signal.aborted) setBusy(false)
-    }
-  }
-
-  return <form className="m4-stack" onSubmit={replay}>
-    <div className="m4-field"><label htmlFor="replay-variant">Replay variant</label>
-      <select disabled={busy} id="replay-variant" value={variant} onChange={e => { pending.current = undefined; setVariant(e.target.value as Variant) }}>
-        <option value="broken">Broken</option><option value="fixed">Fixed</option></select></div>
-    <Button type="submit" disabled={busy}><RotateCcw aria-hidden="true" /> {busy ? 'Starting replay…' : 'Replay revision'}</Button>
-    {failure && <p role="alert" className="m4-error">{failure}</p>}
-    <Button asChild variant="ghost"><Link to="/scenarios/new">New scenario <ArrowRight aria-hidden="true" /></Link></Button>
-  </form>
 }
