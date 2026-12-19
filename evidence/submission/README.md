@@ -320,6 +320,22 @@ gpt-6.2-sol / effort high / mode default; 1422731 ms, 6535619 total tokens, 55 l
 - **commits:** ff1bc05; a838740; b6b1235c16617c6e626dda2990e9cb2787c87910
 - **details:** Separate post-turn finalization recovered completed telemetry. See [Stage 8 evidence](../08-automate.md), [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317507604), and [manual release verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500).
 
+## primary session 7d7e2033b1ca4eeb
+
+Started 2026-12-19T03:16:38.776Z; last completed turn 2026-12-19T03:41:41.369Z. Elapsed: 1502593 ms; completed turn time: 1502315 ms.
+
+### Turn 1 — Post-Stage 8 — Stabilization and submission audit
+
+gpt-6.3-astra / effort xhigh / mode default; 1502315 ms, 11805548 total tokens, 106 logged tool calls.
+
+- **summary:** Investigated the guardian race, verified hosted Windows integrity, reconciled eight stages and prepared a judge summary. Local test and documentation changes only.
+- **skills:** faultlab-maintenance; systematic-debugging; verification-before-completion; test-driven-development; playwright-e2e-testing; pages:write-page; commit
+- **capabilities:** PowerShell and Git; GitHub REST and Actions log inspection; Windows Job Object diagnostics; Node.js, TypeScript and Playwright Chromium; local telemetry and public link reconciliation
+- **commands:** npm.cmd run test:spike; npm.cmd run test:e2e -- --workers=1 --retries=0; npm.cmd run test:release -- --workers=1 --retries=0; node scripts/collect-evidence.mjs
+- **testResults:** Final spike 20/20, 10/10 crash pairs, 39/39 E2E. Public ZIP focused 6/7 then 7/7 isolated; unexplained worker stop retained. Hosted CI failed at high integrity.
+- **commits:** b0a92c0; 0673452
+- **details:** Local audit after the eight-stage cutoff. See [audit and remaining risks](../final-audit.md). Runtime telemetry is not human confirmation.
+
 ## Unavailable or withheld
 
 - No reliable session-close event. Reported span ends at the last completed turn.
