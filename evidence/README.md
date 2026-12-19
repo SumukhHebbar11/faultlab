@@ -1,6 +1,6 @@
 # Build with Codex evidence index
 
-**Start here:** [Public walkthrough](../README.md#try-the-broken-to-fixed-demo) · [Reviewed comparison](05-review-artifacts/comparison.png) · [Ship verification](07-ship.md) · [Documentation evidence](06-document.md).
+**Start here:** [Judge summary](../docs/submission-summary.md) · [Final audit and outstanding limitations](final-audit.md) · [Public walkthrough](../README.md#try-the-broken-to-fixed-demo) · [Reviewed comparison](05-review-artifacts/comparison.png) · [Ship verification](07-ship.md) · [Documentation evidence](06-document.md).
 
 The [challenge log](../docs/challenge-log.md) records objectives, authorizations and decisions. The [sanitized session summary](submission/README.md) and [manifest](submission/manifest.json) provide reviewed prompt/response excerpts, commit links by hash, capabilities, skills, commands, UTC timestamps, duration and token counters where retained. The [collection guide](collection.md) explains omissions and how to regenerate without uploading anything.
 

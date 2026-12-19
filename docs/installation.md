@@ -3,6 +3,7 @@
 ## Prerequisites
 
 - Windows 11 x64; Node.js **24.18.0 x64** and npm **11.5.2**. Verify with `node --version`, `node -p "process.arch"` and `npm.cmd --version`. Other systems are unverified; the build requires Windows x64.
+- Use a **non-elevated, medium-integrity** PowerShell session. Check `whoami.exe /groups | Select-String 'S-1-16-'` for `S-1-16-8192`. A high-integrity administrator shell can build the app but cannot run guarded scenarios. Open a normal terminal instead; do not change UAC, the guardian or Chromium sandbox settings.
 - Windows **.NET Framework v4** runtime and its x64 C# compiler, not Visual Studio or a modern .NET SDK. Check with `Test-Path (Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe')`. If missing, repair the Windows component through the normal OS/IT process.
 - Network access to provision the npm dependencies and pinned Playwright browser, or pre-provisioned matching caches.
 

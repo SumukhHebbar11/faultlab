@@ -19,7 +19,7 @@ Explore a product catalogue, user profile, and analytics dashboard. Start from f
 
 ## Install and run
 
-Clone the repository or extract the source ZIP from the [v0.1.0 release](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0). Use **Windows 11 x64**, **Node.js 24.18.0 x64**, **npm 11.5.2** and the Windows x64 .NET Framework v4 C# compiler. Run from the source root in PowerShell:
+Clone the repository or extract the source ZIP from the [v0.1.0 release](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0). Use **Windows 11 x64**, **Node.js 24.18.0 x64**, **npm 11.5.2** and the Windows x64 .NET Framework v4 C# compiler. Run from the source root in **non-elevated PowerShell** (medium integrity, not Run as administrator):
 
 ~~~powershell
 npm.cmd ci --no-fund

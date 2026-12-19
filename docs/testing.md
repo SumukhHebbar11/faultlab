@@ -16,6 +16,12 @@ Use the [Windows setup](installation.md) and build first. The real-browser and c
 
 Integration and spike pre-scripts compile the guardian. E2E uses one worker and zero retries. Run a focused regression with `npm.cmd run test:e2e -- tests/e2e/stage5-review.spec.ts --workers=1 --retries=0`; the release subset is not additional unique cases, and compiled scenario checks overlap source integration. The matrix/repeat rows are browser runs within tests, not independently named tests. Do not add those row counts to test totals.
 
+## Interpreting crash cleanup
+
+The table above is historical. The current spike suite has **20** cases. The [real browser test](../apps/local/src/runner/browser.test.ts) kills a worker during a live hold and still requires verified browser/renderer membership and integrity, partial observation without release or completed proof, zero final job members, and cleanup within five seconds. The guardian reports `exit total active remaining`: `remaining` (reported in Node as `reaped`) is sampled **before** job termination, not a count of processes the guardian killed. Chromium can exit first.
+
+The [additional control](../apps/local/src/runner/guardian.test.ts) starts a [bounded synthetic descendant](../tests/guardian-worker.ts) only after job assignment. It waits for liveness, kills just the worker and requires `exit 2 0 1` from the real guardian. To exercise both after building, run `node --test --test-concurrency=1 --test-name-pattern=workerCrash apps/local/src/runner/browser.test.ts apps/local/src/runner/guardian.test.ts`. This diagnostic subset is not a substitute for the complete spike suite. The published v0.1.0 archive retains the original 19 tests.
+
 ## Reviewed measurements
 
 The [final Stage 5 record](../evidence/05-review.md#final-windows-candidate) is for product/test commit `c0d25cf` (Windows 11 x64, Node 24.18.0, npm 11.5.2, Headless Shell 160.0.8195.19). [Findings](../evidence/05-review-findings.md) retain the earlier 36/39 pass and corrections; it is not the final result. [Stage 4](04-test.md) is the historical baseline; [Stage 6](../evidence/06-document.md) is a separate setup rerun, not a replacement for Stage 5.
