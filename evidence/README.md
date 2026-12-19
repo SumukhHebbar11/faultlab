@@ -2,7 +2,7 @@
 
 **Start here:** [Judge summary](../docs/submission-summary.md) · [Final audit and outstanding limitations](final-audit.md) · [Public walkthrough](../README.md#try-the-broken-to-fixed-demo) · [Reviewed comparison](05-review-artifacts/comparison.png) · [Ship verification](07-ship.md) · [Documentation evidence](06-document.md).
 
-The [challenge log](../docs/challenge-log.md) records objectives, authorizations and decisions. The [sanitized session summary](submission/README.md) and [manifest](submission/manifest.json) provide reviewed prompt/response excerpts, commit links by hash, capabilities, skills, commands, UTC timestamps, duration and token counters where retained. The [collection guide](collection.md) explains omissions and how to regenerate without uploading anything.
+The [challenge log](../docs/challenge-log.md) records objectives, authorizations and decisions. The corrected pack includes the [session summary](submission/README.md), [manifest](submission/manifest.json), [conversation appendix](submission/conversation.md), [per-turn table](submission/turns.md), [model-selection record](submission/model-selection.md) and [cutoff and limitations](submission/completeness.md). The [collection guide](collection.md) explains how to regenerate locally.
 
 | Stage | Decision, contribution and proof |
 | --- | --- |
@@ -22,4 +22,4 @@ The [challenge log](../docs/challenge-log.md) records objectives, authorizations
 
 A recovered runtime model/effort/mode label is **telemetry**, not human confirmation. Use stage records for model-selection rationale where explicitly available; do not infer it from the model identifier, tool count or workload. Logged token totals include replayed/cached input and are not billable totals or counts of unique words; cached and reasoning counters are breakdowns, not amounts to add. Completed active duration is not wall-clock elapsed time, and parallel turns can overlap. No synthetic telemetry replaces missing data.
 
-This index is sufficient to navigate without full transcripts. Full transcripts and private extracts stay outside public Git. An in-progress turn is not recovered as complete; regenerate after closure before submission. Historical counts and unsuccessful attempts stay attached to their original candidate.
+Full transcripts and private extracts stay outside public Git. Regeneration uses the fixed submission cutoff; later or in-progress work is not silently added. Historical counts and unsuccessful attempts stay attached to their original candidate.

@@ -8,10 +8,12 @@ node scripts/collect-evidence.mjs
 
 This regenerates the submission pack's [manifest](./submission/manifest.json) and [session summary](./submission/README.md). Include the linked [research](./01-understand.md), [planning](./02-plan.md), [M1](./03-build-m1.md), [M2](./03-build-m2.md), [M3](./03-build-m3.md), [M4](./03-build-m4.md), [M5](./03-build-m5.md), [M6](./03-build-m6.md), [M6.5](./03-build-m6.5.md), [M7](./03-build-m7.md), [Stage 4](./04-test.md), [Stage 5](./05-review.md), [Stage 6](./06-document.md) and [Stage 7](./07-ship.md) evidence when submitting. The output is not sent anywhere.
 
+The [submission scope](./submission-scope.json) freezes the published snapshot. The collector also generates a [per-turn table](./submission/turns.md) and [conversation appendix](./submission/conversation.md) from the structured telemetry and reviewed excerpts. The [completeness record](./submission/completeness.md) explains the boundary and omissions.
+
 ## After each task and milestone
 
 1. Record project decisions, verification commands, measured results, and commit associations in the stage evidence. Add a reviewed entry in [reviewed-turns.json](./reviewed-turns.json) under the session key, using the one-based turn ordinal as its array position (zero-based index in JSON; use null for gaps). Include only safe transcript excerpts, command examples, known skills, outcomes and verified Git hashes. Distinguish explicit telemetry, documented evidence and unavailable fields.
-2. Run the collector. The current turn might not have its completion record yet; the next invocation after the turn closes will include it. Always regenerate once after the last turn has closed before submission.
+2. Run the collector. Private snapshots continue to update; the public snapshot includes only completed turns at or before the configured cutoff. Review only in-scope turns in the public review file. To create a later submission snapshot, explicitly revise the cutoff and review the newly admitted turns after closure; ordinary regeneration does not move the cutoff.
 3. Check the generated diff and review the stage records for private details before sharing. The public allowlist never copies log text or tool arguments; the review file is deliberately public input and must not contain secrets, private paths or unrelated data.
 
 ## Scope, storage, and limitations

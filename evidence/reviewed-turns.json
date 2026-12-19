@@ -58,7 +58,7 @@
       {
         "stage": "Stage 2 — delegated review",
         "promptExcerpt": null,
-        "responseExcerpt": null,
+        "responseExcerpt": "“Define the healthy no-fault control as a fixture baseline outside the canonical scenario verdict, and add a distinct missing-match scenario that must return `INCONCLUSIVE` even when its UI assertions pass.”",
         "summary": "The reviewer flagged missing build handoffs and ambiguity between the healthy and missing-fault controls.",
         "capabilities": [
           "read-only plan inspection"
@@ -70,7 +70,8 @@
           "writing-plans (consulted)"
         ],
         "testResults": "Documentation review only",
-        "commits": []
+        "commits": [],
+        "promptUnavailable": "No direct human prompt for this delegated turn. The retained assignment payload is unavailable as readable text; the parent’s planning turn and reviewer reply establish its scope."
       },
       {
         "stage": "Stage 2 — delegated re-review",
@@ -82,7 +83,8 @@
         ],
         "skills": null,
         "testResults": "Documentation review only",
-        "commits": []
+        "commits": [],
+        "promptUnavailable": "No direct human prompt for this delegated turn. The retained assignment payload is unavailable as readable text; the reply identifies the revised plan as the review subject."
       }
     ]
   },
@@ -142,7 +144,8 @@
         "testResults": "Recovered 3 project sessions covering 5 completed turns. Collector retained in M2.",
         "commits": [
           "2bf443f"
-        ]
+        ],
+        "responseExcerpt": "“Recovered **3 FaultLab-only Codex sessions covering 5 completed turns** and established a reusable local collector. No application functionality changed, and M2 has not started.”"
       }
     ]
   },
@@ -343,7 +346,9 @@
         "commands": ["npm.cmd ci --no-fund", "npx.cmd --no-install playwright install chromium --only-shell", "npm.cmd run build", "npm.cmd run test:release -- --workers=1 --retries=0", "git -c core.autocrlf=false archive --format=zip", "node scripts/collect-evidence.mjs"],
         "testResults": "41 unit, 32 integration, 19 browser, 24 compiled controls, 39 full E2E, 7 focused release and 1 collector test passed. The published archive also passed 7 focused checks after clean extraction on the same Windows 11 host.",
         "commits": ["62130e0", "8ab88b3"],
-        "details": "Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links."
+        "details": "Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links.",
+        "promptExcerpt": "“Execute Stage 7 — Ship for FaultLab, following AGENTS.md and the approved project plan.” The user approved public publication, MIT, and Sol High in Agent mode, and asked for clean validation and a runnable source release.",
+        "responseExcerpt": "“**CONDITIONAL GO — FaultLab v0.1.0 shipped for bundled fixtures on Windows 11 x64.**” The reply reported clean validation, a verified source ZIP and checksum, and no independent-machine, Narrator or pilot result."
       }
     ]
   },
@@ -424,7 +429,9 @@
           "a838740",
           "b6b1235c16617c6e626dda2990e9cb2787c87910"
         ],
-        "details": "Separate post-turn finalization recovered completed telemetry. See [Stage 8 evidence](../08-automate.md), [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317507604), and [manual release verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500)."
+        "details": "Separate post-turn finalization recovered completed telemetry. See [Stage 8 evidence](../08-automate.md), [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317507604), and [manual release verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500).",
+        "promptExcerpt": "“Execute Stage 8 — Automate for FaultLab. Follow AGENTS.md, the approved plan and the published v0.1.0 release.” The user requested Windows CI, read-only release validation and a reusable maintenance skill, without weakening controls.",
+        "responseExcerpt": "“FaultLab’s automation is implemented, pushed to `main`, and exercised on GitHub Actions.” The response said the hosted browser gate was not green, retained the separate 18/19 local browser result, and reported the unchanged release."
       }
     ]
   },
@@ -461,7 +468,36 @@
           "b0a92c0",
           "0673452"
         ],
-        "details": "Local audit after the eight-stage cutoff. See [audit and remaining risks](../final-audit.md). Runtime telemetry is not human confirmation."
+        "details": "Local audit after the eight-stage cutoff. See [audit and remaining risks](../final-audit.md). Runtime telemetry is not human confirmation.",
+        "promptExcerpt": "“Perform the final stabilization and competition submission-readiness audit for FaultLab.” The user requested crash-cleanup and hosted CI investigation, verification of all eight stages, and a judge-facing summary without form submission.",
+        "responseExcerpt": "“FaultLab is ready to present as a **bundled-fixture-only Windows 11 resilience lab**, with two outstanding reliability limitations.” The reply retained both release ZIP verification results, the hosted Windows incompatibility, and unverified human checks."
+      }
+    ]
+  },
+  "657c2f6edd0159ee": {
+    "turns": [
+      {
+        "stage": "Post-Stage 8 — Authorized audit publication",
+        "promptExcerpt": "“I explicitly authorize publishing the reviewed test corrections, final audit, documentation and sanitized evidence to GitHub main.” The user required preservation of v0.1.0 and all failed verification results, with no new release or competition submission.",
+        "responseExcerpt": "Published the audit and evidence to GitHub main at `74a7239`. The assistant reported that the post-audit finalizer did not report success, the audit was recovered separately, and the hosted run was still in progress at the last check. No new release or competition submission.",
+        "capabilities": [
+          "exact-workspace evidence recovery",
+          "repository and Git inspection",
+          "evidence documentation",
+          "collector and release-verifier regression checks",
+          "Git publication and anonymous public verification"
+        ],
+        "commands": [
+          "node scripts/collect-evidence.mjs",
+          "node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs"
+        ],
+        "testResults": "2/2 collector and release-verifier regressions passed; browser suites were not rerun in this turn. Reported verification of 206 public files and unchanged v0.1.0 tag and asset checksums. The post-audit finalizer remained unverified.",
+        "commits": [
+          "b0a92c0 — pre-existing test correction",
+          "0673452 — pre-existing audit",
+          "74a7239 — audit evidence publication"
+        ],
+        "details": "Closes the fixed evidence cutoff. Its own historical 17-session / 21-turn count preceded recovery of this publication turn. See [final audit](../final-audit.md#post-audit-evidence-recovery)."
       }
     ]
   }

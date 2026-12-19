@@ -114,6 +114,8 @@ function summarize(source, review = {}) {
   }))
   return {
     private: { sourceId: metadata.id, transcript },
+    inProgress: [...turns.values()].filter(turn => turn.first && !turn.end)
+      .map(turn => ({ sessionKey: keyOf(metadata.id), startedAt: turn.first })),
     public: {
       key: keyOf(metadata.id), kind: metadata.parent_thread_id ? 'delegated' : 'primary',
       parentKey: typeof metadata.parent_thread_id === 'string' ? keyOf(metadata.parent_thread_id) : null,
@@ -150,7 +152,8 @@ async function writeChanged(file, value) {
   }
 }
 
-export async function collect(root, home, review) {
+export async function collect(root, home, review, cutoffUtc = null) {
+  if (cutoffUtc !== null && !utc(cutoffUtc)) throw new Error('Invalid evidence cutoff')
   const sources = new Map()
   for (const folder of ['sessions', 'archived_sessions']) {
     const dir = join(home, folder)
@@ -171,15 +174,26 @@ export async function collect(root, home, review) {
   const privateDir = join(root, '.codex-evidence-private')
   await safeDirectory(privateDir)
   const sessions = []
+  const inProgressAtCutoff = []
+  const cutoffMs = cutoffUtc === null ? null : Date.parse(cutoffUtc)
   for (const source of sources.values()) {
     const key = keyOf(source.metadata.id)
-    const snapshot = summarize(source, review[key])
+    const snapshot = summarize(source)
     // Store only project dialogue/tool records, not system prompts, account state or hidden reasoning.
     await writeChanged(join(privateDir, key + '.json'), JSON.stringify(snapshot.private, null, 2) + '\n')
-    if (snapshot.public.turns.length) sessions.push(snapshot.public)
+    const scoped = cutoffMs === null ? source : {
+      ...source,
+      records: source.records.filter(record => Date.parse(utc(record.timestamp)) <= cutoffMs)
+    }
+    const projection = summarize(scoped, review[key])
+    if (projection.public.turns.length) sessions.push(projection.public)
+    inProgressAtCutoff.push(...projection.inProgress)
   }
   sessions.sort((a, b) => (a.startedAt ?? '').localeCompare(b.startedAt ?? '') || a.key.localeCompare(b.key))
-  return { schemaVersion: 1, project: 'FaultLab', sessions,
+  return { schemaVersion: 1, project: 'FaultLab',
+    ...(cutoffUtc === null ? {} : { cutoffUtc, inProgressAtCutoff: inProgressAtCutoff
+      .sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.sessionKey.localeCompare(b.sessionKey)) }),
+    sessions,
     unavailable: {
       trueSessionLifetime: 'No reliable session-close event. Reported span ends at the last completed turn.',
       humanConfirmation: 'Logged model, effort and mode are runtime telemetry, not human confirmation.',
@@ -193,7 +207,11 @@ export async function collect(root, home, review) {
 
 function markdown(manifest) {
   const lines = ['# FaultLab — recovered Codex evidence', '',
-    'Generated from completed turns in exact-workspace local Codex logs. Full recorded dialogue and tool payloads are private. See [collection guide](../collection.md) and [manifest](./manifest.json).', '']
+    'Generated from completed turns in exact-workspace local Codex logs. Full recorded dialogue and tool payloads are private.',
+    '',
+    'See the [collection guide](../collection.md), [manifest](./manifest.json), [turn table](./turns.md), [conversation appendix](./conversation.md), and [model-selection record](./model-selection.md).', '']
+  if (manifest.cutoffUtc) lines.push('Fixed inclusive completion cutoff: ' + manifest.cutoffUtc + ' UTC. ' +
+    manifest.inProgressAtCutoff.length + ' retained turns were in progress at the cutoff. Later turns are outside this snapshot.', '')
   for (const session of manifest.sessions) {
     lines.push('## ' + session.kind + ' session ' + session.key, '',
       'Started ' + (session.startedAt ?? 'unavailable') + '; last completed turn ' +
@@ -219,19 +237,61 @@ function markdown(manifest) {
   return lines.join('\n')
 }
 
+function turnTable(manifest) {
+  const lines = ['# FaultLab — per-turn telemetry', '',
+    'Timestamps are UTC and durations are logged active milliseconds. Cached and reasoning tokens are subsets, not additional usage. Model, effort and mode are runtime labels; capabilities and commit associations are reviewed. Tool counts are logged calls, not individual shell commands; see the [manifest](./manifest.json) for call timestamps.', '',
+    '| Session / turn | Stage | Start (UTC) | Completion (UTC) | Model | Effort | Mode | Duration (ms) | Input | Cached input | Output | Reasoning | Capabilities | Logged tool calls | Commit references |',
+    '| --- | --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |']
+  const cell = value => String(value ?? 'unavailable').replaceAll('|', '\\|').replace(/\r?\n/g, ' ')
+  for (const session of manifest.sessions) {
+    for (const turn of session.turns) {
+      const breakdown = Object.entries(turn.toolCallCounts).map(([name, count]) => name + ': ' + count)
+      lines.push('| ' + [
+        session.key + ' / ' + turn.ordinal, turn.reviewed?.stage, turn.startedAt, turn.completedAt,
+        turn.runtime?.model, turn.runtime?.effort, turn.runtime?.mode, turn.durationMs,
+        turn.tokens.input_tokens, turn.tokens.cached_input_tokens, turn.tokens.output_tokens,
+        turn.tokens.reasoning_output_tokens, turn.reviewed?.capabilities?.join('; '),
+        [turn.toolCalls.length, ...breakdown].join('; '),
+        turn.reviewed?.commits?.map(value => value.replace(/^([a-f0-9]{7,40})\b/,
+          '[$1](https://github.com/SumukhHebbar11/faultlab/commit/$1)')).join('; ') || 'none attributed'
+      ].map(cell).join(' | ') + ' |')
+    }
+  }
+  return lines.join('\n') + '\n'
+}
+
+function conversation(manifest) {
+  const lines = ['# FaultLab — sanitized conversation appendix', '',
+    'One entry per in-scope turn, keyed to the [turn table](./turns.md). These are selected reviewed excerpts and summaries, not full transcripts. Quotation marks denote extracts; unquoted text is a reviewed summary. Repeated instructions, unrelated material, private paths, tool payloads and internal reasoning are not reproduced. Delegated assignments are not human prompts.', '']
+  for (const session of manifest.sessions) {
+    for (const turn of session.turns) {
+      const notes = turn.reviewed
+      lines.push('## ' + session.key + ' / ' + turn.ordinal + ' — ' + (notes?.stage ?? 'Unreviewed'), '',
+        '- **' + (session.kind === 'delegated' ? 'Delegated assignment' : 'User prompt') + ':** ' +
+          (notes?.promptExcerpt ?? notes?.promptUnavailable ?? 'Unavailable'),
+        '- **' + (session.kind === 'delegated' ? 'Delegated reply' : 'Assistant reply') + ':** ' +
+          (notes?.responseExcerpt ?? 'Unavailable'), '')
+    }
+  }
+  return lines.join('\n')
+}
+
 async function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   const home = resolve(process.env.CODEX_HOME || join(homedir(), '.codex'))
   const review = JSON.parse(await readFile(join(root, 'evidence', 'reviewed-turns.json'), 'utf8'))
-  const manifest = await collect(root, home, review)
+  const cutoff = JSON.parse(await readFile(join(root, 'evidence', 'submission-scope.json'), 'utf8'))
+  const manifest = await collect(root, home, review, cutoff.cutoffUtc)
   const out = join(root, 'evidence', 'submission')
   await safeDirectory(out)
-  const available = new Set(manifest.sessions.map(session => session.key))
-  if (Object.keys(review).some(key => !available.has(key))) {
+  const available = new Map(manifest.sessions.map(session => [session.key, session.turns.length]))
+  if (Object.entries(review).some(([key, entry]) => (available.get(key) ?? 0) < entry.turns.length)) {
     throw new Error('Reviewed historical rollout missing; existing public pack left intact')
   }
   await writeChanged(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
   await writeChanged(join(out, 'README.md'), markdown(manifest))
+  await writeChanged(join(out, 'turns.md'), turnTable(manifest))
+  await writeChanged(join(out, 'conversation.md'), conversation(manifest))
   console.log('Collected ' + manifest.sessions.length + ' sessions with completed turns.')
 }
 

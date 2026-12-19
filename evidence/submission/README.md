@@ -1,6 +1,10 @@
 # FaultLab — recovered Codex evidence
 
-Generated from completed turns in exact-workspace local Codex logs. Full recorded dialogue and tool payloads are private. See [collection guide](../collection.md) and [manifest](./manifest.json).
+Generated from completed turns in exact-workspace local Codex logs. Full recorded dialogue and tool payloads are private.
+
+See the [collection guide](../collection.md), [manifest](./manifest.json), [turn table](./turns.md), [conversation appendix](./conversation.md), and [model-selection record](./model-selection.md).
+
+Fixed inclusive completion cutoff: 2026-12-19T03:58:23.623Z UTC. 0 retained turns were in progress at the cutoff. Later turns are outside this snapshot.
 
 ## primary session 1a6f6b8d236faf69
 
@@ -41,13 +45,14 @@ Started 2026-12-17T13:20:29.192Z; last completed turn 2026-12-17T13:23:12.205Z. 
 gpt-6.2-sol / effort high / mode default; 59306 ms, 148023 total tokens, 4 logged tool calls.
 
 - **promptExcerpt:** unavailable
-- **responseExcerpt:** unavailable
+- **responseExcerpt:** “Define the healthy no-fault control as a fixture baseline outside the canonical scenario verdict, and add a distinct missing-match scenario that must return `INCONCLUSIVE` even when its UI assertions pass.”
 - **summary:** The reviewer flagged missing build handoffs and ambiguity between the healthy and missing-fault controls.
 - **capabilities:** read-only plan inspection
 - **commands:** Get-Content -Raw -LiteralPath (project plan and related records; private path omitted)
 - **skills:** writing-plans (consulted)
 - **testResults:** Documentation review only
 - **commits:** none
+- **promptUnavailable:** No direct human prompt for this delegated turn. The retained assignment payload is unavailable as readable text; the parent’s planning turn and reviewer reply establish its scope.
 
 ### Turn 2 — Stage 2 — delegated re-review
 
@@ -60,6 +65,7 @@ gpt-6.2-sol / effort high / mode default; 25035 ms, 113502 total tokens, 2 logge
 - **skills:** unavailable
 - **testResults:** Documentation review only
 - **commits:** none
+- **promptUnavailable:** No direct human prompt for this delegated turn. The retained assignment payload is unavailable as readable text; the reply identifies the revised plan as the review subject.
 
 ## primary session d835beee914790dd
 
@@ -87,6 +93,7 @@ gpt-6.2-sol / effort medium / mode default; 297679 ms, 1843191 total tokens, 12 
 - **commands:** node scripts/collect-evidence.mjs; node --test scripts/collect-evidence.test.mjs
 - **testResults:** Recovered 3 project sessions covering 5 completed turns. Collector retained in M2.
 - **commits:** 2bf443f
+- **responseExcerpt:** “Recovered **3 FaultLab-only Codex sessions covering 5 completed turns** and established a reusable local collector. No application functionality changed, and M2 has not started.”
 
 ## primary session 2a113603bc7324a8
 
@@ -303,6 +310,8 @@ gpt-6.2-sol / effort high / mode default; 1184917 ms, 6559541 total tokens, 59 l
 - **testResults:** 41 unit, 32 integration, 19 browser, 24 compiled controls, 39 full E2E, 7 focused release and 1 collector test passed. The published archive also passed 7 focused checks after clean extraction on the same Windows 11 host.
 - **commits:** 62130e0; 8ab88b3
 - **details:** Completed Ship turn recovered during Stage 8. See [Stage 7 evidence](../07-ship.md) for authorization, reasoning rationale, failure recovery and public release links.
+- **promptExcerpt:** “Execute Stage 7 — Ship for FaultLab, following AGENTS.md and the approved project plan.” The user approved public publication, MIT, and Sol High in Agent mode, and asked for clean validation and a runnable source release.
+- **responseExcerpt:** “**CONDITIONAL GO — FaultLab v0.1.0 shipped for bundled fixtures on Windows 11 x64.**” The reply reported clean validation, a verified source ZIP and checksum, and no independent-machine, Narrator or pilot result.
 
 ## primary session 03d024806add689c
 
@@ -319,6 +328,8 @@ gpt-6.2-sol / effort high / mode default; 1422731 ms, 6535619 total tokens, 55 l
 - **testResults:** The published package matched all 194 Git blobs and passed 39 full E2E and 7 focused release cases on Windows 11. Unit, integration and compiled controls passed; the browser spike was 18/19 and preserved a failed worker-crash cleanup assertion. Hosted results and the integrity decision are in the linked stage evidence.
 - **commits:** ff1bc05; a838740; b6b1235c16617c6e626dda2990e9cb2787c87910
 - **details:** Separate post-turn finalization recovered completed telemetry. See [Stage 8 evidence](../08-automate.md), [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317507604), and [manual release verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500).
+- **promptExcerpt:** “Execute Stage 8 — Automate for FaultLab. Follow AGENTS.md, the approved plan and the published v0.1.0 release.” The user requested Windows CI, read-only release validation and a reusable maintenance skill, without weakening controls.
+- **responseExcerpt:** “FaultLab’s automation is implemented, pushed to `main`, and exercised on GitHub Actions.” The response said the hosted browser gate was not green, retained the separate 18/19 local browser result, and reported the unchanged release.
 
 ## primary session 7d7e2033b1ca4eeb
 
@@ -335,6 +346,24 @@ gpt-6.3-astra / effort xhigh / mode default; 1502315 ms, 11805548 total tokens, 
 - **testResults:** Final spike 20/20, 10/10 crash pairs, 39/39 E2E. Public ZIP focused 6/7 then 7/7 isolated; unexplained worker stop retained. Hosted CI failed at high integrity.
 - **commits:** b0a92c0; 0673452
 - **details:** Local audit after the eight-stage cutoff. See [audit and remaining risks](../final-audit.md). Runtime telemetry is not human confirmation.
+- **promptExcerpt:** “Perform the final stabilization and competition submission-readiness audit for FaultLab.” The user requested crash-cleanup and hosted CI investigation, verification of all eight stages, and a judge-facing summary without form submission.
+- **responseExcerpt:** “FaultLab is ready to present as a **bundled-fixture-only Windows 11 resilience lab**, with two outstanding reliability limitations.” The reply retained both release ZIP verification results, the hosted Windows incompatibility, and unverified human checks.
+
+## primary session 657c2f6edd0159ee
+
+Started 2026-12-19T03:53:35.014Z; last completed turn 2026-12-19T03:58:23.623Z. Elapsed: 288609 ms; completed turn time: 288412 ms.
+
+### Turn 1 — Post-Stage 8 — Authorized audit publication
+
+gpt-6.2-sol / effort medium / mode default; 288412 ms, 1025168 total tokens, 16 logged tool calls.
+
+- **promptExcerpt:** “I explicitly authorize publishing the reviewed test corrections, final audit, documentation and sanitized evidence to GitHub main.” The user required preservation of v0.1.0 and all failed verification results, with no new release or competition submission.
+- **responseExcerpt:** Published the audit and evidence to GitHub main at `74a7239`. The assistant reported that the post-audit finalizer did not report success, the audit was recovered separately, and the hosted run was still in progress at the last check. No new release or competition submission.
+- **capabilities:** exact-workspace evidence recovery; repository and Git inspection; evidence documentation; collector and release-verifier regression checks; Git publication and anonymous public verification
+- **commands:** node scripts/collect-evidence.mjs; node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs
+- **testResults:** 2/2 collector and release-verifier regressions passed; browser suites were not rerun in this turn. Reported verification of 206 public files and unchanged v0.1.0 tag and asset checksums. The post-audit finalizer remained unverified.
+- **commits:** b0a92c0 — pre-existing test correction; 0673452 — pre-existing audit; 74a7239 — audit evidence publication
+- **details:** Closes the fixed evidence cutoff. Its own historical 17-session / 21-turn count preceded recovery of this publication turn. See [final audit](../final-audit.md#post-audit-evidence-recovery).
 
 ## Unavailable or withheld
 

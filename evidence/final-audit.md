@@ -73,4 +73,6 @@ The test correction and audit are local additions to the public baseline. No con
 
 ## Post-audit evidence recovery
 
+The later [completeness correction](submission/completeness.md) recovered the completed publication turn and fixed the submission snapshot at 18 sessions / 22 turns. The paragraph below records what was available during the original publication pass.
+
 The automatic post-audit finalizer left a **not verified** receipt at 03:41:46 UTC and did not write the reviewed projection. It is separate from the successful Stage 8 finalizer. In the authorized publication pass, `node scripts/collect-evidence.mjs` recovered the audit turn, completed at 03:41:41.369 UTC. All 16 historical sessions matched the previous manifest exactly. After adding the reviewed attribution for `b0a92c0` and `0673452`, regeneration captured **17 sessions and 21 completed turns**. The last entry is a post-stage audit, not a ninth stage. The publication turn was still active at collection and is not part of this cutoff. `node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs` passed 2/2 in the publication pass; browser results above are from the audit, not a new rerun.

@@ -14,7 +14,7 @@ test('exact workspace only; stable snapshots; append replaces, not duplicates; n
     await mkdir(project)
     await mkdir(sessions, { recursive: true })
     const timestamp = '2026-12-17T12:00:00.000Z'
-    const row = (type, payload) => JSON.stringify({ timestamp, type, payload })
+    const row = (type, payload, at = timestamp) => JSON.stringify({ timestamp: at, type, payload })
     const meta = (id, cwd) => row('session_meta', { cwd, id, runtime_workspace_roots: [cwd] })
     const turn = id => [
       row('event_msg', { type: 'task_started', turn_id: id }),
@@ -45,6 +45,18 @@ test('exact workspace only; stable snapshots; append replaces, not duplicates; n
     assert.equal(grown.sessions[0].turns.length, 2)
     assert.equal(grown.sessions[0].turns[1].durationMs, 123)
     assert.equal(grown.sessions[0].turns[1].tokens.input_tokens, null)
+    const cutoff = '2026-12-17T12:00:01.000Z'
+    const after = '2026-12-17T12:00:02.000Z'
+    const tail = [
+      row('event_msg', { type: 'task_started', turn_id: '3' }, cutoff),
+      row('event_msg', { type: 'task_complete', turn_id: '3' }, after),
+      row('token_usage_record', { turn_id: '1', turn_token_usage: { total_tokens: 99 } }, after)
+    ]
+    await writeFile(log, original + turn('2').join('\n') + '\n' + tail.join('\n'))
+    const frozen = await collect(project, home, {}, cutoff)
+    assert.equal(frozen.cutoffUtc, cutoff)
+    assert.deepEqual(frozen.sessions, grown.sessions)
+    assert.deepEqual(frozen.inProgressAtCutoff, [{ sessionKey: key, startedAt: cutoff }])
   } finally {
     await rm(temp, { recursive: true, force: true })
   }
