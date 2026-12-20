@@ -1,0 +1,9 @@
+{
+  "format": "preview-probe/1",
+  "project": "synthetic-stock",
+  "revision": "stock-1",
+  "rule": { "method": "GET", "pathname": "/api/stock", "expectedMatches": 1 },
+  "status": 503,
+  "click": "Check stock",
+  "assert": { "testId": "stock", "text": "Unavailable. Try again." }
+}
