@@ -1,0 +1,64 @@
+{
+  "format": "faultlab-portable-result",
+  "identity": {
+    "scenarioId": "35369f05-78ea-45c9-a8c6-dea309d16a9d",
+    "revisionId": "d927fa46-2986-42b5-89d8-f75ae25da90e",
+    "digest": "30c2eeff4878ce70444402c91a078dd979bde94250bd8b5f165fcb822d3b9acd",
+    "projectId": "ticketdesk"
+  },
+  "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+  "mode": "baseline",
+  "browser": "160.0.8195.19",
+  "cleanup": "verified",
+  "faultCounts": {
+    "expected": 1,
+    "matched": 0,
+    "confirmed": 0
+  },
+  "faults": [],
+  "steps": [
+    {
+      "stepId": "1",
+      "at": 347.3655,
+      "outcome": "passed",
+      "required": true,
+      "expectation": {
+        "kind": "visible"
+      },
+      "observed": "visible"
+    },
+    {
+      "stepId": "2",
+      "at": 347.3655,
+      "outcome": "notRun",
+      "reason": "EXECUTION_STOPPED"
+    },
+    {
+      "stepId": "3",
+      "at": 347.3655,
+      "outcome": "notRun",
+      "reason": "EXECUTION_STOPPED"
+    },
+    {
+      "stepId": "4",
+      "at": 347.3655,
+      "outcome": "notRun",
+      "reason": "EXECUTION_STOPPED"
+    }
+  ],
+  "verdict": {
+    "kind": "EXECUTION_ERROR",
+    "reason": "POLICY_DENIED"
+  },
+  "baseline": null,
+  "schemaVersion": 2,
+  "execution": {
+    "endpoint": "a50e40c1d54ad5af8ab606c0b11c8008258fc6502d71e26a98f259a57b268084",
+    "supporting": [
+      "b0d3dc12a5cc9a5ce9133ecfca59de6ee1e707d20de695bb6b4cca873f29213e"
+    ],
+    "errorBody": "empty",
+    "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405"
+  },
+  "executionDigest": "89f52f0e0f186377b70cf524376916870af3f723a442faad0341561040c6dc6c"
+}
