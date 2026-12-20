@@ -1,6 +1,19 @@
-# Developer-side adapter MVP (v0.2.0)
+# Developer-side adapter (v0.2.0)
 
-Run a portable FaultLab scenario from your own test script against a **trusted, disposable local React preview**. The FaultLab controller is not started, does not get a URL, and remains bundled-demo-only. This is a source-checkout workflow, not a published package.
+Run a portable FaultLab scenario from your own test script against a **trusted, disposable local React preview**. The adapter does not start or communicate with the FaultLab controller, which remains bundled-demo-only. This is a source-checkout workflow, not a published package.
+
+## Use the Local Applications workspace
+
+Open **Local Applications** in the console. The default fields describe the separate stock example. Change the project ID, registered paths, HTTP status, steps and assertions as needed, then select **Export scenario JSON**. Re-exporting an unchanged draft preserves the revision. Exporting changes seals a new revision; both builds must use the same original file.
+
+For the default example, place the downloaded file in the FaultLab checkout and run:
+
+```powershell
+node examples/adapter-stock/run.ts broken ./faultlab-scenario.json | Set-Content -Encoding ascii broken-result.json
+node examples/adapter-stock/run.ts fixed ./faultlab-scenario.json | Set-Content -Encoding ascii fixed-result.json
+```
+
+Use **Open scenario JSON** if you have left the workspace, then import the two results in the corresponding Broken and Fixed slots. The results show reported confirmations, step outcomes and verdicts. The browser checks the scenario identity and report consistency, not authenticity. It does not upload files or add imported results to run history. Keep the JSON files if you want to reopen the comparison later.
 
 ## Try the complete replay
 
@@ -60,7 +73,7 @@ await writeFile(new URL('./faultlab-result.json', import.meta.url), wire, { flag
 process.exitCode = result.verdict?.kind === 'PASSED' ? 0 : 1
 ```
 
-Run `npm.cmd run build` and then `node faultlab-run.mjs` in your project. Create the scenario from a data-only draft with `createPortableScenario({ projectId, entryPath, rule, fault, steps })` and save the returned value as JSON. Use [the sample](../examples/adapter-stock/stock.json) for field names and supported steps. Editing a draft and sealing it creates a new revision; pass the existing scenario UUID as the second argument to keep it in the same scenario. Changing the build does not require editing or re-sealing the revision. Move or rename the previous result before replay if using the sample's exclusive output file.
+Run `npm.cmd run build` and then `node faultlab-run.mjs` in your project. Export from **Local Applications** as described above, or call `createPortableScenario({ projectId, entryPath, rule, fault, steps })` and save the returned value as JSON. Use [the sample](../examples/adapter-stock/stock.json) for field names and supported steps. Editing a draft and sealing it creates a new revision; if authoring in code, pass the existing scenario UUID as the second argument to keep it in the same scenario. Changing the build does not require editing or re-sealing the revision. Move or rename the previous result before replay if using the sample's exclusive output file.
 
 ## Contract and result
 

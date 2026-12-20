@@ -5,10 +5,10 @@ import { executeStep } from '../local/src/runner/steps.ts'
 import { matches } from '../local/src/runner/matcher.ts'
 import { permitted } from '../local/src/runner/gateway.ts'
 import { type Reason } from '../local/src/runner/verdict.ts'
-import { verifyPortableScenario } from './portable.ts'
+import { verifyPortableScenario } from '../../packages/contracts/src/portable-scenario.ts'
 import { commandSchema, type Event, type Start } from './protocol.ts'
 import { mediaTypes, requestsLimit, type LocalResponse } from './preview.ts'
-import { chromiumVersion, indexId, redactText, type Progress } from './result.ts'
+import { chromiumVersion, indexId, redactText, type Progress } from '../../packages/contracts/src/portable-result.ts'
 
 const stop = new AbortController()
 const send = (event: Event) => process.send!(event)

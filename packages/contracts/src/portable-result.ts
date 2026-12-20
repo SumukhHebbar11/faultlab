@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { digest, id, schemaVersion, versioned } from '../../packages/contracts/src/common.ts'
+import { digest, id, schemaVersion, versioned } from './common.ts'
 import { executionErrorReasonSchema, faultCountsSchema, faultProofSchema,
-  stepObservationSchema, verdictSchema } from '../../packages/contracts/src/run.ts'
-import { verdict, type Reason } from '../local/src/runner/verdict.ts'
-import { parseBoundedJson, parsePortableScenario, projectIdSchema, type PortableScenario, type Wire } from './portable.ts'
+  stepObservationSchema, supportsPass, verdictSchema } from './run.ts'
+import { verdict, type Reason } from './verdict.ts'
+import { parseBoundedJson, parsePortableScenario, projectIdSchema, type PortableScenario, type Wire } from './portable-scenario.ts'
 
 export const chromiumVersion = '160.0.8195.19'
 export const modeSchema = z.enum(['fault', 'baseline'])
@@ -73,6 +73,41 @@ export function buildResult(scenario: PortableScenario, buildDigest: string, mod
   })
 }
 
+// Validate reported observations even when an execution error takes precedence
+// over the verdict derived from the fault and step data.
+function consistentSteps(scenario: PortableScenario, steps: PortableResult['steps'], executionError: boolean) {
+  if (steps.length !== scenario.contract.steps.length) return false
+  let previous = 0
+  let requiredFailed = false
+  let stopped = false
+  for (const [index, row] of steps.entries()) {
+    const step = scenario.contract.steps[index]!
+    if (row.stepId !== indexId(index) || row.at < previous) return false
+    previous = row.at
+    if (row.outcome === 'notRun') {
+      if (row.reason === 'EARLIER_ASSERTION_FAILED') {
+        if (!requiredFailed || stopped) return false
+      } else {
+        if (!executionError) return false
+        stopped = true
+      }
+      continue
+    }
+    if (stopped || requiredFailed) return false
+    if (row.outcome === 'error') {
+      if (!executionError) return false
+      stopped = true
+    } else if (row.outcome === 'actionCompleted') {
+      if (row.action !== step.kind) return false
+    } else {
+      if (!('required' in step) || row.required !== step.required || row.expectation.kind !== step.kind ||
+          !supportsPass(row) || (row.observed === redactText() && step.kind !== 'textEquals')) return false
+      requiredFailed = row.outcome === 'failed' && row.required
+    }
+  }
+  return true
+}
+
 export async function parsePortableResult(wire: Wire, scenarioWire: Wire): Promise<PortableResult> {
   const scenario = await parsePortableScenario(scenarioWire)
   const parsed = resultSchema.safeParse(parseBoundedJson(wire, 'result'))
@@ -87,9 +122,10 @@ export async function parsePortableResult(wire: Wire, scenarioWire: Wire): Promi
   const reason = report.verdict?.kind === 'EXECUTION_ERROR' ? report.verdict.reason : undefined
   const computed = assessment(scenario, report.steps, report.faults, matched, report.mode, reason)
   if (count !== scenario.contract.rule.expectedMatches || matched > count + 1 || confirmed !== report.faults.length ||
-      report.steps.length !== scenario.contract.steps.length ||
-      report.steps.some((step, i) => step.stepId !== indexId(i)) ||
+      !consistentSteps(scenario, report.steps, reason !== undefined) ||
       (report.mode === 'baseline' && matched !== 0) ||
+      (reason === 'EXTRA_MATCHES' && matched <= count) ||
+      (reason === 'FAULT_PROOF_FAILED' && confirmed >= Math.min(matched, count)) ||
       new Set(report.faults.map(proof => proof.match)).size !== confirmed ||
       report.faults.some(proof => proof.match > matched || proof.kind !== 'httpError' || proof.status !== scenario.contract.fault.status) ||
       (report.cleanup === 'unverified') !== (reason === 'CLEANUP_FAILED') ||

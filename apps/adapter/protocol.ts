@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { portableScenarioSchema } from './portable.ts'
-import { chromiumVersion, modeSchema, progressSchema } from './result.ts'
+import { portableScenarioSchema } from '../../packages/contracts/src/portable-scenario.ts'
+import { chromiumVersion, modeSchema, progressSchema } from '../../packages/contracts/src/portable-result.ts'
 import { localResponseSchema, previewSchema, requestId } from './preview.ts'
 
 export const startSchema = z.strictObject({

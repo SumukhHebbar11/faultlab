@@ -1,11 +1,11 @@
 import { open } from 'node:fs/promises'
 import { runGuarded } from './guardian.ts'
-import { maxPortableBytes, parsePortableScenario, type Wire } from './portable.ts'
+import { maxPortableBytes, parsePortableScenario, type Wire } from '../../packages/contracts/src/portable-scenario.ts'
 import { preparePreview, type PreviewProject } from './preview.ts'
-import { buildResult, modeSchema } from './result.ts'
+import { buildResult, modeSchema } from '../../packages/contracts/src/portable-result.ts'
 
-export { createPortableScenario, parsePortableScenario } from './portable.ts'
-export { parsePortableResult, type PortableResult } from './result.ts'
+export { createPortableScenario, parsePortableScenario } from '../../packages/contracts/src/portable-scenario.ts'
+export { parsePortableResult, type PortableResult } from '../../packages/contracts/src/portable-result.ts'
 export type { PreviewProject } from './preview.ts'
 
 /** For paths chosen by trusted local test code, never by a scenario or report. */

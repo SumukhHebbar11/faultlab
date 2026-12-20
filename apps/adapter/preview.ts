@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { pathname } from '../../packages/contracts/src/common.ts'
-import { projectIdSchema } from './portable.ts'
+import { projectIdSchema } from '../../packages/contracts/src/portable-scenario.ts'
 
 const maxAssetBytes = 2 * 1024 * 1024
 const maxPreviewBytes = 8 * 1024 * 1024

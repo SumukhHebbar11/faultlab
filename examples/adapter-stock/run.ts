@@ -1,13 +1,13 @@
 import { readPortableFile, runPortableScenario } from '../../apps/adapter/index.ts'
 import { stockPreview } from './preview.ts'
 
-const variant = process.argv[2]
-if (variant !== 'baseline' && variant !== 'broken' && variant !== 'fixed') {
-  console.error('Usage: node examples/adapter-stock/run.ts baseline|broken|fixed')
+const [, , variant, scenarioPath, ...extra] = process.argv
+if ((variant !== 'baseline' && variant !== 'broken' && variant !== 'fixed') || extra.length) {
+  console.error('Usage: node examples/adapter-stock/run.ts baseline|broken|fixed [scenario.json]')
   process.exitCode = 2
 } else {
   const baseline = variant === 'baseline'
-  const file = new URL(baseline ? './healthy.json' : './stock.json', import.meta.url)
+  const file = scenarioPath ?? new URL(baseline ? './healthy.json' : './stock.json', import.meta.url)
   const scenario = await readPortableFile(file)
   const { project } = await stockPreview(variant === 'fixed')
   const stop = new AbortController()

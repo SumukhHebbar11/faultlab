@@ -1,5 +1,5 @@
 import {
-  Activity, BookOpen, FlaskConical, GitCompareArrows, LayoutDashboard, ScanSearch, Settings, SlidersHorizontal,
+  Activity, BookOpen, FlaskConical, GitCompareArrows, LayoutDashboard, Monitor, ScanSearch, Settings, SlidersHorizontal,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -13,6 +13,7 @@ export const destinations = {
   evidence: { path: '/evidence', label: 'Evidence Explorer', icon: ScanSearch, group: 'Results' },
   comparison: { path: '/compare', label: 'Comparison', icon: GitCompareArrows, group: 'Results' },
   demo: { path: '/demo', label: 'Demo Playground', icon: FlaskConical, group: 'Tools' },
+  localApplications: { path: '/local-applications', label: 'Local Applications', icon: Monitor, group: 'Tools' },
   settings: { path: '/settings', label: 'Settings', icon: Settings, group: 'Tools' },
 } satisfies Record<string, Destination>
 

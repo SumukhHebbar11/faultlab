@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createPortableScenario, parsePortableScenario } from './portable.ts'
+import { readFile } from 'node:fs/promises'
+import { createPortableScenario, parsePortableScenario } from '../../packages/contracts/src/portable-scenario.ts'
+import { parsePortableResult } from '../../packages/contracts/src/portable-result.ts'
 
 const draft = {
   projectId: 'stock-preview',
@@ -59,4 +61,23 @@ test('rejects unknown versions, nested extra fields, bad paths, unsupported step
     value: '\u0001'.repeat(512),
   }))
   await assert.rejects(createPortableScenario({ ...draft, steps: [...oversizedFills, draft.steps[1]] }), /exceeds 64 KiB/)
+})
+
+test('result import rejects inconsistent step rows and reasons, including on execution errors', async () => {
+  const scenario = await readFile(new URL('../../examples/adapter-stock/stock.json', import.meta.url))
+  const evidence = await readFile(new URL('../../evidence/v0.2.0-adapter/fixed.json', import.meta.url), 'utf8')
+  const fixed = await parsePortableResult(evidence, scenario)
+  const [action, ...rest] = fixed.steps
+  assert.ok(action?.outcome === 'actionCompleted')
+  const wrongAction = [{ ...action, action: 'click' }, ...rest]
+  const stoppedThenCompleted = [{ stepId: '1', at: 0, outcome: 'notRun', reason: 'EXECUTION_STOPPED' }, ...rest]
+  for (const report of [
+    { ...fixed, verdict: { kind: 'EXECUTION_ERROR', reason: 'EXTRA_MATCHES' } },
+    { ...fixed, verdict: { kind: 'EXECUTION_ERROR', reason: 'FAULT_PROOF_FAILED' } },
+    { ...fixed, verdict: { kind: 'EXECUTION_ERROR', reason: 'CANCELLED' }, steps: wrongAction },
+    { ...fixed, verdict: { kind: 'EXECUTION_ERROR', reason: 'CANCELLED' }, steps: stoppedThenCompleted },
+    { ...fixed, steps: [{ ...action, at: 65000 }, ...rest] },
+  ]) {
+    await assert.rejects(parsePortableResult(JSON.stringify(report), scenario), /observations and outcome/)
+  }
 })

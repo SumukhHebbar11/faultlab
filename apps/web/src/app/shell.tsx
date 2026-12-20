@@ -9,11 +9,13 @@ import { ThemeToggle } from './theme'
 
 export type RouteMeta = { title: string; destination?: DestinationId; parent?: DestinationId }
 
-export function ScopeBanner() {
+export function ScopeBanner({ portable = false }: { portable?: boolean } = {}) {
   return (
     <Alert role="note">
       <ShieldCheck aria-hidden="true" />
-      <p><strong>Bundled demo only</strong><span>User-supplied targets are disabled.</span></p>
+      {portable
+        ? <p><strong>Developer-side adapter</strong><span>File exchange only. The controller still runs bundled demos only.</span></p>
+        : <p><strong>Bundled demo only</strong><span>User-supplied targets are disabled.</span></p>}
     </Alert>
   )
 }
@@ -131,7 +133,7 @@ export function Shell() {
       </header>
       <main id="main-content" className="workspace" ref={main} tabIndex={-1}>
         <div className="workspace-content">
-          <ScopeBanner />
+          <ScopeBanner portable={meta?.destination === 'localApplications'} />
           {navigation.state === 'loading' && <p className="route-pending" role="status">Loading page…</p>}
           <Outlet />
         </div>

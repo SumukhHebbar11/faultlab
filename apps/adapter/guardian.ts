@@ -8,8 +8,7 @@ import { browserCache } from '../local/src/runner/installation.ts'
 import { type Reason } from '../local/src/runner/verdict.ts'
 import { localResponseSchema, type PreviewProject } from './preview.ts'
 import { eventSchema, type Command, type Start } from './protocol.ts'
-import type { PortableResult, Progress } from './result.ts'
-import { chromiumVersion } from './result.ts'
+import { chromiumVersion, type PortableResult, type Progress } from '../../packages/contracts/src/portable-result.ts'
 
 const source = import.meta.url.endsWith('.ts')
 const guardianPath = fileURLToPath(new URL(source ? '../../dist/Job.exe' : '../../Job.exe', import.meta.url))

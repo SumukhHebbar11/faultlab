@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { id as runIdSchema } from '../../../../packages/contracts/src/common.ts'
 import { runSnapshotSchema, type RunSnapshot } from '../../../../packages/contracts/src/api.ts'
-import { executionDuration, type RunEvent, type RunManifest, type Verdict } from '../../../../packages/contracts/src/run.ts'
+import { executionDuration, type RunEvent, type RunManifest } from '../../../../packages/contracts/src/run.ts'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,22 +12,10 @@ import { useRunConnection } from './run-connection'
 import { stepLabels } from './scenario-draft'
 import { ReplayRevision } from './replay-revision'
 import { RunEvidence } from './evidence-explorer'
-import { proofLabel } from './evidence-ui'
+import { proofLabel, verdictReasons } from './evidence-ui'
 
 const phaseLabel = { accepted: 'Run accepted', preparing: 'Initializing Chromium', running: 'Running scenario', finalizing: 'Cleaning up owned processes', finished: 'Execution finished' }
 const verdictLabel = { PASSED: 'PASSED', FAILED: 'FAILED', INCONCLUSIVE: 'INCONCLUSIVE', EXECUTION_ERROR: 'EXECUTION ERROR' }
-const reasons: Record<Exclude<Verdict, { kind: 'PASSED' }>['reason'], string> = {
-  CANCELLED: 'Cancelled before the terminal result was committed.',
-  DEADLINE: 'The run exceeded its execution deadline.', SETUP_FAILED: 'Chromium or the bundled fixture could not be prepared.',
-  SELECTOR_AMBIGUOUS: 'A locator matched more than one element.', ACTION_FAILED: 'An action could not complete before its deadline.',
-  POLICY_DENIED: 'The runner blocked an unsupported request or action.', RUNNER_CRASH: 'The execution worker stopped unexpectedly.',
-  BROWSER_CRASH: 'Chromium stopped unexpectedly.', CLEANUP_FAILED: 'Process cleanup could not be verified. New runs are blocked.',
-  CRITICAL_EVIDENCE_FAILED: 'Required observations could not be verified.', EXTRA_MATCHES: 'The endpoint matched more times than expected.',
-  FAULT_PROOF_FAILED: 'A request matched but the required fault proof was not verified.', INTERRUPTED: 'The run was interrupted.',
-  REQUIRED_STEP_NOT_RUN: 'A required step did not run.', MISSING_FAULT: 'Too few intended faults were confirmed. Passing assertions do not make this a pass.',
-  ASSERTION_FAILED: 'The fault was confirmed, but a required assertion did not pass.',
-}
-
 const seconds = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)} s`
 
 function Elapsed({ manifest }: { manifest: RunManifest }) {
@@ -138,7 +126,7 @@ function Monitor({ id }: { id: string }) {
             <Badge variant={finished ? manifest.verdict.kind === 'PASSED' ? 'success' : manifest.verdict.kind === 'INCONCLUSIVE' ? 'warning' : 'destructive' : 'outline'}>
               {finished ? 'Final verdict' : connection === 'live' ? 'Live' : connection === 'retrying' ? 'Reconnecting' : 'Connecting'}</Badge>
           </div>
-          {finished && <p>{manifest.verdict.kind === 'PASSED' ? 'All required assertions passed with the exact fault count confirmed.' : reasons[manifest.verdict.reason]}</p>}
+          {finished && <p>{manifest.verdict.kind === 'PASSED' ? 'All required assertions passed with the exact fault count confirmed.' : verdictReasons[manifest.verdict.reason]}</p>}
           {finished && <Button asChild variant="outline"><Link to={`/runs/${id}${source ? '?source=' + source : ''}#evidence`}>Inspect evidence</Link></Button>}
           {activeStep && <p className="m4-hint">Current step: {state.steps.indexOf(activeStep) + 1} · {stepLabels[activeStep.kind]}</p>}
           <dl className="m4-metrics">

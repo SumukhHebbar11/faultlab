@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { runListSchema, type RunReport, type RunSnapshot } from '../../../../packages/contracts/src/api.ts'
-import { maxEvidenceBytes, maxScreenshotBytes, type FaultProof, type StepObservation } from '../../../../packages/contracts/src/run.ts'
+import { maxEvidenceBytes, maxScreenshotBytes, type FaultProof, type StepObservation, type Verdict } from '../../../../packages/contracts/src/run.ts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { blobApi, errorMessage, jsonApi } from '@/lib/local-api'
 
 export const ms = (value: number) => `${Math.round(value)} ms`
+export const verdictReasons: Record<Exclude<Verdict, { kind: 'PASSED' }>['reason'], string> = {
+  CANCELLED: 'Cancelled before the terminal result was committed.',
+  DEADLINE: 'The run exceeded its execution deadline.', SETUP_FAILED: 'Chromium or the bundled fixture could not be prepared.',
+  SELECTOR_AMBIGUOUS: 'A locator matched more than one element.', ACTION_FAILED: 'An action could not complete before its deadline.',
+  POLICY_DENIED: 'The runner blocked an unsupported request or action.', RUNNER_CRASH: 'The execution worker stopped unexpectedly.',
+  BROWSER_CRASH: 'Chromium stopped unexpectedly.', CLEANUP_FAILED: 'Process cleanup could not be verified. New runs are blocked.',
+  CRITICAL_EVIDENCE_FAILED: 'Required observations could not be verified.', EXTRA_MATCHES: 'The endpoint matched more times than expected.',
+  FAULT_PROOF_FAILED: 'A request matched but the required fault proof was not verified.', INTERRUPTED: 'The run was interrupted.',
+  REQUIRED_STEP_NOT_RUN: 'A required step did not run.', MISSING_FAULT: 'Too few intended faults were confirmed. Passing assertions do not make this a pass.',
+  ASSERTION_FAILED: 'The fault was confirmed, but a required assertion did not pass.',
+}
+
 export const stepNumber = (steps: RunSnapshot['steps'], id?: string) => steps.findIndex(step => step.id === id) + 1
 export const resultLabel = {
   passed: 'Passed', failed: 'Failed', error: 'Error', notRun: 'Skipped', missing: 'Unavailable', actionCompleted: 'Completed',

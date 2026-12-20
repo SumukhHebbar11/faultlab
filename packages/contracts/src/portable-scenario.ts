@@ -1,24 +1,26 @@
 import { z } from 'zod'
-import { digest, id, pathname, schemaVersion, versioned } from '../../packages/contracts/src/common.ts'
-import { canonicalDigest, endpointRuleSchema, errorStatusSchema, stepSchema } from '../../packages/contracts/src/scenario.ts'
+import { digest, id, pathname, schemaVersion, versioned } from './common.ts'
+import { canonicalDigest, endpointRuleSchema, errorStatusSchema, stepSchema } from './scenario.ts'
 
 export const maxPortableBytes = 64 * 1024
 export const projectIdSchema = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/)
-const contractSchema = z.strictObject({
+export const portableContractSchema = z.strictObject({
   projectId: projectIdSchema,
   entryPath: pathname,
   rule: endpointRuleSchema,
   fault: z.strictObject({ kind: z.literal('httpError'), status: errorStatusSchema }).readonly(),
   steps: z.array(stepSchema).min(1).max(20).readonly(),
-}).refine(({ steps }) => new Set(steps.map(step => step.id)).size === steps.length)
-  .refine(({ steps }) => steps.some(step => 'required' in step && step.required)).readonly()
+}).refine(({ steps }) => new Set(steps.map(step => step.id)).size === steps.length,
+  { path: ['steps'], message: 'Step IDs must be unique.' })
+  .refine(({ steps }) => steps.some(step => 'required' in step && step.required),
+    { path: ['steps'], message: 'Add at least one required assertion.' }).readonly()
 
 const fields = {
   format: z.literal('faultlab-portable-scenario'),
   schemaVersion,
   scenarioId: id,
   revisionId: id,
-  contract: contractSchema,
+  contract: portableContractSchema,
 }
 export const portableScenarioSchema = versioned(z.strictObject({ ...fields, digest }).readonly())
 export type PortableScenario = z.infer<typeof portableScenarioSchema>

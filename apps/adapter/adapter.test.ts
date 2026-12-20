@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
-import { createPortableScenario, parsePortableScenario } from './portable.ts'
+import { createPortableScenario, parsePortableScenario } from '../../packages/contracts/src/portable-scenario.ts'
 import { parsePortableResult, runPortableScenario } from './index.ts'
 import { stockPreview } from '../../examples/adapter-stock/preview.ts'
 

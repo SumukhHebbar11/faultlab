@@ -101,6 +101,16 @@
 .m4-field textarea { resize: vertical; }
 .m4-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--destructive); }
 .m4-field :disabled { opacity: .65; }
+.local-app-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); }
+.local-app-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; }
+.local-app-report { display: grid; gap: .5rem; min-width: 0; }
+.local-app-report h4 { font-weight: 720; }
+.local-app-digest { overflow-wrap: anywhere; }
+.local-app-code, .local-app-details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem;
+  padding: .75rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--background); }
+.local-app-details { font-size: .875rem; }
+.local-app-details summary { cursor: pointer; font-weight: 650; }
+.local-app-details > :not(summary) { margin-top: .65rem; }
 .m4-hint, .m4-error { font-size: .82rem; overflow-wrap: anywhere; }
 .m4-hint { color: var(--muted); }
 .m4-error { color: var(--destructive); }
