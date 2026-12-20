@@ -1,4 +1,4 @@
-import type { Fault, ScenarioContract } from '../../../../packages/contracts/src/scenario.ts'
+import type { EndpointRule, Fault, Step } from '../../../../packages/contracts/src/scenario.ts'
 import { faultProofSchema, supportsPass, type FaultProof, type StepObservation, type Verdict } from '../../../../packages/contracts/src/run.ts'
 import { demoFeedback } from '../../../../packages/contracts/src/demo.ts'
 
@@ -23,8 +23,9 @@ function confirms(fault: Fault, proof: FaultProof) {
 const error = (reason: Reason): Verdict => ({ kind: 'EXECUTION_ERROR', reason })
 
 // Only the supervisor decides, after shutdown. Never trust a worker-supplied verdict or tally.
-export function verdict(contract: ScenarioContract, matched: number, proofs: FaultProof[],
-  observations: StepObservation[], failure?: Reason): Verdict {
+export function verdict(contract: { rule: EndpointRule, fault: Fault, steps: readonly Step[] },
+  matched: number, proofs: FaultProof[], observations: StepObservation[], failure?: Reason,
+  redactText = safeText): Verdict {
   if (failure) return error(failure)
   const expected = contract.rule.expectedMatches
   if (matched > expected) return error('EXTRA_MATCHES')
@@ -46,7 +47,7 @@ export function verdict(contract: ScenarioContract, matched: number, proofs: Fau
         return error('CRITICAL_EVIDENCE_FAILED')
       }
       if (step.kind === 'textEquals' && (row.expectation.kind !== 'textEquals' ||
-          row.expectation.text !== safeText(step.expected))) return error('CRITICAL_EVIDENCE_FAILED')
+          row.expectation.text !== redactText(step.expected))) return error('CRITICAL_EVIDENCE_FAILED')
       failed = row.required && row.outcome === 'failed'
     }
   }

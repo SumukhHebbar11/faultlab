@@ -108,7 +108,11 @@ function canonicalJson(value: CanonicalJson): string {
 /** Computes identity after validation and defaults. */
 export async function revisionDigest(contract: unknown): Promise<string> {
   const { description, ...required } = scenarioContractSchema.parse(contract)
-  const bytes = new TextEncoder().encode(canonicalJson(description === undefined ? required : { ...required, description }))
+  return canonicalDigest(description === undefined ? required : { ...required, description })
+}
+
+export async function canonicalDigest(value: CanonicalJson): Promise<string> {
+  const bytes = new TextEncoder().encode(canonicalJson(value))
   const hash = await crypto.subtle.digest('SHA-256', bytes)
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }

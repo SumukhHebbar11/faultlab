@@ -1,0 +1,62 @@
+{
+  "format": "faultlab-portable-scenario",
+  "schemaVersion": 1,
+  "scenarioId": "daeaca25-aa04-4ddb-9688-14aafd363d90",
+  "revisionId": "38697334-1c83-4020-ad7e-4709e7480289",
+  "contract": {
+    "projectId": "synthetic-stock",
+    "entryPath": "/",
+    "rule": {
+      "method": "GET",
+      "pathname": "/api/stock",
+      "expectedMatches": 1
+    },
+    "fault": {
+      "kind": "httpError",
+      "status": 503
+    },
+    "steps": [
+      {
+        "id": "enter-sku",
+        "locator": {
+          "kind": "role",
+          "role": "textbox",
+          "name": "SKU"
+        },
+        "kind": "fill",
+        "value": "private-query"
+      },
+      {
+        "id": "check-stock",
+        "locator": {
+          "kind": "role",
+          "role": "button",
+          "name": "Check stock"
+        },
+        "kind": "click"
+      },
+      {
+        "id": "show-feedback",
+        "locator": {
+          "kind": "testId",
+          "value": "stock"
+        },
+        "timeoutMs": 1500,
+        "required": true,
+        "kind": "visible"
+      },
+      {
+        "id": "check-feedback",
+        "locator": {
+          "kind": "testId",
+          "value": "stock"
+        },
+        "timeoutMs": 800,
+        "required": true,
+        "kind": "textEquals",
+        "expected": "Unavailable. Try again."
+      }
+    ]
+  },
+  "digest": "5d5c1dada55f60d46c2f50d6a3eed6df98f3c3dbea9dc68acf54677a4812b07d"
+}

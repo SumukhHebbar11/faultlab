@@ -13,7 +13,8 @@ export function stepLocator(page: Page, step: Step) {
     : page.getByRole(spec.role, { name: spec.name, exact: true })
 }
 
-export async function executeStep(page: Page, step: Step, stop: AbortSignal): Promise<StepObservation> {
+export async function executeStep(page: Page, step: Step, stop: AbortSignal,
+  redactText = safeText): Promise<StepObservation> {
   const stepId = step.id
   const error = (reason: Reason): StepObservation => ({ stepId, at: performance.now(), outcome: 'error', reason })
   const locator = stepLocator(page, step)
@@ -55,7 +56,7 @@ export async function executeStep(page: Page, step: Step, stop: AbortSignal): Pr
         ambiguous = texts.length > 1
         const actual = texts.length === 1 ? normalize(texts[0]!) : undefined
         passed = actual === step.expected
-        observed = actual === undefined ? 'absent' : safeText(actual)
+        observed = actual === undefined ? 'absent' : redactText(actual)
       }
       if (performance.now() > deadline) passed = false
       if (passed) break
@@ -65,6 +66,6 @@ export async function executeStep(page: Page, step: Step, stop: AbortSignal): Pr
   }
   if (ambiguous) return error('SELECTOR_AMBIGUOUS')
   if ('required' in step) return { stepId, at: performance.now(), outcome: passed ? 'passed' : 'failed', required: step.required,
-    observed, expectation: step.kind === 'textEquals' ? { kind: step.kind, text: safeText(step.expected) } : { kind: step.kind } }
+    observed, expectation: step.kind === 'textEquals' ? { kind: step.kind, text: redactText(step.expected) } : { kind: step.kind } }
   return error('ACTION_FAILED')
 }
