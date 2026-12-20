@@ -1,0 +1,32 @@
+{
+  "format": "faultlab-portable-scenario",
+  "schemaVersion": 1,
+  "scenarioId": "b12c163d-0efc-4342-b90d-fe8678ce5511",
+  "revisionId": "05093c87-f545-4484-88b0-2d7595858007",
+  "contract": {
+    "projectId": "ticketdesk",
+    "entryPath": "/",
+    "rule": {
+      "method": "GET",
+      "pathname": "/api/tickets",
+      "expectedMatches": 1
+    },
+    "fault": {
+      "kind": "httpError",
+      "status": 503
+    },
+    "steps": [
+      {
+        "id": "a8074737-6f47-469a-9571-01fdc7620a37",
+        "locator": {
+          "kind": "testId",
+          "value": "ticket-list"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "visible"
+      }
+    ]
+  },
+  "digest": "21040d6bf230f1727f7216c7e00d92f6726c7e988fa65cc5db9bf3d5086f7ee3"
+}

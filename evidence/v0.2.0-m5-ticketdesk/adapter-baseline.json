@@ -1,0 +1,33 @@
+{
+  "format": "faultlab-portable-result",
+  "schemaVersion": 1,
+  "identity": {
+    "scenarioId": "b12c163d-0efc-4342-b90d-fe8678ce5511",
+    "revisionId": "05093c87-f545-4484-88b0-2d7595858007",
+    "digest": "21040d6bf230f1727f7216c7e00d92f6726c7e988fa65cc5db9bf3d5086f7ee3",
+    "projectId": "ticketdesk"
+  },
+  "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+  "mode": "baseline",
+  "browser": "160.0.8195.19",
+  "cleanup": "verified",
+  "faultCounts": {
+    "expected": 1,
+    "matched": 0,
+    "confirmed": 0
+  },
+  "faults": [],
+  "steps": [
+    {
+      "stepId": "1",
+      "at": 0,
+      "outcome": "notRun",
+      "reason": "EXECUTION_STOPPED"
+    }
+  ],
+  "verdict": {
+    "kind": "EXECUTION_ERROR",
+    "reason": "POLICY_DENIED"
+  },
+  "baseline": null
+}

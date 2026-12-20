@@ -1,0 +1,41 @@
+{
+  "browser": "160.0.8195.19",
+  "initialTicketRows": 15,
+  "observations": [
+    {
+      "path": "/api/stats",
+      "method": "GET",
+      "keys": [],
+      "status": 200
+    },
+    {
+      "path": "/api/tickets",
+      "method": "GET",
+      "keys": [],
+      "status": 200
+    },
+    {
+      "path": "/api/tickets/:id",
+      "method": "GET",
+      "keys": [],
+      "status": 200
+    },
+    {
+      "path": "/api/tickets",
+      "method": "GET",
+      "keys": [
+        "search"
+      ],
+      "status": 200
+    },
+    {
+      "path": "/api/tickets",
+      "method": "GET",
+      "keys": [
+        "search",
+        "status"
+      ],
+      "status": 200
+    }
+  ]
+}

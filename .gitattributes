@@ -1,0 +1,2 @@
+# Keep the original TicketDesk browser download byte-identical on Windows.
+evidence/v0.2.0-m5-ticketdesk/td-001-scenario.json -text
