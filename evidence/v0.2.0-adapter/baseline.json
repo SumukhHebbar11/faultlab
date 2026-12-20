@@ -1,0 +1,57 @@
+{
+  "format": "faultlab-portable-result",
+  "schemaVersion": 1,
+  "identity": {
+    "scenarioId": "5758921c-9dcd-401f-bd60-7392fb643566",
+    "revisionId": "3103c581-91c7-43ea-b637-cff5b1ec7484",
+    "digest": "603fa16fc8a1831034b375098302ab0a2202fa51b76e4786e182f1ca3d96f440",
+    "projectId": "synthetic-stock"
+  },
+  "buildDigest": "037bd9fb3210d6d0a54703c3559c7190c20eeec9d1965295774404243d622001",
+  "mode": "baseline",
+  "browser": "160.0.8195.19",
+  "cleanup": "verified",
+  "faultCounts": {
+    "expected": 1,
+    "matched": 0,
+    "confirmed": 0
+  },
+  "faults": [],
+  "steps": [
+    {
+      "stepId": "1",
+      "at": 946.6172999999999,
+      "outcome": "actionCompleted",
+      "action": "fill"
+    },
+    {
+      "stepId": "2",
+      "at": 1008.5655999999999,
+      "outcome": "actionCompleted",
+      "action": "click"
+    },
+    {
+      "stepId": "3",
+      "at": 1078.3321,
+      "outcome": "passed",
+      "required": true,
+      "expectation": {
+        "kind": "visible"
+      },
+      "observed": "visible"
+    },
+    {
+      "stepId": "4",
+      "at": 1135.7415,
+      "outcome": "passed",
+      "required": true,
+      "expectation": {
+        "kind": "textEquals",
+        "text": "[redacted]"
+      },
+      "observed": "[redacted]"
+    }
+  ],
+  "verdict": null,
+  "baseline": "healthy"
+}
