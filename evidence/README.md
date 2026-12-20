@@ -26,4 +26,4 @@ Full transcripts and private extracts stay outside public Git. Regeneration uses
 
 ## v0.2.0 local iteration
 
-These records are outside the frozen v0.1.0 submission snapshot: [feasibility](v0.2.0-feasibility.md), [developer adapter MVP](v0.2.0-adapter-mvp.md), and [M3 visual integration](v0.2.0-visual-integration.md).
+These records are outside the frozen v0.1.0 submission snapshot: [feasibility](v0.2.0-feasibility.md), [developer adapter MVP](v0.2.0-adapter-mvp.md), [M3 visual integration](v0.2.0-visual-integration.md), and [M4 onboarding](v0.2.0-m4-onboarding.md).
