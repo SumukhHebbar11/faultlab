@@ -1,3 +1,4 @@
+import { useTourEditor } from '@/app/tour-editor'
 import { Download, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { PageHeader } from '@/components/page-header'
@@ -12,6 +13,7 @@ import { AdapterInstructions, PortableReports } from './local-application-result
 
 type Draft = { projectId: string, entryPath: string, endpoint: string, count: string, status: string, steps: DraftStep[] }
 type Revision = { scenario: PortableScenario, wire: string }
+type EditorSnapshot = { draft: Draft; advanced: boolean; revision: Revision | undefined; reports: Partial<Record<Variant, PortableResult>> }
 type Feedback = { at: 'draft' | 'revision' | Variant, kind: 'notice' | 'error', message: string }
 
 function messageAt(feedback: Feedback | undefined, at: Feedback['at']) {
@@ -51,10 +53,11 @@ function downloadScenario(wire: string) {
 }
 
 export function LocalApplications() {
-  const [draft, setDraft] = useState(stockDraft)
-  const [advanced, setAdvanced] = useState(false)
-  const [revision, setRevision] = useState<Revision>()
-  const [reports, setReports] = useState<Partial<Record<Variant, PortableResult>>>({})
+  const restored: EditorSnapshot | undefined = useTourEditor<EditorSnapshot>(() => ({ draft, advanced, revision, reports }))
+  const [draft, setDraft] = useState(() => restored?.draft ?? stockDraft())
+  const [advanced, setAdvanced] = useState(restored?.advanced ?? false)
+  const [revision, setRevision] = useState(restored?.revision)
+  const [reports, setReports] = useState(restored?.reports ?? {})
   const [errors, setErrors] = useState<Errors>({})
   const [feedback, setFeedback] = useState<Feedback>()
   const [busy, setBusy] = useState(false)

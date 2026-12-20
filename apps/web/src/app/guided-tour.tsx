@@ -1,6 +1,7 @@
 import { Compass } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation } from 'react-router'
+import { detailedChapters } from './detailed-chapters'
 import { Button } from '@/components/ui/button'
 
 const preferenceKey = 'faultlab.tour.v1'
@@ -17,7 +18,7 @@ const paths = {
     ['/compare', 'compare-select', 'Verify the fix', 'From the Broken run, replay its unchanged revision on Fixed. Then select Compare with source run to check whether the same confirmed fault now passes.'],
   ],
   local: [
-    [local, 'portable-start', 'Prepare your local application', 'Use a preview build you trust and synthetic test data. Your test script registers the built files and one test GET endpoint. There is no URL to enter.'],
+    [local, 'portable-start', 'Prepare your local application', 'Use a preview build you trust and synthetic test data. Your test script registers the built files and one fault-eligible GET and any supporting GETs. There is no URL to enter.'],
     [local, 'portable-author', 'Configure a failure', 'Use the exact GET path your preview calls, such as /api/stock. Pick the HTTP error the adapter should return instead of a normal response.'],
     [local, 'portable-steps', 'Define expectations', 'List what to click or fill and what the screen should show. Export scenario JSON to keep an exact copy of the test.'],
     [local, 'portable-execute', 'Run from your terminal', 'Open the adapter instructions to try the stock example or wire in your own trusted preview. Your script runs the test; the console only exchanges files.'],
@@ -43,21 +44,24 @@ export function saveTourPreference(outcome: 'finished' | 'skipped') {
 }
 
 export function TourTrigger({ onClick }: { onClick: () => void }) {
-  return <Button className="tour-trigger" variant="ghost" onClick={onClick} aria-label="Restart tour">
-    <Compass aria-hidden="true" /><span className="theme-label">Tour</span>
+  return <Button className="tour-trigger" variant="ghost" onClick={onClick} aria-label="Help">
+    <Compass aria-hidden="true" /><span className="theme-label">Help</span>
   </Button>
 }
 
-export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 'skipped') => void }) {
+export function GuidedTour({ onDismiss, onNavigate }: {
+  onDismiss: (outcome: 'finished' | 'skipped', fromHistory?: boolean) => void
+  onNavigate: (destination: string) => void
+}) {
+  const [mode, setMode] = useState<'quick' | 'detailed'>()
   const [path, setPath] = useState<keyof typeof paths>('demo')
   const [index, setIndex] = useState(-1)
-  const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const dialog = useRef<HTMLDialogElement>(null)
   const card = useRef<HTMLDivElement>(null)
   const spotlight = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const steps = paths[path]
+  const steps = mode === 'detailed' ? detailedChapters : paths[path]
   const step = steps[index]
   const route = pathname + search
   const targetId = step?.[0] === route ? step[1] : undefined
@@ -70,7 +74,7 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
 
   useLayoutEffect(() => {
     heading.current?.focus({ preventScroll: true })
-  }, [index, route])
+  }, [mode, index, route])
 
   useLayoutEffect(() => {
     const panel = card.current!
@@ -80,8 +84,6 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
     light.hidden = true
     panel.removeAttribute('style')
     if (!element) return
-    element.scrollIntoView({ block: 'start', behavior: 'instant' })
-
     function position() {
       if (!element) return
       const rect = element.getBoundingClientRect()
@@ -103,21 +105,26 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
       Object.assign(panel.style, { left: `${Math.max(gap, x)}px`, top: `${Math.max(gap, Math.min(y, maxTop))}px`, transform: 'none' })
     }
 
-    position()
+    function reveal() {
+      element?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      position()
+    }
+
+    reveal()
     const observer = new ResizeObserver(position)
     observer.observe(panel)
     observer.observe(document.getElementById('main-content')!)
-    window.addEventListener('resize', position)
+    window.addEventListener('resize', reveal)
     window.addEventListener('scroll', position)
     return () => {
       observer.disconnect()
-      window.removeEventListener('resize', position)
+      window.removeEventListener('resize', reveal)
       window.removeEventListener('scroll', position)
     }
   }, [targetId])
 
   useLayoutEffect(() => {
-    const leave = () => onDismiss('skipped')
+    const leave = () => onDismiss('skipped', true)
     window.addEventListener('popstate', leave)
     return () => window.removeEventListener('popstate', leave)
   }, [onDismiss])
@@ -125,7 +132,7 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
   function go(next: number) {
     setIndex(next)
     const destination = steps[next]?.[0]
-    if (destination && destination !== route) void navigate(destination)
+    if (destination && destination !== route) onNavigate(destination)
   }
 
   function forward() {
@@ -135,7 +142,7 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
 
   function keyDown(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key === 'Tab') {
-      const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, input:checked')
+      const controls = event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:checked, select')
       const edge = event.shiftKey ? controls[0] : controls[controls.length - 1]
       if (event.target === edge || (event.shiftKey && event.target === heading.current)) {
         event.preventDefault()
@@ -144,7 +151,7 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
       }
       return
     }
-    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (!step || event.target instanceof HTMLSelectElement || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     if (event.key === 'ArrowRight' && index < steps.length - 1) {
       event.preventDefault()
       forward()
@@ -154,29 +161,51 @@ export function GuidedTour({ onDismiss }: { onDismiss: (outcome: 'finished' | 's
     }
   }
 
+  function startDetailed() {
+    setMode('detailed')
+    setIndex(0)
+    if (route !== detailedChapters[0][0]) onNavigate(detailedChapters[0][0])
+  }
+
   return <dialog ref={dialog} className="tour-dialog" aria-labelledby="tour-heading" aria-describedby="tour-copy"
     onKeyDown={keyDown} onCancel={event => { event.preventDefault(); onDismiss('skipped') }}>
     <div ref={spotlight} className="tour-spotlight" data-target={targetId} hidden aria-hidden="true" />
     <div className="tour-card" ref={card}>
       {step && <div className="tour-progress">
-        <span>Step {index + 1} of {steps.length}</span>
+        <span>{mode === 'detailed' ? 'Chapter' : 'Step'} {index + 1} of {steps.length}</span>
         <progress aria-label="Tour progress" value={index + 1} max={steps.length} />
       </div>}
-      <h2 id="tour-heading" ref={heading} tabIndex={-1}>{step?.[2] ?? 'Welcome to FaultLab'}</h2>
-      <p id="tour-copy">{step?.[3] ?? 'See how your interface responds when a request fails. Choose where to start.'}</p>
-      {!step && <fieldset className="tour-paths">
+      <h2 id="tour-heading" ref={heading} tabIndex={-1}>{step?.[2] ?? (mode === 'quick' ? 'Quick Tour' : 'Welcome to FaultLab')}</h2>
+      <p id="tour-copy">{step?.[3] ?? 'See how your interface responds when a request fails. Choose how to get started.'}</p>
+      {!step && mode === 'quick' && <fieldset className="tour-paths">
         <legend className="sr-only">Choose a tour path</legend>
         <label><input type="radio" name="tour-path" checked={path === 'demo'} onChange={() => setPath('demo')} />
           <span><strong>Learn with a bundled demo</strong><small>Use a built-in React example. No setup needed.</small></span></label>
         <label><input type="radio" name="tour-path" checked={path === 'local'} onChange={() => setPath('local')} />
           <span><strong>Test your own trusted local application</strong><small>Use the developer adapter from your terminal.</small></span></label>
       </fieldset>}
-      {!step && <p className="m4-hint">The tour opens workspace pages without saving or running a test. Save or export any draft you want to keep before starting.</p>}
-      <div className="tour-actions">
-        <Button variant="ghost" onClick={() => onDismiss('skipped')}>Skip</Button>
-        {step && <Button variant="outline" onClick={() => go(index - 1)}>Back</Button>}
-        <Button onClick={forward}>{!step ? 'Start' : index === steps.length - 1 ? 'Finish' : 'Next'}</Button>
-      </div>
+      {!mode ? <div className="tour-choices">
+        <Button onClick={() => setMode('quick')}>Quick Tour</Button>
+        <Button variant="outline" onClick={startDetailed}>Detailed Tour</Button>
+        <Button variant="ghost" onClick={() => onDismiss('skipped')}>Explore independently</Button>
+      </div> : <>
+        {mode === 'detailed' && <div className="m4-field tour-chapter">
+          <label htmlFor="tour-chapter">Chapter</label>
+          <select id="tour-chapter" value={index} onChange={event => go(Number(event.target.value))}>
+            {detailedChapters.map((chapter, position) => <option key={chapter[2]} value={position}>{chapter[2]}</option>)}
+          </select>
+        </div>}
+        {!step && <p className="m4-hint">Tours do not save or run tests.</p>}
+        <div className="tour-actions">
+          <Button variant="ghost" onClick={() => onDismiss('skipped')}>Skip</Button>
+          {mode === 'detailed' && <Button variant="ghost" onClick={() => go(0)}>Restart</Button>}
+          <Button variant="outline" disabled={mode === 'detailed' && index === 0} onClick={() => {
+            if (!step) setMode(undefined)
+            else go(index - 1)
+          }}>Back</Button>
+          <Button onClick={forward}>{!step ? 'Start' : index === steps.length - 1 ? 'Finish' : 'Next'}</Button>
+        </div>
+      </>}
     </div>
   </dialog>
 }

@@ -31,7 +31,7 @@ test('keyboard-guided broken-to-fixed workflow and evidence survive restart', as
     await start()
     await page.emulateMedia({ colorScheme: 'dark' })
     await page.goto(origin)
-    await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).press('Enter')
+    await page.getByRole('dialog').getByRole('button', { name: 'Explore independently' }).press('Enter')
     await expect(page.getByTestId('saved-scenarios')).toHaveText('0')
     await screenshot('dashboard')
     await page.getByRole('link', { name: 'Start guided demo' }).press('Enter')

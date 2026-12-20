@@ -13,7 +13,7 @@ test('saves, restarts twice and verifies a fix using the original stored revisio
   try {
     await start()
     await page.goto(origin + '/scenarios/new')
-    await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Explore independently' }).click()
     await page.getByLabel('Scenario name').fill('Service recovery contract')
     await page.getByRole('button', { name: 'Save scenario', exact: true }).press('Enter')
     await expect(page.getByRole('heading', { name: 'Revision history' })).toBeVisible()
@@ -116,7 +116,7 @@ test('recovers an abruptly interrupted browser run without replaying or verifyin
   try {
     await start()
     await page.goto(origin + '/scenarios/new')
-    await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Explore independently' }).click()
     await page.getByLabel('Fault mode').selectOption('responseDelay')
     await page.getByLabel('Hold duration (ms)').fill('5000')
     const admission = page.waitForRequest(req => req.method() === 'POST' && req.url().endsWith('/api/v1/runs'))

@@ -1,3 +1,4 @@
+import { useTourEditor } from '@/app/tour-editor'
 import { Play, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -13,6 +14,8 @@ import { errorMessage, jsonApi, LocalApiError } from '@/lib/local-api'
 import { draftFromContract, faultLabels, initialDraft, newStep, validateDraft, type Draft, type Variant } from './scenario-draft'
 import { BuilderMode, Field, StepEditor, type Errors } from './scenario-fields'
 import { useEvidenceRequest } from './evidence-ui'
+
+type BuilderSnapshot = { draft: Draft; advanced: boolean; revision: ScenarioRevision | undefined; run: StartRun | undefined }
 
 const fieldNames: Record<string, string> = {
   title: 'Scenario name', description: 'Description', 'rule.pathname': 'Exact endpoint', 'rule.expectedMatches': 'Expected faults',
@@ -48,15 +51,16 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
   const navigate = useNavigate()
   const template = findDemoTemplate(templateKey)
   const startingContract = initial?.contract ?? template
-  const [draft, setDraft] = useState(() => startingContract ? draftFromContract(startingContract) : initialDraft())
-  const [advanced, setAdvanced] = useState(false)
+  const restored: BuilderSnapshot | undefined = useTourEditor<BuilderSnapshot>(() => ({ draft, advanced, revision: savedRevision.current, run: pending.current }))
+  const [draft, setDraft] = useState(() => restored?.draft ?? (startingContract ? draftFromContract(startingContract) : initialDraft()))
+  const [advanced, setAdvanced] = useState(restored?.advanced ?? false)
   const [showErrors, setShowErrors] = useState(false)
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const flight = useRef<AbortController | undefined>(undefined)
-  const pending = useRef<StartRun | undefined>(undefined)
-  const savedRevision = useRef(initial)
+  const pending = useRef(restored?.run)
+  const savedRevision = useRef(restored?.revision ?? initial)
   const errorSummary = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | undefined>(undefined)
   const parsed = validateDraft(draft)
@@ -148,12 +152,12 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
           <div className="m4-grid">
             <Field path="fault.kind" label="Fault mode" errors={errors}>{props => <select {...props} value={draft.mode} onChange={e => edit({ mode: e.target.value as Draft['mode'] })}>{Object.entries(faultLabels).map(([mode, name]) => <option key={mode} value={mode}>{name}</option>)}</select>}</Field>
             {advanced && <Field path="rule.expectedMatches" label="Expected fault count" errors={errors} help="How many requests must receive the fault.">{props => <input {...props} type="number" min={expectedMatchesSchema.minValue ?? 1} max={expectedMatchesSchema.maxValue ?? 5} value={draft.count} onChange={e => edit({ count: e.target.value })} />}</Field>}
-            {draft.mode === 'httpError' && <Field path="fault.status" label="HTTP status" errors={errors}>{props => <select {...props} value={draft.status} onChange={e => edit({ status: e.target.value })}>{[...errorStatusSchema.values].map(status => <option key={status}>{status}</option>)}</select>}</Field>}
-            {draft.mode === 'responseDelay' && <Field path="fault.ms" label="Hold duration (ms)" errors={errors} help="Starts after upstream response headers are ready.">{props => <input {...props} type="number" min={delayMsSchema.minValue ?? 100} max={delayMsSchema.maxValue ?? 5000} value={draft.hold} onChange={e => edit({ hold: e.target.value })} />}</Field>}
+            {draft.mode === 'httpError' && <Field path="fault.status" label="HTTP status" errors={errors} help="The error the browser receives, such as 503 (service unavailable).">{props => <select {...props} value={draft.status} onChange={e => edit({ status: e.target.value })}>{[...errorStatusSchema.values].map(status => <option key={status}>{status}</option>)}</select>}</Field>}
+            {draft.mode === 'responseDelay' && <Field path="fault.ms" label="Hold duration (ms)" errors={errors} help="1,500 ms is 1.5 seconds. The hold starts after the upstream response headers are ready.">{props => <input {...props} type="number" min={delayMsSchema.minValue ?? 100} max={delayMsSchema.maxValue ?? 5000} value={draft.hold} onChange={e => edit({ hold: e.target.value })} />}</Field>}
             {draft.mode === 'abort' && <p className="m4-hint m4-wide">Chromium reports a transport failure, not an HTTP response.</p>}
             {draft.mode === 'override' && <>
               <Field path="fault.contentType" label="Content type" errors={errors}>{props => <select {...props} value={draft.contentType} onChange={e => edit({ contentType: e.target.value })}>{overrideContentTypeSchema.options.map(type => <option key={type}>{type}</option>)}</select>}</Field>
-              <div className="m4-wide"><Field path="fault.body" label="Override body" errors={errors} help="Synthetic UTF-8 text, up to 16 KiB. Sent unchanged.">{props => <textarea {...props} className="font-mono" rows={4} value={draft.body} onChange={e => edit({ body: e.target.value })} />}</Field></div>
+              <div className="m4-wide"><Field path="fault.body" label="Override body" errors={errors} help="Synthetic text sent unchanged, up to 16 KiB. For Profile, try {&quot;profile&quot;:null}.">{props => <textarea {...props} className="font-mono" rows={4} value={draft.body} onChange={e => edit({ body: e.target.value })} />}</Field></div>
             </>}
           </div>
         </section>

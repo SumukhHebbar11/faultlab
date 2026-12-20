@@ -8,7 +8,7 @@ export type Errors = Record<string, string>
 type FieldProps = { id: string, 'aria-invalid': boolean, 'aria-describedby'?: string }
 
 export function BuilderMode({ advanced, onChange }: { advanced: boolean; onChange: (advanced: boolean) => void }) {
-  return <div className="builder-mode" role="group" aria-label="Configuration mode">
+  return <div id="builder-mode" className="builder-mode" role="group" aria-label="Configuration mode">
     <Button type="button" variant={advanced ? 'outline' : 'default'} aria-pressed={!advanced} onClick={() => onChange(false)}>Basic</Button>
     <Button type="button" variant={advanced ? 'default' : 'outline'} aria-pressed={advanced} onClick={() => onChange(true)}>Advanced</Button>
     <p className="m4-hint">Both views use the same settings. Advanced shows request details and check timing.</p>
@@ -57,7 +57,7 @@ export function StepEditor({ step, index, total, errors, advanced, update, move,
         {step.kind === 'textEquals' && <Field path={`${prefix}.expected`} label="Expected text" errors={errors}>{props => <input {...props} value={step.expected} onChange={e => update({ expected: e.target.value })} />}</Field>}
         {assertion && !advanced && !step.required && <p className="m4-hint">Optional check</p>}
         {assertion && advanced && <>
-          <Field path={`${prefix}.timeoutMs`} label="Assertion deadline (ms)" errors={errors}>{props => <input {...props} type="number" min={100} max={8000} value={step.deadline} onChange={e => update({ deadline: e.target.value })} />}</Field>
+          <Field path={`${prefix}.timeoutMs`} label="Assertion deadline (ms)" errors={errors} help="How long to wait for this check. For example, 1000 ms is one second.">{props => <input {...props} type="number" min={100} max={8000} value={step.deadline} onChange={e => update({ deadline: e.target.value })} />}</Field>
           <label className="m4-check"><input type="checkbox" checked={step.required} onChange={e => update({ required: e.target.checked })} /> Required assertion</label>
         </>}
       </div>

@@ -1,12 +1,14 @@
 import { ChevronRight, HardDrive, Menu, ShieldCheck } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Link, Outlet, useLocation, useMatches, useNavigation } from 'react-router'
+import { Link, Outlet, useLocation, useNavigate, useMatches, useNavigation } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { destinationEntries, destinationGroups, destinations, type DestinationId } from './destinations'
 import { ThemeToggle } from './theme'
 import { GuidedTour, saveTourPreference, shouldOfferTour, TourTrigger } from './guided-tour'
+
+import type { TourEditor } from './tour-editor'
 
 export type RouteMeta = { title: string; destination?: DestinationId; parent?: DestinationId }
 
@@ -116,27 +118,43 @@ export function Shell() {
   const previousPath = useRef(location.pathname)
   const main = useRef<HTMLElement>(null)
   const [tourOpen, setTourOpen] = useState(shouldOfferTour)
-  const tourOrigin = useRef<{ path: string; trigger: HTMLElement | null }>({ path: location.pathname, trigger: null })
+  const navigate = useNavigate()
+  const editor = useRef<TourEditor>({})
+  const tourOrigin = useRef({ key: location.key, trigger: null as HTMLElement | null, editor: false })
+  const tourNavigated = useRef(false)
   const restoreTourFocus = useRef(false)
-  const dismissTour = useCallback((outcome: 'finished' | 'skipped') => {
+  const returningToEditor = useRef(false)
+
+  function navigateTour(destination: string) {
+    const replace = tourNavigated.current
+    tourNavigated.current = true
+    void navigate(destination, { replace })
+  }
+
+  const dismissTour = useCallback((outcome: 'finished' | 'skipped', fromHistory = false) => {
     saveTourPreference(outcome)
     restoreTourFocus.current = true
+    returningToEditor.current = tourOrigin.current.editor && tourNavigated.current && !fromHistory
+    if (returningToEditor.current) void navigate(-1)
+    if (!tourNavigated.current) delete editor.current.saved
     setTourOpen(false)
-  }, [])
+  }, [navigate])
   useLayoutEffect(() => {
     const focusMoved = previousPath.current !== location.pathname
     previousPath.current = location.pathname
     if (tourOpen) return
     if (restoreTourFocus.current) {
+      const { key, trigger } = tourOrigin.current
+      if (returningToEditor.current && key !== location.key) return
+      returningToEditor.current = false
       restoreTourFocus.current = false
-      const { path, trigger } = tourOrigin.current
-      const destination = path === location.pathname && trigger?.isConnected ? trigger : main.current
+      const destination = key === location.key && trigger?.isConnected ? trigger : main.current
       destination?.focus({ preventScroll: true })
     } else if (focusMoved) {
       main.current?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     }
-  }, [location.pathname, tourOpen])
+  }, [location.pathname, location.key, tourOpen])
 
   return (
     <div className="shell">
@@ -146,7 +164,11 @@ export function Shell() {
         <Breadcrumb meta={meta ?? { title: 'FaultLab' }} />
         <div className="topbar-actions">
           <TourTrigger onClick={() => {
-            tourOrigin.current = { path: location.pathname, trigger: document.activeElement as HTMLElement }
+            const capture = editor.current.capture
+            if (capture) editor.current.saved = { key: location.key, value: capture() }
+            else delete editor.current.saved
+            tourOrigin.current = { key: location.key, trigger: document.activeElement as HTMLElement, editor: Boolean(capture) }
+            tourNavigated.current = false
             setTourOpen(true)
           }} />
           <ThemeToggle />
@@ -156,10 +178,10 @@ export function Shell() {
         <div className="workspace-content">
           <ScopeBanner portable={meta?.destination === 'localApplications'} />
           {navigation.state === 'loading' && <p className="route-pending" role="status">Loading page…</p>}
-          <Outlet />
+          <Outlet context={editor.current} />
         </div>
       </main>
-      {tourOpen && <GuidedTour onDismiss={dismissTour} />}
+      {tourOpen && <GuidedTour onDismiss={dismissTour} onNavigate={navigateTour} />}
     </div>
   )
 }

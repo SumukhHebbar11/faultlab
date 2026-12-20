@@ -60,6 +60,17 @@ export function AdapterInstructions() {
       <p>Build your Broken preview normally, then run <code>node faultlab-run.mjs</code> from your project.
         Move <code>faultlab-result.json</code> aside as the Broken result, rebuild Fixed, and run the same command with the same scenario JSON.</p>
     </details>
+    <details className="local-app-details" id="portable-support">
+      <summary>TicketDesk example: register supporting GETs</summary>
+      <p>Start with the built TicketDesk preview and its fictional ticket data. Set the exported scenario to GET <code>/api/tickets</code> so the list receives the HTTP error. In the script, let the stats and detail requests use normal seeded responses:</p>
+      <pre><code>{`endpoint: { pathname: '/api/tickets', read: readTickets },
+supporting: [
+  { pathname: '/api/stats', read: readStats },
+  { pathname: '/api/tickets/TD-1042', read: readFirstTicket },
+],`}</code></pre>
+      <p>Replace the read functions with your seeded handlers and enumerate any other detail paths the preview needs (up to 16 supporting paths). Do not use <code>:id</code> or a query string. Match the project ID in the script and form, and assert a visible error alert or Retry button.</p>
+      <p>TicketDesk discarded the error body. Its verified replay used <code>errorBody: 'empty'</code> in the preview registration for both builds. A visible 503 without browser completion is not proof. See the developer adapter guide and TicketDesk replay in the source checkout for the complete example.</p>
+    </details>
     <p className="m4-hint">Supported: one exact GET fault path, synthetic HTTP errors, click, synthetic fill, and visibility or text checks.
       No URLs, dev servers, redirects, authentication, scripts, other HTTP methods or other fault modes. Independent network confinement is unverified.</p>
   </section>

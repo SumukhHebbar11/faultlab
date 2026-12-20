@@ -13,10 +13,13 @@ test('demo tour uses real pages without saving or running a scenario', async ({ 
   await expect(tour).toHaveAccessibleName('Welcome to FaultLab')
   await expect(tour.getByRole('heading')).toBeFocused()
   await page.keyboard.press('Shift+Tab')
+  await expect(tour.getByRole('button', { name: 'Explore independently' })).toBeFocused()
+  await page.screenshot({ path: info.outputPath('welcome.png') })
+  await tour.getByRole('button', { name: 'Quick Tour' }).click()
+  await page.keyboard.press('Shift+Tab')
   await expect(tour.getByRole('button', { name: 'Start' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(tour.getByRole('radio', { name: /bundled demo/ })).toBeFocused()
-  await page.screenshot({ path: info.outputPath('welcome.png') })
   expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([])
   await tour.getByRole('button', { name: 'Start' }).press('Enter')
   for (const [index, id] of ['tour-demo-picker', 'fault-title', 'steps', 'tour-run-controls', 'evidence-runs', 'compare-select'].entries()) {
@@ -45,14 +48,15 @@ test('skip persists, restart restores focus, and local tour fits small screens',
   await page.setViewportSize({ width: 320, height: 600 })
   await page.goto('/')
   const tour = page.getByRole('dialog')
-  await tour.getByRole('button', { name: 'Skip' }).click()
+  await tour.getByRole('button', { name: 'Explore independently' }).click()
   await page.reload()
   await expect(tour).toBeHidden()
-  const restart = page.getByRole('button', { name: 'Restart tour' })
+  const restart = page.getByRole('button', { name: 'Help' })
   await restart.click()
   await page.keyboard.press('Escape')
   await expect(restart).toBeFocused()
   await restart.click()
+  await tour.getByRole('button', { name: 'Quick Tour' }).click()
   await tour.getByRole('radio', { name: /trusted local application/ }).check()
   await tour.getByRole('button', { name: 'Start' }).click()
   for (const [index, id] of ['portable-start', 'portable-author', 'portable-steps', 'portable-execute', 'portable-import', 'portable-revision'].entries()) {
@@ -73,7 +77,7 @@ test('skip persists, restart restores focus, and local tour fits small screens',
 
 test('Basic hides advanced fields without resetting their values', async ({ page }, info) => {
   await page.goto('/scenarios/new?template=catalogue-503')
-  await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Explore independently' }).click()
   const endpoint = page.getByLabel('Exact GET endpoint')
   await expect(endpoint).toBeHidden()
   await page.screenshot({ path: info.outputPath('builder-basic.png'), fullPage: true })
@@ -94,4 +98,59 @@ test('Basic hides advanced fields without resetting their values', async ({ page
   await page.getByRole('link', { name: 'Exact endpoint' }).press('Enter')
   await expect(endpoint).toBeFocused()
   await expect(endpoint).toHaveValue('/invalid?path')
+})
+
+test('detailed chapters preserve the builder draft and never mutate the workspace', async ({ page }, info) => {
+  const mutations: string[] = []
+  page.on('request', request => {
+    if (request.url().includes('/api/') && request.method() !== 'GET') mutations.push(request.method())
+  })
+  await page.goto('/scenarios/new')
+  const tour = page.getByRole('dialog')
+  await tour.getByRole('button', { name: 'Explore independently' }).click()
+  await page.getByLabel('Scenario name').fill('Unsaved M6 draft')
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+  await page.getByLabel('Exact GET endpoint').fill('/draft-path')
+  const help = page.getByRole('button', { name: 'Help', exact: true })
+  await help.click()
+  await tour.getByRole('button', { name: 'Detailed Tour' }).click()
+  await expect(tour.getByRole('heading')).toHaveText('What FaultLab tests')
+  await page.screenshot({ path: info.outputPath('detailed-desktop.png') })
+  const chapter = tour.getByRole('combobox', { name: 'Chapter', exact: true })
+  const targets = ['target-rule', 'builder-mode', 'fault-title', 'steps', 'tour-run-controls', 'evidence-runs',
+    'compare-select', 'portable-start', 'portable-support', 'portable-execute', 'portable-import', 'portable-execute']
+  for (const [position, target] of targets.entries()) {
+    await page.keyboard.press('ArrowRight')
+    await expect(tour.getByRole('progressbar')).toHaveAttribute('value', String(position + 2))
+    const spotlight = page.locator('.tour-spotlight')
+    await expect(spotlight).toHaveAttribute('data-target', target)
+    await expect(spotlight).toBeVisible()
+    await expect(tour.getByRole('heading')).toBeFocused()
+  }
+  await chapter.selectOption({ label: 'Supporting GET endpoints' })
+  await expect(tour.getByText(/\/api\/stats/)).toBeVisible()
+  await expect(page.locator('.tour-spotlight')).toHaveAttribute('data-target', 'portable-support')
+  await tour.getByRole('button', { name: 'Back' }).click()
+  await expect(tour.getByRole('heading')).toHaveText('Trusted local previews')
+  await tour.getByRole('button', { name: 'Next' }).click()
+  await expect(tour.getByRole('heading')).toHaveText('Supporting GET endpoints')
+  await page.setViewportSize({ width: 320, height: 600 })
+  await expect(chapter).toBeInViewport({ ratio: 1 })
+  await expect(tour.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => page.locator('html').evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(320)
+  await expect.poll(() => tour.evaluate(node => {
+    const spotlight = node.querySelector<HTMLElement>('.tour-spotlight')!
+    const card = node.querySelector<HTMLElement>('.tour-card')!
+    return !spotlight.hidden && spotlight.getBoundingClientRect().bottom <= card.getBoundingClientRect().top
+  })).toBe(true)
+  await page.screenshot({ path: info.outputPath('detailed-mobile.png') })
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id)).toEqual([])
+  await tour.getByRole('button', { name: 'Restart' }).click()
+  await expect(tour.getByRole('progressbar')).toHaveAttribute('value', '1')
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL('/scenarios/new')
+  await expect(help).toBeFocused()
+  await expect(page.getByLabel('Scenario name')).toHaveValue('Unsaved M6 draft')
+  await expect(page.getByLabel('Exact GET endpoint')).toHaveValue('/draft-path')
+  expect(mutations).toEqual([])
 })
