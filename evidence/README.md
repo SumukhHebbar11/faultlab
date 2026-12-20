@@ -29,3 +29,5 @@ Full transcripts and private extracts stay outside public Git. Regeneration uses
 These records are outside the frozen v0.1.0 submission snapshot: [feasibility](v0.2.0-feasibility.md), [developer adapter MVP](v0.2.0-adapter-mvp.md), [M3 visual integration](v0.2.0-visual-integration.md), [M4 onboarding](v0.2.0-m4-onboarding.md), and [M5 TicketDesk validation](v0.2.0-m5-ticketdesk.md).
 
 [TicketDesk compatibility and TD-001 replay](v0.2.0-ticketdesk-replay.md) records the separate follow-up, including confirmed failure, fix, replay, missing fault and denial controls.
+
+[M6 Detailed Guided Experience](v0.2.0-m6-guided-experience.md) records the optional chapter tour, draft preservation, TicketDesk guidance, screenshots and Windows regression results.
