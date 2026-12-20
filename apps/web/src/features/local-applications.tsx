@@ -154,7 +154,7 @@ export function LocalApplications() {
     <PageHeader title="Local Applications" description="Test a trusted preview with the developer adapter. FaultLab does not connect to your app or run it from this page." />
     <section className="m4-panel onboarding-start" aria-labelledby="portable-start">
       <h2 id="portable-start">Before you start</h2>
-      <p>Use a built preview and one synthetic GET handler registered in your test script. This form starts with the stock example; no live server or URL is needed.</p>
+      <p>Register the GET to test and any supporting GET handlers in your preview script. This form starts with the stock example; no live server or URL is needed.</p>
       <ol className="m7-flow">
         <li><strong>Configure and export</strong><span>Set the request failure and what the screen should show. Export the test as JSON.</span></li>
         <li><strong>Run in your terminal</strong><span>Follow the <a className="m4-link" href="#portable-execute">adapter instructions</a> for your trusted preview.</span></li>

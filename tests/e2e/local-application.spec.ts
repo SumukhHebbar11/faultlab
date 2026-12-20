@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { executionIdentity } from '../../packages/contracts/src/portable-result.ts'
 
 const run = promisify(execFile)
 
@@ -88,6 +89,20 @@ test('keyboard export, real developer execution and unverified Broken/Fixed comp
   expect(await page.locator('html').evaluate(element => element.scrollWidth)).toBe(320)
   await expect(page.getByRole('region', { name: 'Step comparison table scroll area' })).toBeVisible()
   await page.screenshot({ path: info.outputPath('local-application-comparison.png'), fullPage: true })
+  const report = JSON.parse(fixed)
+  report.execution.supporting = ['a'.repeat(64)]
+  await importJson(page, 'Import Fixed result JSON', JSON.stringify(report))
+  await expect(page.getByRole('alert')).toContainText('execution identity')
+  report.executionDigest = await executionIdentity(report.identity.projectId, report.mode, report.execution)
+  await importJson(page, 'Import Fixed result JSON', JSON.stringify(report))
+  await expect(page.getByText('The execution configurations differ.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Reported FAILED → PASSED' })).toHaveCount(0)
+  delete report.execution
+  delete report.executionDigest
+  report.schemaVersion = 1
+  await importJson(page, 'Import Fixed result JSON', JSON.stringify(report))
+  await expect(page.getByText('Legacy reports lack execution identity.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Reported FAILED → PASSED' })).toHaveCount(0)
   expect(controllerRequests).toEqual([])
   console.log(JSON.stringify({
     visualReplay: [JSON.parse(broken), JSON.parse(fixed)].map(report => ({

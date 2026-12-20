@@ -48,7 +48,7 @@ The test suite also runs the missing-fault control (`INCONCLUSIVE` even though t
 
 ## Use your project
 
-Build your project normally. Your Node test script imports the adapter from the checked-out source, supplies an explicit inventory of local preview assets (one HTML entry, its built JS/CSS/media), and registers **one** synthetic JSON GET handler. It does not connect to Vite dev/HMR, a pre-existing server or a URL. A project with an existing GET implementation can call it **in process** with test dependencies and seeded inputs; the adapter passes only an abort signal, not arbitrary request metadata.
+Build your project normally. Your Node test script imports the adapter from the checked-out source, supplies an explicit inventory of local preview assets (one HTML entry, its built JS/CSS/media), and registers **one fault-eligible** synthetic JSON GET handler plus any supporting GETs. It does not connect to Vite dev/HMR, a pre-existing server or a URL. A project with an existing GET implementation can call it **in process** with test dependencies and seeded inputs; the adapter passes only an abort signal, not arbitrary request metadata.
 
 For sibling directories named `FaultLab` and `my-app`, put the following in your project's `faultlab-run.mjs`, adapting the built asset names and handler to your local preview:
 
@@ -75,10 +75,28 @@ process.exitCode = result.verdict?.kind === 'PASSED' ? 0 : 1
 
 Run `npm.cmd run build` and then `node faultlab-run.mjs` in your project. Export from **Local Applications** as described above, or call `createPortableScenario({ projectId, entryPath, rule, fault, steps })` and save the returned value as JSON. Use [the sample](../examples/adapter-stock/stock.json) for field names and supported steps. Editing a draft and sealing it creates a new revision; if authoring in code, pass the existing scenario UUID as the second argument to keep it in the same scenario. Changing the build does not require editing or re-sealing the revision. Move or rename the previous result before replay if using the sample's exclusive output file.
 
+## Supporting API reads
+
+Only the trusted Node script can register dependencies. For example, replace the stock handler in the project above with these fields, where each read function calls your seeded implementation:
+
+```js
+endpoint: { pathname: '/api/tickets', read: readTickets },
+supporting: [
+  { pathname: '/api/stats', read: readStats },
+  { pathname: '/api/tickets/TD-1042', read: readFirstTicket },
+],
+```
+
+- Omit `supporting` for no other API reads. Register at most 16 distinct, query-free paths (up to 512 characters each). Use absolute paths with nonempty segments of ASCII letters, digits, dots, underscores, hyphens or tildes. No dot segments, escapes, patterns, parameters, trailing slash, duplicates or collisions with assets or the primary endpoint. Enumerate real seeded IDs; see the [TicketDesk registration](../evidence/v0.2.0-ticketdesk-replay/check.mjs).
+- A supporting GET uses only its normal callback. It never increments fault counts, even if the scenario names it. Select the primary endpoint in the scenario to inject. The worker sends a validated handler index, never the browser URL. Responses are limited to a status (200 or 400–599) and a body up to 64 KiB. No redirect status or custom headers. Only same-origin main-frame Fetch/XHR GETs qualify.
+- The default `errorBody: 'json'` injects the fixed JSON error. For a client that discards non-OK bodies, the developer can explicitly choose `errorBody: 'empty'` (zero bytes, `application/octet-stream`). This is a different execution configuration, not an automatic fallback. Establish the pre-fix failure with the same setting used for replay. Both require a completed browser request, matching status, type, no-store and exact body bytes.
+- Optionally supply `fixtureDigest`, a lowercase SHA-256 of the trusted synthetic handler and seed inputs. Keep the same inputs for both builds. Changing callbacks or state without updating this field is **not** detected.
+
 ## Contract and result
 
 - Both formats are versioned strict JSON (64 KiB input limit). The scenario SHA-256 digest covers the normalized v1 envelope, project, scenario/revision UUIDs, rule and ordered steps. The adapter verifies this before launch and again in the worker. A checksum binds content, not authorship. The report reader requires the original scenario and rejects mismatched identity, malformed rows, contradictory fault counts and inconsistent verdicts. It does not attest that an imported report came from a real run.
-- One same-origin, exact, case-sensitive GET pathname matches only main-frame Fetch/XHR. Query values are ignored for matching and never passed to the handler or recorded. Supported synthetic statuses: 400, 401, 403, 404, 429, 500, 502, 503 and 504. Confirmation requires the same browser request's completed response, exact status, fixed bytes and cache directives. A transport failure is not an HTTP fault. Fault collection ends after the last executed step; already-admitted requests are drained within the run deadline. If Chromium does not report completion within five seconds of injection (observed when the preview discarded an unread error body), the adapter reports `FAULT_PROOF_FAILED` rather than counting the status alone.
+- One same-origin, exact, case-sensitive GET pathname matches only main-frame Fetch/XHR for injection. Primary query values are ignored for matching and never passed to the handler or recorded. Supporting requests with a query are denied. Supported synthetic statuses: 400, 401, 403, 404, 429, 500, 502, 503 and 504. A transport failure is not an HTTP fault. Fault collection ends after the last executed step; already-admitted requests are drained within the run deadline. If Chromium does not report completion within five seconds of injection (observed when the preview discarded an unread error body), the adapter reports `FAULT_PROOF_FAILED` rather than counting the status alone.
+- Result v2 leaves scenario v1 untouched. The reader recomputes the execution digest over the policy version, project, mode, pinned Chromium, primary path hash, sorted supporting path hashes, error body setting and optional fixture digest. To pin a replay, use `await parsePortableResult(fixedWire, scenario, broken.executionDigest)` in addition to checking verdicts and distinct builds. Local Applications requires matching execution identities to report improvement. Historical v1 reports remain readable but lack this identity and cannot establish an improvement. Hashes do not authenticate reports or hide guessable paths.
 - Steps use exact role/name or test IDs: click, fill (text/textarea explicitly marked `data-synthetic`, without an autocomplete attribute), visible, not visible and normalized text equality. Only the initial navigation is supported. No scripts, CSS/XPath, selectors for frames, uploads or authentication actions. Unmet required assertions stop subsequent steps; unexpected extra matches, missing proof, policy failure and uncertain cleanup are execution errors. Missing matches without a higher-priority error are inconclusive.
 - Reports retain project/revision identity, the registered asset inventory digest, pinned browser version, ordinal step outcomes, bounded fault counts/timing, verdict and cleanup status. The build digest does not attest backend code or state. There are no URLs, raw text, query strings, headers, request or response bodies, screenshots, traces or console logs. Use a non-sensitive project ID and synthetic scenario data; the scenario itself contains authored locator text, expected text and fills.
 

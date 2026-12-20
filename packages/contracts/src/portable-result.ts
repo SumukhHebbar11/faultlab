@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { digest, id, schemaVersion, versioned } from './common.ts'
+import { digest, id, schemaVersion } from './common.ts'
+import { canonicalDigest } from './scenario.ts'
 import { executionErrorReasonSchema, faultCountsSchema, faultProofSchema,
   stepObservationSchema, supportsPass, verdictSchema } from './run.ts'
 import { verdict, type Reason } from './verdict.ts'
@@ -27,9 +28,24 @@ export type Progress = z.infer<typeof progressSchema>
 const cleanupSchema = z.enum(['verified', 'unverified'])
 export const browserSchema = z.enum([chromiumVersion, 'unavailable'])
 const identitySchema = z.strictObject({ scenarioId: id, revisionId: id, digest, projectId: projectIdSchema }).readonly()
-const resultSchema = versioned(z.strictObject({
+export const maxSupporting = 16
+export const errorBodySchema = z.enum(['json', 'empty'])
+const executionSchema = z.strictObject({
+  endpoint: digest,
+  supporting: z.array(digest).max(maxSupporting),
+  errorBody: errorBodySchema,
+  fixtureDigest: digest.nullable(),
+}).refine(({ endpoint, supporting }) => supporting.every((path, i) =>
+  path !== endpoint && (i === 0 || supporting[i - 1]! < path)))
+type Execution = z.infer<typeof executionSchema>
+
+// Bind the GET policy independently of the frontend build. No raw paths in reports.
+export async function executionIdentity(projectId: string, mode: z.infer<typeof modeSchema>, execution: Execution) {
+  return canonicalDigest({ policy: 'adapter-get-v2', projectId, mode, chromiumVersion, execution })
+}
+
+const common = {
   format: z.literal('faultlab-portable-result'),
-  schemaVersion,
   identity: identitySchema,
   buildDigest: digest,
   mode: modeSchema,
@@ -40,7 +56,9 @@ const resultSchema = versioned(z.strictObject({
   steps: progressSchema.shape.steps,
   verdict: verdictSchema.nullable(),
   baseline: z.enum(['healthy', 'assertionFailed']).nullable(),
-}))
+}
+const currentSchema = z.strictObject({ ...common, schemaVersion: z.literal(2), execution: executionSchema, executionDigest: digest })
+const resultSchema = z.discriminatedUnion('schemaVersion', [z.strictObject({ ...common, schemaVersion }), currentSchema])
 export type PortableResult = z.infer<typeof resultSchema>
 
 function identity(scenario: PortableScenario) {
@@ -59,15 +77,16 @@ function assessment(scenario: PortableScenario, steps: PortableResult['steps'], 
   return { verdict: null, baseline: failed ? 'assertionFailed' : 'healthy' } as const
 }
 
-export function buildResult(scenario: PortableScenario, buildDigest: string, mode: PortableResult['mode'],
-  browser: PortableResult['browser'], cleanup: PortableResult['cleanup'], progress: Progress, failure?: Reason): PortableResult {
+export async function buildResult(scenario: PortableScenario, buildDigest: string, mode: PortableResult['mode'],
+  execution: Execution, browser: PortableResult['browser'], cleanup: PortableResult['cleanup'], progress: Progress, failure?: Reason) {
   const { matched, faults } = progress
   const steps = [...progress.steps]
   for (let index = steps.length; index < scenario.contract.steps.length; index++) {
     steps.push({ stepId: indexId(index), outcome: 'notRun', reason: 'EXECUTION_STOPPED', at: steps.at(-1)?.at ?? 0 })
   }
-  return resultSchema.parse({
-    format: 'faultlab-portable-result', schemaVersion: 1, identity: identity(scenario), buildDigest, mode, browser, cleanup,
+  return currentSchema.parse({
+    format: 'faultlab-portable-result', schemaVersion: 2, identity: identity(scenario), buildDigest, mode, browser, cleanup,
+    execution, executionDigest: await executionIdentity(scenario.contract.projectId, mode, execution),
     faultCounts: { expected: scenario.contract.rule.expectedMatches, matched, confirmed: faults.length }, faults, steps,
     ...assessment(scenario, steps, faults, matched, mode, cleanup === 'unverified' ? 'CLEANUP_FAILED' : failure ?? progress.failure),
   })
@@ -108,7 +127,7 @@ function consistentSteps(scenario: PortableScenario, steps: PortableResult['step
   return true
 }
 
-export async function parsePortableResult(wire: Wire, scenarioWire: Wire): Promise<PortableResult> {
+export async function parsePortableResult(wire: Wire, scenarioWire: Wire, expectedExecutionDigest?: string): Promise<PortableResult> {
   const scenario = await parsePortableScenario(scenarioWire)
   const parsed = resultSchema.safeParse(parseBoundedJson(wire, 'result'))
   if (!parsed.success) throw new Error('Invalid portable result: unsupported version or schema.')
@@ -119,6 +138,15 @@ export async function parsePortableResult(wire: Wire, scenarioWire: Wire): Promi
     return report.identity[field] !== expected[field]
   })) throw new Error('Portable result identity does not match the supplied scenario.')
   const { matched, confirmed, expected: count } = report.faultCounts
+  if (report.schemaVersion === 2) {
+    const actual = await executionIdentity(expected.projectId, report.mode, report.execution)
+    if (actual !== report.executionDigest || (expectedExecutionDigest !== undefined && actual !== expectedExecutionDigest) ||
+        (matched > 0 && report.execution.endpoint !== await canonicalDigest(scenario.contract.rule.pathname))) {
+      throw new Error('Portable result execution identity does not match.')
+    }
+  } else if (expectedExecutionDigest !== undefined) {
+    throw new Error('Legacy result has no execution identity.')
+  }
   const reason = report.verdict?.kind === 'EXECUTION_ERROR' ? report.verdict.reason : undefined
   const computed = assessment(scenario, report.steps, report.faults, matched, report.mode, reason)
   if (count !== scenario.contract.rule.expectedMatches || matched > count + 1 || confirmed !== report.faults.length ||

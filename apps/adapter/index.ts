@@ -1,7 +1,7 @@
 import { open } from 'node:fs/promises'
 import { runGuarded } from './guardian.ts'
 import { maxPortableBytes, parsePortableScenario, type Wire } from '../../packages/contracts/src/portable-scenario.ts'
-import { preparePreview, type PreviewProject } from './preview.ts'
+import { executionConfig, preparePreview, type PreviewProject } from './preview.ts'
 import { buildResult, modeSchema } from '../../packages/contracts/src/portable-result.ts'
 
 export { createPortableScenario, parsePortableScenario } from '../../packages/contracts/src/portable-scenario.ts'
@@ -29,11 +29,11 @@ export async function runPortableScenario(wire: Wire, project: PreviewProject,
   const scenario = await parsePortableScenario(wire)
   const mode = modeSchema.parse(options.mode ?? 'fault')
   if (project.id !== scenario.contract.projectId) throw new Error('Local preview project identity does not match the scenario.')
-  const { preview, buildDigest } = preparePreview(project)
+  const { preview, buildDigest, handlers, fixtureDigest } = preparePreview(project)
   if (!preview.assets.some(asset => asset.pathname === scenario.contract.entryPath && asset.contentType === 'text/html')) {
     throw new Error('Scenario entry is not registered as a local preview document.')
   }
   const { progress, browser, cleanup, failure } = await runGuarded({ kind: 'start', scenario, preview, mode },
-    project.endpoint.read, options.signal)
-  return buildResult(scenario, buildDigest, mode, browser, cleanup, progress, failure)
+    handlers, options.signal)
+  return buildResult(scenario, buildDigest, mode, await executionConfig(preview, fixtureDigest), browser, cleanup, progress, failure)
 }

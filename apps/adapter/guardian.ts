@@ -21,7 +21,7 @@ function closed(child: ChildProcess) {
   })
 }
 
-export async function runGuarded(start: Start, read: PreviewProject['endpoint']['read'], signal?: AbortSignal) {
+export async function runGuarded(start: Start, handlers: ReadonlyArray<PreviewProject['endpoint']['read']>, signal?: AbortSignal) {
   if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('Adapter requires Windows x64.')
   if (occupied) throw new Error('Adapter busy or prior cleanup unverified.')
   occupied = true
@@ -113,7 +113,8 @@ export async function runGuarded(start: Start, read: PreviewProject['endpoint'][
         guard.stdin.write('inspect ' + message.browser + ' ' + message.renderer + '\n')
         break
       case 'read': {
-        if (reads.has(message.id)) return stop('CRITICAL_EVIDENCE_FAILED')
+        const read = handlers[message.handler]
+        if (!read || reads.has(message.id)) return stop('CRITICAL_EVIDENCE_FAILED')
         if (lifetime.signal.aborted) return
         reads.add(message.id)
         const reply = (response: unknown) => {

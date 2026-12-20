@@ -54,12 +54,13 @@ export function AdapterInstructions() {
       <summary>Use your own trusted preview</summary>
       <p>In a project beside the FaultLab checkout, save this as <code>faultlab-run.mjs</code> next to your exported JSON.
         Replace the example project ID, built assets and synthetic GET handler to match your preview.
-        Register every required asset explicitly, including built CSS and hashed filenames.</p>
+        Register every required asset explicitly, including built CSS and hashed filenames.
+        For other API reads, add up to 16 exact paths with their own handlers in <code>supporting</code>.</p>
       <pre><code>{customScript}</code></pre>
       <p>Build your Broken preview normally, then run <code>node faultlab-run.mjs</code> from your project.
         Move <code>faultlab-result.json</code> aside as the Broken result, rebuild Fixed, and run the same command with the same scenario JSON.</p>
     </details>
-    <p className="m4-hint">Supported: one exact GET path, synthetic HTTP errors, click, synthetic fill, and visibility or text checks.
+    <p className="m4-hint">Supported: one exact GET fault path, synthetic HTTP errors, click, synthetic fill, and visibility or text checks.
       No URLs, dev servers, redirects, authentication, scripts, other HTTP methods or other fault modes. Independent network confinement is unverified.</p>
   </section>
 }
@@ -79,6 +80,10 @@ function Report({ variant, report }: { variant: Variant, report: PortableResult 
     </li>)}</ul>
     <p className="m4-hint">Reported Chromium: {report.browser} · Cleanup: {report.cleanup}</p>
     <p className="m4-hint">Build digest: <code className="local-app-digest">{report.buildDigest}</code></p>
+    {report.schemaVersion === 2 ? <p className="m4-hint">
+      Supporting GETs: {report.execution.supporting.length} · Error body: {report.execution.errorBody}<br />
+      Execution digest: <code className="local-app-digest">{report.executionDigest}</code>
+    </p> : <p className="m4-hint">Historical result: execution configuration unavailable.</p>}
   </section>
 }
 
@@ -94,13 +99,17 @@ function stepResult(row: StepObservation | undefined) {
 function ReportComparison({ scenario, broken, fixed }: { scenario: PortableScenario, broken?: PortableResult, fixed?: PortableResult }) {
   const bothFaultRuns = broken?.mode === 'fault' && fixed?.mode === 'fault'
   const distinctBuilds = bothFaultRuns && broken.buildDigest !== fixed.buildDigest
-  const improvement = distinctBuilds && broken.verdict?.kind === 'FAILED' && fixed.verdict?.kind === 'PASSED'
+  const hasIdentity = broken?.schemaVersion === 2 && fixed?.schemaVersion === 2
+  const sameExecution = hasIdentity && broken.executionDigest === fixed.executionDigest
+  const improvement = sameExecution && distinctBuilds && broken.verdict?.kind === 'FAILED' && fixed.verdict?.kind === 'PASSED'
   return <>
     {broken && fixed && <div className="local-app-report" role="status">
       <h3>{improvement ? 'Reported FAILED → PASSED' : 'No reported Broken → Fixed improvement'}</h3>
       <p className="m4-hint">{!bothFaultRuns ? 'Compare two fault-mode reports, not a healthy baseline.'
+        : !hasIdentity ? 'Legacy reports lack execution identity.'
+        : !sameExecution ? 'The execution configurations differ.'
         : !distinctBuilds ? 'Both reports identify the same preview build.'
-        : improvement ? 'Both reports match this revision and report the required fault. This comparison is not authenticated.'
+        : improvement ? 'Both reports match this revision and execution configuration and report the required fault. This comparison is not authenticated.'
         : 'An improvement requires a Broken failure and a Fixed pass with confirmed faults on both builds.'}</p>
     </div>}
     <EvidenceTable name="Step comparison" headings={['Action or assertion', 'Broken', 'Fixed']}>

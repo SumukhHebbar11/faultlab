@@ -12,7 +12,6 @@ import { chromiumVersion, indexId, redactText, type Progress } from '../../packa
 
 const stop = new AbortController()
 const send = (event: Event) => process.send!(event)
-const errorBody = Buffer.from('{"error":"unavailable"}')
 const proofWaitMs = 5000
 const reads = new Map<number, ReturnType<typeof Promise.withResolvers<LocalResponse | null>>>()
 let approval: ReturnType<typeof Promise.withResolvers<void>> | undefined
@@ -108,6 +107,9 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
     const page = await context.newPage()
     await inspect(browser)
     const assets = new Map(start.preview.assets.map(asset => [asset.pathname, asset]))
+    const handlers = new Map([start.preview.endpoint, ...start.preview.supporting].map((path, index) => [path, index]))
+    const errorBody = Buffer.from(start.preview.errorBody === 'json' ? '{"error":"unavailable"}' : '')
+    const errorType = start.preview.errorBody === 'json' ? 'application/json' : 'application/octet-stream'
     const pending = new Set<Promise<void>>()
     const attempts = new Map<Request, {
       terminal: ReturnType<typeof Promise.withResolvers<boolean>>, response?: Response, responseAt?: number, finishedAt?: number,
@@ -150,7 +152,8 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
       const navigation = initial && request.isNavigationRequest() && url === origin + contract.entryPath
       const subresource = !request.isNavigationRequest() && asset && resourceType !== 'document' &&
         url === origin + path && resourceType === mediaTypes[asset.contentType]
-      const api = !request.isNavigationRequest() && path === start.preview.endpoint &&
+      const handler = handlers.get(path)
+      const api = !request.isNavigationRequest() && handler !== undefined && (handler === 0 || url === origin + path) &&
         (resourceType === 'fetch' || resourceType === 'xhr')
       const mainFrame = belongsToPage(request, page)
       if (number > requestsLimit || method !== 'GET' || !permitted(origin, method, url) ||
@@ -162,7 +165,7 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
       const headers = { 'cache-control': 'no-store' }
       let injecting = false
       const work = async () => {
-        if (api && start.mode === 'fault' && matches(contract.rule, origin, { url, method, mainFrame, resourceType })) {
+        if (api && handler === 0 && start.mode === 'fault' && matches(contract.rule, origin, { url, method, mainFrame, resourceType })) {
           data.matched = Math.min(data.matched + 1, contract.rule.expectedMatches + 1)
           if (data.matched > contract.rule.expectedMatches) {
             fail('EXTRA_MATCHES')
@@ -179,7 +182,7 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
           stop.signal.addEventListener('abort', aborted, { once: true })
           let finished: boolean
           try {
-            await route.fulfill({ status: contract.fault.status, headers, contentType: 'application/json', body: errorBody })
+            await route.fulfill({ status: contract.fault.status, headers, contentType: errorType, body: errorBody })
             finished = await attempt.terminal.promise
           } finally {
             clearTimeout(limit)
@@ -187,7 +190,7 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
           }
           const { response, responseAt, finishedAt } = attempt
           if (!finished || !response || responseAt === undefined || finishedAt === undefined ||
-              response.status() !== contract.fault.status || response.headers()['content-type'] !== 'application/json' ||
+              response.status() !== contract.fault.status || response.headers()['content-type'] !== errorType ||
               response.headers()['cache-control'] !== 'no-store' || !(await response.body()).equals(errorBody)) {
             fail('FAULT_PROOF_FAILED')
             return
@@ -198,7 +201,7 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
         } else if (api) {
           const read = Promise.withResolvers<LocalResponse | null>()
           reads.set(number, read)
-          send({ kind: 'read', id: number })
+          send({ kind: 'read', id: number, handler })
           const response = await read.promise
           if (!response || stop.signal.aborted) {
             fail('SETUP_FAILED')
