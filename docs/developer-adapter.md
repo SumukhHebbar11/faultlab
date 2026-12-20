@@ -4,7 +4,7 @@ Run a portable FaultLab scenario from your own test script against a **trusted, 
 
 ## Use the Local Applications workspace
 
-Open **Local Applications** in the console. The default fields describe the separate stock example. Change the project ID, registered paths, HTTP status, steps and assertions as needed, then select **Export scenario JSON**. Re-exporting an unchanged draft preserves the revision. Exporting changes seals a new revision; both builds must use the same original file.
+Choose the trusted-local-application tour on the welcome screen or open **Local Applications** directly. The default fields describe the separate stock example. In **Basic**, change the project ID, GET endpoint, HTTP status and steps as needed. Use **Advanced** to edit the registered HTML entry path, expected fault count or detailed step settings. Select **Export scenario JSON** when ready. Re-exporting an unchanged draft preserves the revision. Exporting changes seals a new revision; both builds must use the same original file.
 
 For the default example, place the downloaded file in the FaultLab checkout and run:
 

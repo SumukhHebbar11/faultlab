@@ -7,6 +7,14 @@ import { stepLabels, type DraftStep } from './scenario-draft'
 export type Errors = Record<string, string>
 type FieldProps = { id: string, 'aria-invalid': boolean, 'aria-describedby'?: string }
 
+export function BuilderMode({ advanced, onChange }: { advanced: boolean; onChange: (advanced: boolean) => void }) {
+  return <div className="builder-mode" role="group" aria-label="Configuration mode">
+    <Button type="button" variant={advanced ? 'outline' : 'default'} aria-pressed={!advanced} onClick={() => onChange(false)}>Basic</Button>
+    <Button type="button" variant={advanced ? 'default' : 'outline'} aria-pressed={advanced} onClick={() => onChange(true)}>Advanced</Button>
+    <p className="m4-hint">Both views use the same settings. Advanced shows request details and check timing.</p>
+  </div>
+}
+
 export function Field({ path, label, errors, help, children }: { path: string, label: string, errors: Errors,
   help?: string, children: (props: FieldProps) => ReactNode }) {
   const error = errors[path]
@@ -18,9 +26,9 @@ export function Field({ path, label, errors, help, children }: { path: string, l
   </div>
 }
 
-export function StepEditor({ step, index, total, errors, update, move, remove,
+export function StepEditor({ step, index, total, errors, advanced, update, move, remove,
   fillHelp = 'Audited fixture fields only: Note or memo. Do not enter credentials.' }: { step: DraftStep, index: number, total: number,
-  errors: Errors, fillHelp?: string, update: (patch: Partial<DraftStep>) => void, move: (direction: -1 | 1) => void, remove: () => void }) {
+  errors: Errors, advanced: boolean, fillHelp?: string, update: (patch: Partial<DraftStep>) => void, move: (direction: -1 | 1) => void, remove: () => void }) {
   const prefix = `steps.${index}`
   const assertion = step.kind !== 'click' && step.kind !== 'fill'
   return <li className="m4-step">
@@ -36,18 +44,19 @@ export function StepEditor({ step, index, total, errors, update, move, remove,
           const kind = e.target.value as DraftStep['kind']
           update(kind === 'fill' ? { kind, role: 'textbox' } : { kind })
         }}>{Object.entries(stepLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>}</Field>
-        <Field path={`${prefix}.locator.kind`} label="Locator type" errors={errors}>{props => <select {...props} value={step.locatorKind} onChange={e => update({ locatorKind: e.target.value as DraftStep['locatorKind'] })}>
+        {advanced && <Field path={`${prefix}.locator.kind`} label="Locator type" help="How to find the item on screen." errors={errors}>{props => <select {...props} value={step.locatorKind} onChange={e => update({ locatorKind: e.target.value as DraftStep['locatorKind'] })}>
           <option value="role">Role and exact name</option><option value="testId">Exact test ID</option>
-        </select>}</Field>
+        </select>}</Field>}
         {step.locatorKind === 'role' ? <>
-          <Field path={`${prefix}.locator.role`} label="Role" errors={errors}>{props => <select {...props} value={step.role} onChange={e => update({ role: e.target.value as DraftStep['role'] })}>
+          {advanced && <Field path={`${prefix}.locator.role`} label="Role" errors={errors}>{props => <select {...props} value={step.role} onChange={e => update({ role: e.target.value as DraftStep['role'] })}>
             {(step.kind === 'fill' ? ['textbox'] : locatorRoleSchema.options).map(role => <option key={role}>{role}</option>)}
-          </select>}</Field>
-          <Field path={`${prefix}.locator.name`} label="Exact accessible name" errors={errors}>{props => <input {...props} value={step.name} onChange={e => update({ name: e.target.value })} />}</Field>
-        </> : <Field path={`${prefix}.locator.value`} label="Exact test ID" errors={errors}>{props => <input {...props} value={step.testId} onChange={e => update({ testId: e.target.value })} />}</Field>}
+          </select>}</Field>}
+          <Field path={`${prefix}.locator.name`} label="Exact accessible name" help="The label users know, such as Load." errors={errors}>{props => <input {...props} value={step.name} onChange={e => update({ name: e.target.value })} />}</Field>
+        </> : <Field path={`${prefix}.locator.value`} label="Exact test ID" help="The name set in the app's data-testid attribute." errors={errors}>{props => <input {...props} value={step.testId} onChange={e => update({ testId: e.target.value })} />}</Field>}
         {step.kind === 'fill' && <Field path={`${prefix}.value`} label="Synthetic text" help={fillHelp} errors={errors}>{props => <input {...props} value={step.value} onChange={e => update({ value: e.target.value })} />}</Field>}
         {step.kind === 'textEquals' && <Field path={`${prefix}.expected`} label="Expected text" errors={errors}>{props => <input {...props} value={step.expected} onChange={e => update({ expected: e.target.value })} />}</Field>}
-        {assertion && <>
+        {assertion && !advanced && !step.required && <p className="m4-hint">Optional check</p>}
+        {assertion && advanced && <>
           <Field path={`${prefix}.timeoutMs`} label="Assertion deadline (ms)" errors={errors}>{props => <input {...props} type="number" min={100} max={8000} value={step.deadline} onChange={e => update({ deadline: e.target.value })} />}</Field>
           <label className="m4-check"><input type="checkbox" checked={step.required} onChange={e => update({ required: e.target.checked })} /> Required assertion</label>
         </>}

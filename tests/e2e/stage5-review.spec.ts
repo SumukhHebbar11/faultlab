@@ -61,6 +61,7 @@ test('an empty controller browser cache cannot silently fall back to a user inst
   try {
     await app.start()
     await page.goto(app.origin + '/scenarios/new')
+    await page.getByRole('dialog').getByRole('button', { name: 'Skip' }).click()
     await page.getByRole('button', { name: 'Run scenario' }).click()
     await expect(page.getByRole('heading', { name: 'EXECUTION ERROR', exact: true })).toBeVisible({ timeout: 12000 })
     await expect(page.getByText('Chromium or the bundled fixture could not be prepared.')).toBeVisible()

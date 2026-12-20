@@ -8,6 +8,7 @@ const run = (page: Page) => page.getByRole('button', { name: 'Run scenario' }).c
 
 async function configureHold(page: Page) {
   await page.goto('/scenarios/new')
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
   await page.getByLabel('Fault mode').selectOption('responseDelay')
   await page.getByLabel('Hold duration (ms)').fill('5000')
   await page.getByLabel('Expected text').fill('Not rendered by this fixture')
@@ -42,6 +43,7 @@ test('runs the same frozen revision against broken and fixed Chromium fixtures',
 
 test('retains invalid input, renders all fault forms, and supports keyboard step editing', async ({ page }) => {
   await page.goto('/scenarios/new')
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
   const name = page.getByLabel('Scenario name')
   const endpoint = page.getByLabel('Exact GET endpoint')
   await name.fill('Validation example')
@@ -95,6 +97,7 @@ test('retains invalid input, renders all fault forms, and supports keyboard step
 
 test('a healthy unmatched request stays inconclusive even when the assertion passes', async ({ page }) => {
   await page.goto('/scenarios/new')
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
   await page.getByLabel('Exact GET endpoint').fill('/not-matched')
   await page.getByRole('group', { name: 'Step 2 Text equals' }).getByLabel('Step type').selectOption('notVisible')
   // Hidden fixture element is a real passing assertion and not a substitute for fault proof.

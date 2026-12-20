@@ -189,6 +189,7 @@ test('active page reload and repeated submission preserve one real admission', a
   await page.getByLabel('Scenario name').fill('Stage 4 reload control')
   await page.getByLabel('Fault mode').selectOption('responseDelay')
   await page.getByLabel('Hold duration (ms)').fill('5000')
+  await page.getByRole('button', { name: 'Advanced', exact: true }).click()
   await page.getByLabel('Assertion deadline (ms)').fill('7500')
   let admissions = 0
   page.on('request', request => {

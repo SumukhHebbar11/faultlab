@@ -10,6 +10,7 @@ test('busy admission keeps the saved contract when the run variant changes', asy
   await scenarioName(active).fill('Stage 4 busy holder')
   await active.getByLabel('Fault mode').selectOption('responseDelay')
   await active.getByLabel('Hold duration (ms)').fill('5000')
+  await active.getByRole('button', { name: 'Advanced', exact: true }).click()
   await active.getByLabel('Assertion deadline (ms)').fill('8000')
   await active.getByLabel('Expected text').fill('Not rendered by the fixture')
 

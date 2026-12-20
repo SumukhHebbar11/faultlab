@@ -106,7 +106,7 @@
 .local-app-report { display: grid; gap: .5rem; min-width: 0; }
 .local-app-report h4 { font-weight: 720; }
 .local-app-digest { overflow-wrap: anywhere; }
-.local-app-code, .local-app-details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem;
+.local-app-details pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem;
   padding: .75rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--background); }
 .local-app-details { font-size: .875rem; }
 .local-app-details summary { cursor: pointer; font-weight: 650; }
@@ -316,6 +316,37 @@
   padding-inline: clamp(18px, 3vw, 44px);
   background: var(--rail);
 }
+.topbar-actions { display: flex; align-items: center; gap: .4rem; }
+.tour-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; background: transparent; color: var(--foreground); }
+.tour-dialog::backdrop { background: transparent; }
+.tour-dialog:not(:has(.tour-spotlight:not([hidden])))::backdrop { background: rgb(12 14 20 / .64); }
+.tour-spotlight { position: fixed; border: 2px solid var(--focus); border-radius: .75rem; box-shadow: 0 0 0 200vmax rgb(12 14 20 / .64); pointer-events: none; }
+.tour-card {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: grid; gap: .8rem; width: min(26rem, calc(100vw - 28px));
+  max-height: calc(100dvh - 28px); overflow: auto;
+  padding: clamp(.9rem, 3vw, 1.35rem); border-radius: .85rem; border: 1px solid var(--accent-line);
+  background: var(--card); box-shadow: 0 16px 48px rgb(0 0 0 / .28);
+}
+.tour-card h2 { font-size: 1.35rem; font-weight: 720; line-height: 1.2; }
+.tour-card h2:focus { outline: none; }
+.tour-card p { font-size: .92rem; }
+.tour-progress { display: grid; gap: .3rem; font-size: .8rem; font-weight: 650; color: var(--muted); }
+.tour-progress progress { appearance: none; width: 100%; height: .38rem; overflow: hidden; border-radius: 1rem; background: var(--line); }
+.tour-progress progress::-webkit-progress-bar { background: var(--line); }
+.tour-progress progress::-webkit-progress-value { background: var(--primary); }
+.tour-progress progress::-moz-progress-bar { background: var(--primary); }
+.tour-paths { display: grid; gap: .5rem; min-width: 0; }
+.tour-paths label { display: flex; gap: .65rem; align-items: baseline; padding: .65rem; border: 1px solid var(--line); border-radius: .5rem; cursor: pointer; }
+.tour-paths label:has(:checked) { border-color: var(--accent-line); background: var(--accent-tint); }
+.tour-paths input { accent-color: var(--primary); }
+.tour-paths small { display: block; color: var(--muted); }
+.tour-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
+.tour-actions > :first-child { margin-inline-end: auto; }
+.m4-panel, .m7-example-picker, #tour-run-controls, #portable-execute { scroll-margin-top: 1rem; }
+.builder-mode { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.builder-mode .m4-hint { flex-basis: 100%; }
+.onboarding-start { margin-block-end: 1rem; }
 .breadcrumbs ol, .breadcrumbs li { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .breadcrumbs { color: var(--muted); font-size: .84rem; }
 .breadcrumbs [aria-current="page"] { color: var(--foreground); font-weight: 650; }
@@ -512,6 +543,9 @@
 
 @media (max-width: 390px) {
   .theme-label { display: none; }
+}
+@media (max-width: 480px) {
+  .topbar-actions .theme-label { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -45,9 +45,11 @@ export function AdapterInstructions() {
       <summary>Set up the adapter</summary>
       <pre><code>{setupCommands}</code></pre>
     </details>
-    <h3>Try the stock example</h3>
+    <details className="local-app-details">
+    <summary>Try the stock example</summary>
     <p className="m4-hint">Put the exported file in the checkout as <code>faultlab-scenario.json</code>. Use the default stock scenario to see Broken fail (expected exit 1) and Fixed pass.</p>
-    <pre className="local-app-code"><code>{stockCommands}</code></pre>
+    <pre><code>{stockCommands}</code></pre>
+    </details>
     <details className="local-app-details">
       <summary>Use your own trusted preview</summary>
       <p>In a project beside the FaultLab checkout, save this as <code>faultlab-run.mjs</code> next to your exported JSON.
@@ -123,8 +125,9 @@ export function PortableReports({ scenario, reports, onImport, messages }: {
 }) {
   return <section className="m4-panel" aria-labelledby="portable-import">
     <h2 id="portable-import">Import and compare results</h2>
-    <p><strong>Not authenticated evidence.</strong> FaultLab checks identity and consistency, not who produced the file or whether a browser actually ran.
-      Imported results stay on this page and never appear in controller run history.</p>
+    <p><strong>Imported reports — not authenticated evidence.</strong> FaultLab checks identity and consistency, not who produced the file or whether a browser actually ran.
+      Imported results stay on this page; controller-generated demo evidence appears separately in Test Runs and Evidence Explorer.</p>
+    <p className="m4-hint">A verdict is the reported outcome. To check a fix, use the same scenario file and look for a confirmed fault in both reports and a change from Failed to Passed.</p>
     {!scenario && <p className="m4-hint">Export or open the original scenario JSON before importing its results.</p>}
     <div className="m4-grid">
       {variants.map(({ id, label }) => {

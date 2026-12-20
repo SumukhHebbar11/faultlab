@@ -1,11 +1,12 @@
 import { ChevronRight, HardDrive, Menu, ShieldCheck } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useMatches, useNavigation } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { destinationEntries, destinationGroups, destinations, type DestinationId } from './destinations'
 import { ThemeToggle } from './theme'
+import { GuidedTour, saveTourPreference, shouldOfferTour, TourTrigger } from './guided-tour'
 
 export type RouteMeta = { title: string; destination?: DestinationId; parent?: DestinationId }
 
@@ -114,14 +115,28 @@ export function Shell() {
   const location = useLocation()
   const previousPath = useRef(location.pathname)
   const main = useRef<HTMLElement>(null)
+  const [tourOpen, setTourOpen] = useState(shouldOfferTour)
+  const tourOrigin = useRef<{ path: string; trigger: HTMLElement | null }>({ path: location.pathname, trigger: null })
+  const restoreTourFocus = useRef(false)
+  const dismissTour = useCallback((outcome: 'finished' | 'skipped') => {
+    saveTourPreference(outcome)
+    restoreTourFocus.current = true
+    setTourOpen(false)
+  }, [])
   useLayoutEffect(() => {
     const focusMoved = previousPath.current !== location.pathname
     previousPath.current = location.pathname
-    if (focusMoved) {
+    if (tourOpen) return
+    if (restoreTourFocus.current) {
+      restoreTourFocus.current = false
+      const { path, trigger } = tourOrigin.current
+      const destination = path === location.pathname && trigger?.isConnected ? trigger : main.current
+      destination?.focus({ preventScroll: true })
+    } else if (focusMoved) {
       main.current?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     }
-  }, [location.pathname])
+  }, [location.pathname, tourOpen])
 
   return (
     <div className="shell">
@@ -129,7 +144,13 @@ export function Shell() {
       <Sidebar active={meta?.destination} onCurrentPageSelected={() => main.current?.focus()} />
       <header className="topbar">
         <Breadcrumb meta={meta ?? { title: 'FaultLab' }} />
-        <ThemeToggle />
+        <div className="topbar-actions">
+          <TourTrigger onClick={() => {
+            tourOrigin.current = { path: location.pathname, trigger: document.activeElement as HTMLElement }
+            setTourOpen(true)
+          }} />
+          <ThemeToggle />
+        </div>
       </header>
       <main id="main-content" className="workspace" ref={main} tabIndex={-1}>
         <div className="workspace-content">
@@ -138,6 +159,7 @@ export function Shell() {
           <Outlet />
         </div>
       </main>
+      {tourOpen && <GuidedTour onDismiss={dismissTour} />}
     </div>
   )
 }

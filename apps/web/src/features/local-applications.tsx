@@ -6,7 +6,7 @@ import { maxPortableBytes, createPortableScenario, parsePortableScenario, portab
   type PortableScenario } from '../../../../packages/contracts/src/portable-scenario.ts'
 import { parsePortableResult, type PortableResult } from '../../../../packages/contracts/src/portable-result.ts'
 import { errorStatusSchema } from '../../../../packages/contracts/src/scenario.ts'
-import { Field, StepEditor, type Errors } from './scenario-fields'
+import { BuilderMode, Field, StepEditor, type Errors } from './scenario-fields'
 import { newStep, stepDrafts, stepInputs, type DraftStep, type Variant } from './scenario-draft'
 import { AdapterInstructions, PortableReports } from './local-application-results'
 
@@ -52,6 +52,7 @@ function downloadScenario(wire: string) {
 
 export function LocalApplications() {
   const [draft, setDraft] = useState(stockDraft)
+  const [advanced, setAdvanced] = useState(false)
   const [revision, setRevision] = useState<Revision>()
   const [reports, setReports] = useState<Partial<Record<Variant, PortableResult>>>({})
   const [errors, setErrors] = useState<Errors>({})
@@ -59,6 +60,7 @@ export function LocalApplications() {
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
   const focusStep = useRef<string | undefined>(undefined)
+  const validationMessage = useRef<HTMLDivElement>(null)
   const addStep = useRef<HTMLButtonElement>(null)
   const contract = portableContractSchema.safeParse({
     projectId: draft.projectId,
@@ -107,7 +109,10 @@ export function LocalApplications() {
       setErrors(fields)
       const [firstPath, message] = Object.entries(fields)[0]!
       setFeedback({ at: 'draft', kind: 'error', message: 'Check the scenario fields: ' + message })
-      document.getElementById(firstPath)?.focus()
+      const invalidField = document.getElementById(firstPath)
+      setAdvanced(true)
+      const focusTarget = invalidField ?? validationMessage.current
+      focusTarget?.focus()
       return
     }
     void perform('draft', async () => {
@@ -146,20 +151,29 @@ export function LocalApplications() {
   }
 
   return <>
-    <PageHeader title="Local Applications" description="Design a fault scenario here, run it in your trusted local preview, and bring back the result." />
+    <PageHeader title="Local Applications" description="Test a trusted preview with the developer adapter. FaultLab does not connect to your app or run it from this page." />
+    <section className="m4-panel onboarding-start" aria-labelledby="portable-start">
+      <h2 id="portable-start">Before you start</h2>
+      <p>Use a built preview and one synthetic GET handler registered in your test script. This form starts with the stock example; no live server or URL is needed.</p>
+      <ol className="m7-flow">
+        <li><strong>Configure and export</strong><span>Set the request failure and what the screen should show. Export the test as JSON.</span></li>
+        <li><strong>Run in your terminal</strong><span>Follow the <a className="m4-link" href="#portable-execute">adapter instructions</a> for your trusted preview.</span></li>
+        <li><strong>Import and compare</strong><span>Run Broken and Fixed with the same exported test, then import both result files.</span></li>
+      </ol>
+    </section>
     <div className="m4-layout local-app-layout">
       <form className="m4-stack" noValidate onSubmit={exportDraft}>
         <section className="m4-panel" aria-labelledby="portable-author">
           <h2 id="portable-author">Configure scenario</h2>
-          <p className="m4-hint">Starts with a synthetic stock check. Use registered preview paths, never URLs.</p>
+          <BuilderMode advanced={advanced} onChange={setAdvanced} />
           <div className="m4-grid">
             <Field path="projectId" label="Project ID" errors={errors} help="Match the ID in your adapter script. Use lowercase letters, numbers and hyphens.">
               {props => <input {...props} value={draft.projectId} onChange={e => edit({ projectId: e.target.value })} />}
             </Field>
-            <Field path="entryPath" label="Preview entry path" errors={errors} help="The registered HTML document, usually /.">
+            {advanced && <Field path="entryPath" label="Preview entry path" errors={errors} help="The registered HTML document, usually /.">
               {props => <input {...props} value={draft.entryPath} onChange={e => edit({ entryPath: e.target.value })} />}
-            </Field>
-            <Field path="rule.pathname" label="GET endpoint" errors={errors} help="Exact, case-sensitive path. No queries, wildcards or fragments.">
+            </Field>}
+            <Field path="rule.pathname" label="GET endpoint" errors={errors} help="The exact request path your app calls, e.g. /api/stock. No URLs, queries or wildcards.">
               {props => <input {...props} value={draft.endpoint} onChange={e => edit({ endpoint: e.target.value })} />}
             </Field>
             <Field path="fault.status" label="HTTP error status" errors={errors}>
@@ -167,17 +181,18 @@ export function LocalApplications() {
                 {Array.from(errorStatusSchema.values, status => <option key={status}>{status}</option>)}
               </select>}
             </Field>
-            <Field path="rule.expectedMatches" label="Expected fault count" errors={errors} help="How many times the browser must receive the fault.">
+            {advanced && <Field path="rule.expectedMatches" label="Expected fault count" errors={errors} help="How many times the browser must receive the fault.">
               {props => <input {...props} type="number" min={1} max={5} value={draft.count} onChange={e => edit({ count: e.target.value })} />}
-            </Field>
+            </Field>}
           </div>
+          {!advanced && <p className="m4-hint">Preview: <code>{draft.entryPath || 'Not set'}</code> · Expected faults: {draft.count || 'Not set'}</p>}
         </section>
         <section className="m4-panel" aria-labelledby="portable-steps">
           <h2 id="portable-steps">Actions and assertions</h2>
-          <p className="m4-hint">Steps run in order and need at least one required assertion. Use synthetic data only; the exported scenario includes the text you enter.</p>
+          <p className="m4-hint">An action does something, like clicking Check stock. An assertion checks what the screen shows, like “Unavailable. Try again.” Use synthetic data; the file includes the text you enter.</p>
           {errors.steps && <p className="m4-error">{errors.steps}</p>}
           <ol className="m4-stack">{draft.steps.map((step, index) => <StepEditor key={step.id} step={step}
-            index={index} total={draft.steps.length} errors={errors}
+            index={index} total={draft.steps.length} errors={errors} advanced={advanced}
             fillHelp="Synthetic text only. The adapter fills text fields marked data-synthetic without autocomplete."
             update={patch => edit({ steps: draft.steps.map(row => row.id === step.id ? { ...row, ...patch } : row) })}
             move={direction => {
@@ -201,7 +216,7 @@ export function LocalApplications() {
             }}><Plus data-icon="inline-start" aria-hidden="true" /> Add step</Button>
             <Button type="submit" disabled={busy}><Download data-icon="inline-start" aria-hidden="true" /> Export scenario JSON</Button>
           </div>
-          {messageAt(feedback, 'draft')}
+          <div ref={validationMessage} tabIndex={-1}>{messageAt(feedback, 'draft')}</div>
         </section>
       </form>
       <aside className="m4-stack" aria-label="Adapter instructions and scenario file">
@@ -211,7 +226,7 @@ export function LocalApplications() {
             <code className="local-app-digest">{revision.scenario.revisionId}</code>
             <p className="m4-hint">{unchanged ? 'Use this exact JSON for both builds.'
               : 'Draft changes are not in this revision. Export them to start a new comparison.'}</p>
-          </> : <p className="m4-hint">Export to seal a revision, or open a previously exported file to inspect its results.</p>}
+          </> : <p className="m4-hint">A revision is an exact copy of the test. Export a new one or open the original file to inspect its results.</p>}
           <Field path="open-portable" label="Open scenario JSON" errors={{}}>
             {props => <input {...props} type="file" accept=".json,application/json" onChange={event => {
               const file = event.currentTarget.files?.[0]

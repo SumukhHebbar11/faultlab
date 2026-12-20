@@ -15,11 +15,13 @@ export function Dashboard() {
       <section className="m7-hero" aria-labelledby="start-demo">
         <div className="m7-hero-content">
           <h2 id="start-demo">Run a failure. Verify the recovery.</h2>
-          <p>Choose a bundled React example, inject a controlled request fault, and compare how broken and corrected code behave in Chromium.</p>
+          <p>Choose a bundled app, simulate a failure, and decide what the app should show. Run the scenario, inspect the result, then replay the same test to check the fix.</p>
           <div className="m5-toolbar">
             <Button asChild><Link to="/demo">Start guided demo <ArrowRight aria-hidden="true" /></Link></Button>
             <Button asChild variant="outline"><Link to="/scenarios/new">New scenario</Link></Button>
+            <Button asChild variant="outline"><Link to="/local-applications">Test a trusted local application</Link></Button>
           </div>
+          <p className="m4-hint">Bundled demos run in FaultLab. For your own preview, run the developer adapter separately and import its results.</p>
         </div>
         <FlaskConical aria-hidden="true" className="m7-hero-mark" strokeWidth={1.25} />
       </section>
