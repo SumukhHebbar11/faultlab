@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { listen } from './server.ts'
+import { sha256 } from '../storage/files.ts'
 
 const contract = {
   title: 'Retry path', entryPath: '/', target: { kind: 'demo' },
@@ -184,6 +185,22 @@ test('retains comparison proof and handles tampered PNGs and diagnostics limits 
     assert.equal(snapshot.evidence.captureStatus.console, 'unavailable')
     assert.equal(snapshot.evidence.screenshot, null)
     assert.equal(snapshot.run.manifest.verdict.kind, 'PASSED')
+
+    // Simulate a pre-temporal store, including its previously saved pairs.
+    await app.close()
+    for (const id of [left, right]) {
+      const file = join(root, 'runs', id + '.json')
+      const entry = JSON.parse(readFileSync(file, 'utf8'), (key, value) =>
+        key === 'sampleAt' ? undefined : key === 'runner' ? 'm7' : value)
+      entry.checksum = sha256(JSON.stringify(entry.payload))
+      writeFileSync(file, JSON.stringify(entry))
+    }
+    app = await listen(0, root)
+    api = await connect(app.origin)
+    const legacy = await (await api(`/compare?left=${left}&right=${right}`)).json()
+    assert.equal(legacy.right.run.manifest.verdict.kind, 'PASSED')
+    assert.equal(legacy.result.outcome, 'inconclusive')
+    assert.deepEqual((await (await api('/dashboard')).json()).comparisons, [])
   } finally {
     await app.close()
     rmSync(root, { force: true, recursive: true })

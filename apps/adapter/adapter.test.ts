@@ -10,6 +10,19 @@ import { stockPreview } from '../../examples/adapter-stock/preview.ts'
 const example = new URL('../../examples/adapter-stock/stock.json', import.meta.url)
 const healthy = new URL('../../examples/adapter-stock/healthy.json', import.meta.url)
 
+test('precondition-only adapter observations cannot establish a pass or be imported as one', async () => {
+  const { contract } = await parsePortableScenario(await readFile(example))
+  const [fill, click] = contract.steps
+  const wire = JSON.stringify(await createPortableScenario({ ...contract, steps: [
+    { id: 'pre', kind: 'visible', locator: click!.locator }, fill, click,
+  ] }))
+  const result = await runPortableScenario(wire, (await stockPreview(false)).project)
+  assert.deepEqual(result.verdict, { kind: 'INCONCLUSIVE', reason: 'NO_POST_FAULT_ASSERTION' })
+  assert.equal(result.faultCounts.confirmed, 1)
+  await parsePortableResult(JSON.stringify(result), wire)
+  await assert.rejects(parsePortableResult(JSON.stringify({ ...result, verdict: { kind: 'PASSED' } }), wire))
+})
+
 test('real Chromium: healthy, broken, fixed replay, missing fault, sanitized report and cleanup', async () => {
   const bytes = await readFile(example)
   const baselineBytes = await readFile(healthy)

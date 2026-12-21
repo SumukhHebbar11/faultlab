@@ -16,6 +16,30 @@ Use the [Windows setup](installation.md) and build first. The real-browser and c
 
 Integration and spike pre-scripts compile the guardian. E2E uses one worker and zero retries. Run a focused regression with `npm.cmd run test:e2e -- tests/e2e/stage5-review.spec.ts --workers=1 --retries=0`; the release subset is not additional unique cases, and compiled scenario checks overlap source integration. The matrix/repeat rows are browser runs within tests, not independently named tests. Do not add those row counts to test totals.
 
+## v0.2.0 audit regressions
+
+The table above is historical. On this candidate also run `npm.cmd run test:adapter`, `node --test scripts/verify-release.test.mjs`, `npm.cmd audit --audit-level=high`, `node node_modules/typescript/bin/tsc -p experiments/v02` and `node --test experiments/v02/preview.probe.ts`. The last two are the separate synthetic feasibility control, not product support. The [audit regressions](../tests/e2e/audit.spec.ts) run within full E2E or via `npm.cmd run test:e2e -- tests/e2e/audit.spec.ts --workers=1 --retries=0`. They include the exact local draft, TicketDesk imports, same-template exits, precondition-only proof and comparison pickers. Use fresh stores, not a previous user's runs.
+
+## Public CI and the release host
+
+**Status: blocked.** [Windows CI](https://github.com/SumukhHebbar11/faultlab/actions/runs/50442519101) and [published-source verification](https://github.com/SumukhHebbar11/faultlab/actions/runs/50317551500) failed. The [hosted measurements](08-automate.md#where-to-run-the-guarded-checks) show a high-integrity parent (12288). Its worker inherits that token. The [guardian](../apps/local/src/runner/Job.cs) requires a sibling worker at 8192 **before** job assignment and the ready handshake. Without that handshake the browser cannot start a valid guarded run. Canonical scratch paths fixed a separate storage issue, not the token. Do not disable the sandbox, relax the token check, substitute an unguarded browser, or retry away a failed gate.
+
+**Proposed qualification procedure, not a deployed workflow:**
+
+1. Keep hosted checkout, locked install, typecheck, build, unit, tooling, audit and release-asset verification. Require a separate protected browser job on the **same immutable SHA**. Never run unreviewed PR code on a persistent private runner. Provision a fresh Windows 11 x64 VM per reviewed SHA, UAC on, dedicated standard user, no credentials or shared user profile. Start the ephemeral runner in that user's normal session, not an elevated service. Use read-only permissions, pinned actions and canonical per-job scratch/cache directories. Destroy the VM afterward.
+2. Before loading project code, fail closed if the VM, token or SHA does not match. In a trusted bootstrap, set `REVIEWED_SHA` to the approved full commit and check:
+
+   ~~~powershell
+   $os = Get-CimInstance Win32_OperatingSystem
+   if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000 -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Windows 11 x64 required' }
+   $groups = whoami.exe /groups /fo csv
+   if ($LASTEXITCODE -or !($groups -match 'S-1-16-8192"')) { throw 'Medium integrity required' }
+   $head = git rev-parse HEAD
+   if ($LASTEXITCODE -or $head -ne $env:REVIEWED_SHA) { throw 'Revision mismatch' }
+   ~~~
+
+3. Follow [installation](installation.md), then run every command above on the candidate including adapter, compiled controls, full and focused Chromium. For the frozen package independently verify and extract the [exact archive](08-automate.md#repeat-release-verification) and run its own documented gate, not candidate code. Capture job assignment, browser RID 8192, sandboxed renderer ≤4096, denial and zero-member cleanup controls. Require success for **both** hosted and protected checks; a missing job, blocked runner, failure or skipped requirement is not success. Keep only sanitized outcomes. No workflow migration, runner enrollment or branch protection change has been made.
+
 ## Interpreting crash cleanup
 
 The table above is historical. The current spike suite has **20** cases. The [real browser test](../apps/local/src/runner/browser.test.ts) kills a worker during a live hold and still requires verified browser/renderer membership and integrity, partial observation without release or completed proof, zero final job members, and cleanup within five seconds. The guardian reports `exit total active remaining`: `remaining` (reported in Node as `reaped`) is sampled **before** job termination, not a count of processes the guardian killed. Chromium can exit first.

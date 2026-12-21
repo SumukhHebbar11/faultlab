@@ -68,7 +68,18 @@ test('unread JSON is not proof; empty HTTP error requires completion; supporting
   assert.deepEqual(result.verdict, { kind: 'PASSED' })
   assert.deepEqual(result.faultCounts, { expected: 1, matched: 1, confirmed: 1 })
   assert.equal(result.cleanup, 'verified')
-  assert.equal(result.schemaVersion, 2)
+  assert.equal(result.schemaVersion, 3)
+  const old = { ...result, schemaVersion: 2, steps: result.steps.map(({ stepId, at, ...rest }) => {
+    if ('sampleAt' in rest) delete rest.sampleAt
+    return { stepId, at, ...rest }
+  }) }
+  assert.equal((await parsePortableResult(JSON.stringify(old), wire)).schemaVersion, 2)
+  const early = { ...result, steps: [{ ...result.steps[0], sampleAt: result.faults[0]!.at }] }
+  await assert.rejects(parsePortableResult(JSON.stringify(early), wire), /Invalid portable result/)
+  const inconclusive = { ...early, verdict: { kind: 'INCONCLUSIVE', reason: 'NO_POST_FAULT_ASSERTION' } }
+  await parsePortableResult(JSON.stringify(inconclusive), wire)
+  await assert.rejects(parsePortableResult(JSON.stringify({ ...early, verdict: { kind: 'INCONCLUSIVE', reason: 'MISSING_FAULT' } }), wire))
+  await assert.rejects(parsePortableResult(JSON.stringify({ ...old, schemaVersion: 3 }), wire))
   assert.doesNotMatch(JSON.stringify(result), /tickets|stats/)
   await parsePortableResult(JSON.stringify(result), wire)
   await assert.rejects(parsePortableResult(JSON.stringify(result), wire, unread.executionDigest), /execution identity/)

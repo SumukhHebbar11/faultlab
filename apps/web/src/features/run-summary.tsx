@@ -2,10 +2,12 @@ import { Link } from 'react-router'
 import { executionDuration, type RunManifest } from '../../../../packages/contracts/src/run.ts'
 import type { RunSummary as Summary } from '../../../../packages/contracts/src/api.ts'
 import { Badge } from '@/components/ui/badge'
+import { temporalRunner } from '../../../../packages/contracts/src/timing.ts'
 
 export function RunVerdict({ manifest }: { manifest: RunManifest }) {
   if (manifest.phase !== 'finished') return <Badge variant="outline">{manifest.phase}</Badge>
   const { kind } = manifest.verdict
+  if (manifest.versions.runner !== temporalRunner) return <Badge variant="outline">Historical · {kind.replace('_', ' ')}</Badge>
   return <Badge variant={kind === 'PASSED' ? 'success' : kind === 'INCONCLUSIVE' ? 'warning' : 'destructive'}>
     {kind.replace('_', ' ')}
   </Badge>

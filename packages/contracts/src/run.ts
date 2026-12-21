@@ -25,7 +25,7 @@ export const executionErrorReasonSchema = z.enum([
 
 export const verdictSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('EXECUTION_ERROR'), reason: executionErrorReasonSchema }),
-  z.strictObject({ kind: z.literal('INCONCLUSIVE'), reason: z.literal('MISSING_FAULT') }),
+  z.strictObject({ kind: z.literal('INCONCLUSIVE'), reason: z.enum(['MISSING_FAULT', 'NO_POST_FAULT_ASSERTION']) }),
   z.strictObject({ kind: z.literal('FAILED'), reason: z.literal('ASSERTION_FAILED') }),
   z.strictObject({ kind: z.literal('PASSED') }),
 ])
@@ -69,7 +69,7 @@ const finishedRun = z.strictObject({
   path: ['finishedAt'], message: 'Finish time cannot precede acceptance.',
 }).refine(({ faultCounts: { expected, matched, confirmed }, verdict }) => {
   if (verdict.kind === 'EXECUTION_ERROR') return true
-  if (verdict.kind === 'INCONCLUSIVE') return matched === confirmed && confirmed < expected
+  if (verdict.kind === 'INCONCLUSIVE' && verdict.reason === 'MISSING_FAULT') return matched === confirmed && confirmed < expected
   return matched === expected && confirmed === expected
 }, { path: ['faultCounts'], message: 'Fault counts are inconsistent with the recorded verdict.' })
 
@@ -129,8 +129,8 @@ const expectation = z.discriminatedUnion('kind', [
 ])
 export const stepObservationSchema = z.discriminatedUnion('outcome', [
   z.strictObject({ ...observation, outcome: z.literal('actionCompleted'), action: z.enum(['click', 'fill']) }),
-  z.strictObject({ ...observation, outcome: z.literal('passed'), required: z.boolean(), expectation, observed: summary }),
-  z.strictObject({ ...observation, outcome: z.literal('failed'), required: z.boolean(), expectation, observed: summary }),
+  z.strictObject({ ...observation, outcome: z.literal('passed'), sampleAt: offset.optional(), required: z.boolean(), expectation, observed: summary }),
+  z.strictObject({ ...observation, outcome: z.literal('failed'), sampleAt: offset.optional(), required: z.boolean(), expectation, observed: summary }),
   z.strictObject({ ...observation, outcome: z.literal('notRun'), reason: z.enum(['EARLIER_ASSERTION_FAILED', 'EXECUTION_STOPPED']) }),
   z.strictObject({ ...observation, outcome: z.literal('error'), reason: executionErrorReasonSchema }),
 ])

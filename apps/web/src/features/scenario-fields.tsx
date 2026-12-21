@@ -5,6 +5,17 @@ import { Button } from '@/components/ui/button'
 import { stepLabels, type DraftStep } from './scenario-draft'
 
 export type Errors = Record<string, string>
+
+export function TimingHint({ steps }: { steps: DraftStep[] }) {
+  const action = steps.findLastIndex(step => step.kind === 'click' || step.kind === 'fill')
+  const positive = steps.some((step, index) => index > action && step.required &&
+    (step.kind === 'visible' || step.kind === 'textEquals'))
+  return <p className={positive ? 'm4-hint' : 'm4-error'}>
+    {!positive && <strong>Check the result after the action. </strong>}
+    A pass needs a required Visible or Text equals check sampled after the last fault completes.
+    Check a specific response, not an existing control. Timing alone cannot prove recovery.
+  </p>
+}
 type FieldProps = { id: string, 'aria-invalid': boolean, 'aria-describedby'?: string }
 
 export function BuilderMode({ advanced, onChange }: { advanced: boolean; onChange: (advanced: boolean) => void }) {

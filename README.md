@@ -2,6 +2,8 @@
 
 **Break it before your users do.**
 
+**Version note:** This checkout is the unreleased v0.2.0 candidate. The [published v0.1.0 ZIP](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0) is the bundled lab only. It does not include the tours, developer adapter or [post-fault pass rule](docs/user-guide.md#what-a-pass-proves). Its PASSED can describe preconditions alone. [Public Windows checks are failing](docs/testing.md#public-ci-and-the-release-host); passing local checks do not replace them.
+
 A happy-path frontend can leave users with a spinner or a misleading empty state when a request fails. FaultLab is an interactive, local-first frontend resilience lab. It runs bundled React fixtures in real Chromium, confirms what happened to a request, and checks what the user sees.
 
 ![Demo Playground showing the bundled examples and Broken/Fixed variants](evidence/m7-screenshots/demo-playground.png)

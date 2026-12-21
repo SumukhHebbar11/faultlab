@@ -35,7 +35,7 @@ export function Dashboard() {
             {metrics.verdicts.map(({ kind, count }) => <div key={kind}><dt>{kind.replace('_', ' ')}</dt>
               <dd data-testid={`verdict-${kind}`}>{count}</dd></div>)}
           </dl>
-          <p className="m4-hint">{metrics.archivedScenarios} archived · Verdict counts describe completed FaultLab runs only.</p>
+          <p className="m4-hint">{metrics.archivedScenarios} archived · Counts include historical verdicts, which did not require post-fault checks.</p>
         </>}
       </section>
       <div className="m4-grid items-start">

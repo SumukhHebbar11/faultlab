@@ -1,4 +1,5 @@
 import { Activity, Square } from 'lucide-react'
+import { temporalRunner } from '../../../../packages/contracts/src/timing.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { id as runIdSchema } from '../../../../packages/contracts/src/common.ts'
@@ -122,11 +123,13 @@ function Monitor({ id }: { id: string }) {
     {!state || !manifest ? <p className="m4-hint">{failure ? <Link className="m4-link" to="/runs">Back to Test Runs</Link> : 'Loading current run…'}</p> :
       <div className="m4-stack">
         <section className="m4-panel m4-run-banner" aria-labelledby="run-state">
-          <div className="m4-heading-row"><h2 id="run-state" ref={statusHeading} tabIndex={-1}><Activity aria-hidden="true" /> {finished ? verdictLabel[manifest.verdict.kind] : phaseLabel[manifest.phase]}</h2>
-            <Badge variant={finished ? manifest.verdict.kind === 'PASSED' ? 'success' : manifest.verdict.kind === 'INCONCLUSIVE' ? 'warning' : 'destructive' : 'outline'}>
+          <div className="m4-heading-row"><h2 id="run-state" ref={statusHeading} tabIndex={-1}><Activity aria-hidden="true" /> {finished && manifest.versions.runner !== temporalRunner && 'Historical · '}{finished ? verdictLabel[manifest.verdict.kind] : phaseLabel[manifest.phase]}</h2>
+            <Badge variant={finished && manifest.versions.runner === temporalRunner ? manifest.verdict.kind === 'PASSED' ? 'success' : manifest.verdict.kind === 'INCONCLUSIVE' ? 'warning' : 'destructive' : 'outline'}>
               {finished ? 'Final verdict' : connection === 'live' ? 'Live' : connection === 'retrying' ? 'Reconnecting' : 'Connecting'}</Badge>
           </div>
-          {finished && <p>{manifest.verdict.kind === 'PASSED' ? 'All required assertions passed with the exact fault count confirmed.' : verdictReasons[manifest.verdict.reason]}</p>}
+          {finished && manifest.versions.runner !== temporalRunner && <p>Historical verdict. Post-fault timing was not verified. Replay this revision for a current assessment.</p>}
+          {finished && <p>{manifest.verdict.kind !== 'PASSED' ? verdictReasons[manifest.verdict.reason]
+            : manifest.versions.runner === temporalRunner && 'All required checks passed with exact fault proof, including a positive post-fault check. This shows what was observed, not what caused it.'}</p>}
           {finished && <Button asChild variant="outline"><Link to={`/runs/${id}${source ? '?source=' + source : ''}#evidence`}>Inspect evidence</Link></Button>}
           {activeStep && <p className="m4-hint">Current step: {state.steps.indexOf(activeStep) + 1} · {stepLabels[activeStep.kind]}</p>}
           <dl className="m4-metrics">

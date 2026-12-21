@@ -3,10 +3,11 @@ import { proofAgrees, runReportSchema, stepsAgree, type RunReport } from './api.
 import { schemaVersion } from './common.ts'
 import { stepIdSchema } from './scenario.ts'
 import type { FaultProof, StepObservation } from './run.ts'
+import { changedFaultCheck, temporalRunner } from './timing.ts'
 
 const outcome = z.enum(['fixVerified', 'regression', 'bothPassed', 'bothFailed', 'inconclusive'])
 const condition = z.enum(['SAME_RUN', 'UNCHANGED_VARIANT', 'REVISION', 'BROWSER', 'RUNNER', 'ENVIRONMENT', 'VIEWPORT', 'TIMEOUTS',
-  'CAPTURE', 'TARGET', 'CLEANUP', 'FAULTS', 'VERDICTS', 'ASSERTIONS'])
+  'CAPTURE', 'TARGET', 'CLEANUP', 'FAULTS', 'VERDICTS', 'ASSERTIONS', 'TIMING'])
 const assertionOutcome = z.enum(['passed', 'failed', 'error', 'notRun', 'missing'])
 const assertionPair = z.strictObject({
   stepId: stepIdSchema, index: z.int().min(1).max(20), required: z.boolean(), left: assertionOutcome, right: assertionOutcome,
@@ -15,10 +16,12 @@ const assertionPair = z.strictObject({
 const resultSchema = z.strictObject({
   outcome, issues: z.array(condition).max(condition.options.length), assertions: z.array(assertionPair).max(20),
 })
-export const comparisonSchema = z.strictObject({
+const comparisonData = z.strictObject({
   schemaVersion, left: runReportSchema, right: runReportSchema, result: resultSchema,
 })
-export type Comparison = z.infer<typeof comparisonSchema>
+export type Comparison = z.infer<typeof comparisonData>
+export const comparisonSchema = comparisonData.refine(({ left, right, result }) =>
+  JSON.stringify(compareRuns(left, right).result) === JSON.stringify(result), 'Comparison does not agree with the reports.')
 type Issue = z.infer<typeof condition>
 
 function assertionResult(row: StepObservation | undefined): z.infer<typeof assertionOutcome> {
@@ -63,6 +66,7 @@ export function compareRuns(left: RunReport, right: RunReport): Comparison {
   const bv = b.phase === 'finished' ? b.verdict.kind : undefined
   if ((av !== 'PASSED' && av !== 'FAILED') || (bv !== 'PASSED' && bv !== 'FAILED')) issues.push('VERDICTS')
   else if (av !== bv && a.target.variant === b.target.variant) issues.push('UNCHANGED_VARIANT')
+  if (a.versions.runner !== temporalRunner || b.versions.runner !== temporalRunner) issues.push('TIMING')
 
   const align = revisionMatches && same(left.run.steps, right.run.steps)
   const assertions = align ? left.run.steps.flatMap((step, index) => {
@@ -74,6 +78,10 @@ export function compareRuns(left: RunReport, right: RunReport): Comparison {
       observedChanged: !!before && !!after && 'observed' in before && 'observed' in after && before.observed !== after.observed }]
   }) : []
   if (revisionMatches && (!align || !stepsAgree(left) || !stepsAgree(right))) issues.push('ASSERTIONS')
+  if (!issues.length && av !== bv) {
+    const [failed, passed] = av === 'FAILED' ? [left.evidence, right.evidence] : [right.evidence, left.evidence]
+    if (!changedFaultCheck(failed.steps, failed.faults, passed.steps, passed.faults)) issues.push('TIMING')
+  }
 
   let outcome: z.infer<typeof resultSchema>['outcome'] = 'inconclusive'
   if (!issues.length) {

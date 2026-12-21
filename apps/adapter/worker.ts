@@ -126,10 +126,12 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
         attempt.responseAt = now()
       }
     })
+    let lastTerminal = -1
     context.on('requestfinished', request => {
       const attempt = attempts.get(request)
       if (!attempt) return
       attempt.finishedAt = now()
+      lastTerminal = attempt.finishedAt
       attempt.terminal.resolve(true)
     })
     context.on('requestfailed', request => {
@@ -231,8 +233,8 @@ async function exercise(browser: Browser, origin: string, start: Start, data: Pr
       if (failed) data.steps.push({ stepId, at: now(), outcome: 'notRun', reason: 'EARLIER_ASSERTION_FAILED' })
       else {
         try {
-          const row = await executeStep(page, { ...step, id: stepId }, stop.signal, redactText)
-          data.steps.push({ ...row, at: now() })
+          const row = await executeStep(page, { ...step, id: stepId }, stop.signal, () => lastTerminal, redactText, now)
+          data.steps.push(row)
           if (row.outcome === 'error') fail(row.reason)
           failed = row.outcome === 'failed' && row.required
         } catch {

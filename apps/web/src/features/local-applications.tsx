@@ -7,7 +7,7 @@ import { maxPortableBytes, createPortableScenario, parsePortableScenario, portab
   type PortableScenario } from '../../../../packages/contracts/src/portable-scenario.ts'
 import { parsePortableResult, type PortableResult } from '../../../../packages/contracts/src/portable-result.ts'
 import { errorStatusSchema } from '../../../../packages/contracts/src/scenario.ts'
-import { BuilderMode, Field, StepEditor, type Errors } from './scenario-fields'
+import { BuilderMode, Field, StepEditor, TimingHint, type Errors } from './scenario-fields'
 import { newStep, stepDrafts, stepInputs, type DraftStep, type Variant } from './scenario-draft'
 import { AdapterInstructions, PortableReports } from './local-application-results'
 
@@ -193,6 +193,7 @@ export function LocalApplications() {
         <section className="m4-panel" aria-labelledby="portable-steps">
           <h2 id="portable-steps">Actions and assertions</h2>
           <p className="m4-hint">An action does something, like clicking Check stock. An assertion checks what the screen shows, like “Unavailable. Try again.” Use synthetic data; the file includes the text you enter.</p>
+          <TimingHint steps={draft.steps} />
           {errors.steps && <p className="m4-error">{errors.steps}</p>}
           <ol className="m4-stack">{draft.steps.map((step, index) => <StepEditor key={step.id} step={step}
             index={index} total={draft.steps.length} errors={errors} advanced={advanced}

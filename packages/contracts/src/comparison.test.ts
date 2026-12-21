@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { runReportSchema } from './api.ts'
-import { compareRuns } from './comparison.ts'
+import { compareRuns, comparisonSchema } from './comparison.ts'
 import type { Verdict } from './run.ts'
 
 const leftId = '00000000-0000-4000-8000-000000000001'
@@ -14,14 +14,14 @@ const missing = { kind: 'INCONCLUSIVE', reason: 'MISSING_FAULT' } as const
 function report(runId: string, kind: Verdict, overrides: object = {}) {
   const confirmed = kind.kind === 'INCONCLUSIVE' ? 0 : 1
   const steps = [{ id: 'recovery', kind: 'visible', required: true }]
-  const observations = [{ stepId: 'recovery', at: 20, outcome: kind.kind === 'FAILED' ? 'failed' : 'passed',
+  const observations = [{ stepId: 'recovery', sampleAt: 18, at: 20, outcome: kind.kind === 'FAILED' ? 'failed' : 'passed',
     required: true, expectation: { kind: 'visible' }, observed: kind.kind === 'FAILED' ? 'absent' : 'visible' }]
   const faults = confirmed ? [{ kind: 'httpError', match: 1, at: 10, responseAt: 12, finishedAt: 14, status: 503 }] : []
   return runReportSchema.parse({
     run: { cursor: 1, events: [], steps, observations, faults, cleanup: 'verified', title: 'Control', pathname: '/data',
       manifest: {
         phase: 'finished', schemaVersion: 1, runId, revisionId, revisionDigest: 'a'.repeat(64), verdict: kind,
-        versions: { browser: '160.0.8195.19', runner: 'm5' }, target: { kind: 'demo', variant: runId === leftId ? 'broken' : 'fixed' },
+        versions: { browser: '160.0.8195.19', runner: 'm7-temporal' }, target: { kind: 'demo', variant: runId === leftId ? 'broken' : 'fixed' },
         buildLabel: 'fixture', viewport: { width: 1280, height: 800 }, environment: { platform: 'win32', release: 'Windows test', arch: 'x64', node: 'v24.18.0' },
         capture: { screenshot: true, console: true }, acceptedAt: at, finishedAt: at,
         timeouts: { launchMs: 10000, navigationMs: 10000, actionMs: 3000, runMs: 60000, cleanupMs: 5000 },
@@ -34,6 +34,36 @@ function report(runId: string, kind: Verdict, overrides: object = {}) {
 }
 
 describe('same-revision verification', () => {
+  it('does not verify a setup failure against a passing outcome or accept a forged comparison', () => {
+    const before = report(leftId, failed)
+    const after = report(rightId, passed)
+    for (const row of [...before.run.observations, ...before.evidence.steps]) {
+      if ('expectation' in row) { row.sampleAt = 2; row.at = 3 }
+    }
+    const comparison = compareRuns(before, after)
+    expect(comparison.result.issues).toContain('TIMING')
+    expect(comparisonSchema.safeParse(comparison).success).toBe(true)
+    comparison.result.outcome = 'fixVerified'
+    expect(comparisonSchema.safeParse(comparison).success).toBe(false)
+  })
+  it('reads legacy passes without verifying them and rejects current passes with ambiguous timing', () => {
+    const before = report(leftId, failed)
+    const after = report(rightId, passed)
+    for (const side of [before, after]) {
+      side.run.manifest.versions.runner = 'm7'
+      for (const row of [...side.run.observations, ...side.evidence.steps]) {
+        if ('expectation' in row) delete row.sampleAt
+      }
+      expect(runReportSchema.safeParse(side).success).toBe(true)
+    }
+    expect(compareRuns(before, after).result.outcome).toBe('inconclusive')
+    const current = report(rightId, passed)
+    for (const row of [...current.run.observations, ...current.evidence.steps]) {
+      if ('expectation' in row) row.sampleAt = 14
+    }
+    expect(runReportSchema.safeParse(current).success).toBe(false)
+    expect(compareRuns(report(leftId, failed), current).result.outcome).toBe('inconclusive')
+  })
   it('rejects contradictory observations, missing snapshot copies and misnumbered proof', () => {
     for (const change of ['contradiction', 'copy', 'missing proof', 'index', 'required'] as const) {
       const baseline = report(leftId, failed)
@@ -76,7 +106,7 @@ describe('same-revision verification', () => {
     ['VIEWPORT', { viewport: { width: 800, height: 800 } }],
     ['TIMEOUTS', { timeouts: { launchMs: 10000, navigationMs: 10000, actionMs: 2800, runMs: 60000, cleanupMs: 5000 } }],
     ['CAPTURE', { capture: { screenshot: false, console: true } }],
-    ['ENVIRONMENT', { environment: undefined }], ['BROWSER', { versions: { browser: 'unavailable', runner: 'm5' } }],
+    ['ENVIRONMENT', { environment: undefined }], ['BROWSER', { versions: { browser: 'unavailable', runner: 'm7-temporal' } }],
   ])('rejects changed conditions: %s', (issue, overrides) => {
     const { result } = compareRuns(report(leftId, failed), report(rightId, passed, overrides))
     expect(result.outcome).toBe('inconclusive')

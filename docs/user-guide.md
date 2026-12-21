@@ -1,6 +1,8 @@
 # User guide
 
-1. [Start FaultLab](installation.md) and open its loopback URL. On your first visit, choose the bundled demo tour or the [developer adapter tour](developer-adapter.md). Skip or finish to dismiss the welcome screen; use **Tour** in the top bar to restart. The tour does not save or execute a scenario. An empty history is normal.
+**Local v0.2.0 candidate.** The published v0.1.0 has no tours or adapter and uses the earlier verdict rule. For that version start at the dashboard and explicitly check the [timing of assertions](#what-a-pass-proves).
+
+1. [Start FaultLab](installation.md) and open its loopback URL. Choose **Quick Tour** (bundled demo or [developer adapter](developer-adapter.md)), **Detailed Tour**, or **Explore independently**. Reopen with **Help**. A tour never saves, edits or runs a test. When opened from an editor or comparison, Finish, Skip, Escape and browser Back return to your work, including Basic/Advanced mode, imported reports and selections. This is in-memory restoration, not autosave: export or save before reloading or leaving normally.
 2. From **Dashboard → Start guided demo**, choose **Product catalogue**, **User profile**, or **Analytics dashboard**. Explore both fixture variants: Broken can leave a spinner, show a misleading empty state, or omit slow-state feedback; Fixed gives specific feedback, recovery or progress. Both use the same synthetic data and shared selectors. The playground preview is not execution evidence.
 3. Load one of the four templates (catalogue 503, catalogue abort, invalid profile, slow analytics), or use **Scenario Builder** to start a new draft.
 4. Choose the bundled application and the failure to simulate: an HTTP error, abort, delay (100–5,000 ms), or JSON/plain-text override (up to 16 KiB UTF-8). **Basic** uses the template or draft settings. Open **Advanced** to change the exact GET endpoint, expected fault count (1–5), or check timing and matching. Switching views does not change those settings.
@@ -19,7 +21,16 @@
 | --- | --- |
 | **PASSED** | Fixed catalogue confirms the 503 and both required recovery checks pass: service-unavailable text and a visible **Try again**. |
 | **FAILED** | Broken catalogue confirms the 503, but required feedback is missing. The suffix after the failed assertion is skipped. |
-| **INCONCLUSIVE** | A wrong pathname produces no confirmed match even though a recovery assertion passes. |
+| **INCONCLUSIVE** | Too few faults were confirmed, or all required checks passed but none was a positive post-fault check. |
 | **EXECUTION ERROR** | The run is cancelled, interrupted, crashes, times out, or has extra matches or incomplete proof. A passing assertion cannot override the error. |
 
-A verified fix is a FAILED → PASSED comparison on the same revision with comparable proof and changed fixture variant. It covers only those observations and assertions; it is not a general resilience or causality claim.
+## What a pass proves
+
+**Check the response, not just the setup.** On Broken, “Load products is visible” → click Load products → completed 503 is **INCONCLUSIVE**, not PASSED. So is checking only that a misspelled spinner is absent. Instead, click Load products, require the specific service-unavailable message, then require **Try again** to be visible. That verifies the message and affordance, not that clicking Retry restores data.
+
+- A **precondition** finishes before the first matched fault. A check during a delay can verify progress, not the final response. A click, a match, response headers or releasing a hold are not completion.
+- A **post-fault** check starts its decisive DOM sample strictly after Chromium finishes **all** expected responses or reports the correlated abort. A check can start polling earlier. Equal or overlapping times do not qualify; controller timeline receipts use a different clock. See the **Assertions** and **Faults** tabs.
+- Execution errors take priority. A missing match stays **INCONCLUSIVE** even if checks passed. With exact proof, a required failure still fails the contract and stops later steps. Otherwise **PASSED** requires at least one required, successful **Visible** or **Text equals** post-fault sample. A negative or optional check alone cannot qualify. For analytics require progress during the hold **and** the report afterward.
+- **Timing is not causation.** An unrelated control might always be visible. Choose a specific state that distinguishes Broken from Fixed. The editor hint uses step order only; runtime evidence decides, including for a request triggered by opening a preview.
+
+A verified fix requires a comparable FAILED → PASSED pair on the same revision with different fixture variants. The changed required check must itself be observed after completion or during a confirmed hold on each side, not just during setup. Historical passes retain their original verdicts and count in history but cannot establish a new verified comparison. Replay both sides to qualify.

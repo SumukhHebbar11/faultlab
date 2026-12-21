@@ -110,6 +110,7 @@ test('keyboard export, real developer execution and unverified Broken/Fixed comp
   delete report.execution
   delete report.executionDigest
   report.schemaVersion = 1
+  for (const row of report.steps) delete row.sampleAt
   await importJson(page, 'Import Fixed result JSON', JSON.stringify(report))
   await expect(page.getByText('Legacy reports lack execution identity.')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Reported FAILED → PASSED' })).toHaveCount(0)

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { PortableResult } from '../../../../packages/contracts/src/portable-result.ts'
 import type { PortableScenario } from '../../../../packages/contracts/src/portable-scenario.ts'
 import type { StepObservation } from '../../../../packages/contracts/src/run.ts'
+import { assertionPhase, changedFaultCheck } from '../../../../packages/contracts/src/timing.ts'
 import { EvidenceTable, ms, resultLabel, verdictReasons } from './evidence-ui'
 import { Field } from './scenario-fields'
 import { stepLabels, type Variant } from './scenario-draft'
@@ -85,43 +86,48 @@ function Report({ variant, report }: { variant: Variant, report: PortableResult 
     )}</h4>
     {verdict && 'reason' in verdict && <p>{adapterReasons[verdict.reason] ?? verdictReasons[verdict.reason]}</p>}
     {report.mode === 'baseline' && <p>Baseline mode does not inject a fault.</p>}
+    {report.schemaVersion !== 3 && <p>Historical verdict — post-fault timing was not verified.</p>}
     <p><strong>{confirmed}/{expected} confirmed</strong> · {matched} matched</p>
     <ul className="m4-proof">{report.faults.map(fault => fault.kind === 'httpError' && <li key={fault.match}>
       Match {fault.match}: Completed HTTP {fault.status} at {ms(fault.finishedAt)}
     </li>)}</ul>
     <p className="m4-hint">Reported Chromium: {report.browser} · Cleanup: {report.cleanup}</p>
     <p className="m4-hint">Build digest: <code className="local-app-digest">{report.buildDigest}</code></p>
-    {report.schemaVersion === 2 ? <p className="m4-hint">
+    {report.schemaVersion !== 1 ? <p className="m4-hint">
       Supporting GETs: {report.execution.supporting.length} · Error body: {report.execution.errorBody}<br />
       Execution digest: <code className="local-app-digest">{report.executionDigest}</code>
     </p> : <p className="m4-hint">Historical result: execution configuration unavailable.</p>}
   </section>
 }
 
-function stepResult(row: StepObservation | undefined) {
+function stepResult(row: StepObservation | undefined, report?: PortableResult) {
   if (!row) return '—'
   const label = resultLabel[row.outcome]
   if (row.outcome === 'error') return label + ': ' + row.reason.replaceAll('_', ' ').toLowerCase()
   if (row.outcome === 'notRun') return label + (row.reason === 'EARLIER_ASSERTION_FAILED' ? ': earlier required assertion failed' : ': execution stopped')
   if (row.outcome === 'actionCompleted') return label
   return label + ' · ' + (row.observed === '[redacted]' ? 'rendered text redacted' : row.observed)
+    + ' · ' + assertionPhase(row, report?.faults ?? [])
 }
 
 function ReportComparison({ scenario, broken, fixed }: { scenario: PortableScenario, broken?: PortableResult, fixed?: PortableResult }) {
   const bothFaultRuns = broken?.mode === 'fault' && fixed?.mode === 'fault'
   const distinctBuilds = bothFaultRuns && broken.buildDigest !== fixed.buildDigest
-  const hasIdentity = broken?.schemaVersion === 2 && fixed?.schemaVersion === 2
+  const hasIdentity = broken && fixed && broken.schemaVersion !== 1 && fixed.schemaVersion !== 1
   const sameExecution = hasIdentity && broken.executionDigest === fixed.executionDigest
-  const improvement = sameExecution && distinctBuilds && broken.verdict?.kind === 'FAILED' && fixed.verdict?.kind === 'PASSED'
+  const current = broken?.schemaVersion === 3 && fixed?.schemaVersion === 3
+  const improvement = current && sameExecution && distinctBuilds && broken.verdict?.kind === 'FAILED' && fixed.verdict?.kind === 'PASSED'
+    && changedFaultCheck(broken.steps, broken.faults, fixed.steps, fixed.faults)
   return <>
     {broken && fixed && <div className="local-app-report" role="status">
       <h3>{improvement ? 'Reported FAILED → PASSED' : 'No reported Broken → Fixed improvement'}</h3>
       <p className="m4-hint">{!bothFaultRuns ? 'Compare two fault-mode reports, not a healthy baseline.'
         : !hasIdentity ? 'Legacy reports lack execution identity.'
+        : !current ? 'Historical reports cannot verify post-fault timing. Rerun both builds.'
         : !sameExecution ? 'The execution configurations differ.'
         : !distinctBuilds ? 'Both reports identify the same preview build.'
         : improvement ? 'Both reports match this revision and execution configuration and report the required fault. This comparison is not authenticated.'
-        : 'An improvement requires a Broken failure and a Fixed pass with confirmed faults on both builds.'}</p>
+        : 'A required post-fault check must change from failed to passed, with confirmed faults on both builds.'}</p>
     </div>}
     <EvidenceTable name="Step comparison" headings={['Action or assertion', 'Broken', 'Fixed']}>
       {scenario.contract.steps.map((step, index) => <tr key={step.id}>
@@ -129,8 +135,8 @@ function ReportComparison({ scenario, broken, fixed }: { scenario: PortableScena
           {'required' in step && <span className="m5-detail">{step.required ? 'Required' : 'Optional'}</span>}
           {step.kind === 'textEquals' && <span className="m5-detail">Expected: <q>{step.expected}</q></span>}
         </th>
-        <td>{stepResult(broken?.steps[index])}</td>
-        <td>{stepResult(fixed?.steps[index])}</td>
+        <td>{stepResult(broken?.steps[index], broken)}</td>
+        <td>{stepResult(fixed?.steps[index], fixed)}</td>
       </tr>)}
     </EvidenceTable>
   </>

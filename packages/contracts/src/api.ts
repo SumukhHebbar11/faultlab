@@ -4,6 +4,7 @@ import { evidenceSchema, faultProofSchema, runEventSchema, runManifestSchema, ru
   supportsPass, type Evidence } from './run.ts'
 import { scenarioContractSchema, scenarioRevisionSchema, scenarioMetadataSchema, stepIdSchema } from './scenario.ts'
 import { settingsSchema } from './settings.ts'
+import { hasPostFaultCheck, temporalRunner, validTiming } from './timing.ts'
 
 export const sessionSchema = z.strictObject({ token: z.string().regex(/^[a-f0-9]{64}$/) })
 export const capabilitiesSchema = z.strictObject({
@@ -71,7 +72,17 @@ export function stepsAgree({ run, evidence }: ReportData) {
       failed = row.required && row.outcome === 'failed'
     }
   }
-  return required && (manifest.verdict.kind === 'INCONCLUSIVE' || failed === (manifest.verdict.kind === 'FAILED'))
+  if (!required) return false
+  const { verdict } = manifest
+  if (manifest.versions.runner !== temporalRunner) {
+    return observations.every(row => !('expectation' in row) || row.sampleAt === undefined) &&
+      (verdict.kind === 'INCONCLUSIVE' ? verdict.reason === 'MISSING_FAULT' : failed === (verdict.kind === 'FAILED'))
+  }
+  if (!validTiming(observations)) return false
+  if (verdict.kind === 'INCONCLUSIVE' && verdict.reason === 'MISSING_FAULT') return true
+  if (failed) return verdict.kind === 'FAILED'
+  return hasPostFaultCheck(observations, evidence.faults) ? verdict.kind === 'PASSED'
+    : verdict.kind === 'INCONCLUSIVE' && verdict.reason === 'NO_POST_FAULT_ASSERTION'
 }
 
 export const runReportSchema = z.strictObject({

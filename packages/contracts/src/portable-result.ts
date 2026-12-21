@@ -4,6 +4,7 @@ import { canonicalDigest } from './scenario.ts'
 import { executionErrorReasonSchema, faultCountsSchema, faultProofSchema,
   stepObservationSchema, supportsPass, verdictSchema } from './run.ts'
 import { verdict, type Reason } from './verdict.ts'
+import { validTiming } from './timing.ts'
 import { parseBoundedJson, parsePortableScenario, projectIdSchema, type PortableScenario, type Wire } from './portable-scenario.ts'
 
 export const chromiumVersion = '160.0.8195.19'
@@ -57,8 +58,10 @@ const common = {
   verdict: verdictSchema.nullable(),
   baseline: z.enum(['healthy', 'assertionFailed']).nullable(),
 }
-const currentSchema = z.strictObject({ ...common, schemaVersion: z.literal(2), execution: executionSchema, executionDigest: digest })
-const resultSchema = z.discriminatedUnion('schemaVersion', [z.strictObject({ ...common, schemaVersion }), currentSchema])
+const withExecution = { ...common, execution: executionSchema, executionDigest: digest }
+const currentSchema = z.strictObject({ ...withExecution, schemaVersion: z.literal(3) })
+const resultSchema = z.discriminatedUnion('schemaVersion', [z.strictObject({ ...common, schemaVersion }),
+  z.strictObject({ ...withExecution, schemaVersion: z.literal(2) }), currentSchema])
 export type PortableResult = z.infer<typeof resultSchema>
 
 function identity(scenario: PortableScenario) {
@@ -85,7 +88,7 @@ export async function buildResult(scenario: PortableScenario, buildDigest: strin
     steps.push({ stepId: indexId(index), outcome: 'notRun', reason: 'EXECUTION_STOPPED', at: steps.at(-1)?.at ?? 0 })
   }
   return currentSchema.parse({
-    format: 'faultlab-portable-result', schemaVersion: 2, identity: identity(scenario), buildDigest, mode, browser, cleanup,
+    format: 'faultlab-portable-result', schemaVersion: 3, identity: identity(scenario), buildDigest, mode, browser, cleanup,
     execution, executionDigest: await executionIdentity(scenario.contract.projectId, mode, execution),
     faultCounts: { expected: scenario.contract.rule.expectedMatches, matched, confirmed: faults.length }, faults, steps,
     ...assessment(scenario, steps, faults, matched, mode, cleanup === 'unverified' ? 'CLEANUP_FAILED' : failure ?? progress.failure),
@@ -127,6 +130,20 @@ function consistentSteps(scenario: PortableScenario, steps: PortableResult['step
   return true
 }
 
+// V1/V2 recorded only step completion. Validate their original claims without
+// making up sample times or promoting them to the current verdict policy.
+function legacyOutcome(report: PortableResult) {
+  const { expected, matched, confirmed } = report.faultCounts
+  if (report.steps.some(row => 'expectation' in row && row.sampleAt !== undefined)) return false
+  if (report.verdict?.kind === 'EXECUTION_ERROR') return report.baseline === null
+  if (matched !== confirmed || matched > expected) return false
+  const failed = report.steps.some(row => row.outcome === 'failed' && row.required)
+  if (report.mode === 'baseline') return !report.verdict && report.baseline === (failed ? 'assertionFailed' : 'healthy')
+  return report.baseline === null && (matched < expected
+    ? report.verdict?.kind === 'INCONCLUSIVE' && report.verdict.reason === 'MISSING_FAULT'
+    : report.verdict?.kind === (failed ? 'FAILED' : 'PASSED'))
+}
+
 export async function parsePortableResult(wire: Wire, scenarioWire: Wire, expectedExecutionDigest?: string): Promise<PortableResult> {
   const scenario = await parsePortableScenario(scenarioWire)
   const parsed = resultSchema.safeParse(parseBoundedJson(wire, 'result'))
@@ -138,7 +155,7 @@ export async function parsePortableResult(wire: Wire, scenarioWire: Wire, expect
     return report.identity[field] !== expected[field]
   })) throw new Error('Portable result identity does not match the supplied scenario.')
   const { matched, confirmed, expected: count } = report.faultCounts
-  if (report.schemaVersion === 2) {
+  if (report.schemaVersion !== 1) {
     const actual = await executionIdentity(expected.projectId, report.mode, report.execution)
     if (actual !== report.executionDigest || (expectedExecutionDigest !== undefined && actual !== expectedExecutionDigest) ||
         (matched > 0 && report.execution.endpoint !== await canonicalDigest(scenario.contract.rule.pathname))) {
@@ -148,7 +165,12 @@ export async function parsePortableResult(wire: Wire, scenarioWire: Wire, expect
     throw new Error('Legacy result has no execution identity.')
   }
   const reason = report.verdict?.kind === 'EXECUTION_ERROR' ? report.verdict.reason : undefined
-  const computed = assessment(scenario, report.steps, report.faults, matched, report.mode, reason)
+  const agrees = () => {
+    if (report.schemaVersion !== 3) return legacyOutcome(report)
+    const computed = assessment(scenario, report.steps, report.faults, matched, report.mode, reason)
+    return validTiming(report.steps) && JSON.stringify(computed.verdict) === JSON.stringify(report.verdict)
+      && computed.baseline === report.baseline
+  }
   if (count !== scenario.contract.rule.expectedMatches || matched > count + 1 || confirmed !== report.faults.length ||
       !consistentSteps(scenario, report.steps, reason !== undefined) ||
       (report.mode === 'baseline' && matched !== 0) ||
@@ -158,7 +180,7 @@ export async function parsePortableResult(wire: Wire, scenarioWire: Wire, expect
       report.faults.some(proof => proof.match > matched || proof.kind !== 'httpError' || proof.status !== scenario.contract.fault.status) ||
       (report.cleanup === 'unverified') !== (reason === 'CLEANUP_FAILED') ||
       (report.browser === 'unavailable' && !reason) ||
-      computed.verdict?.kind !== report.verdict?.kind || computed.baseline !== report.baseline) {
+      !agrees()) {
     throw new Error('Invalid portable result: observations and outcome do not agree.')
   }
   return report

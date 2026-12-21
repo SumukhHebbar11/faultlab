@@ -128,7 +128,7 @@ export function Shell() {
   function navigateTour(destination: string) {
     const replace = tourNavigated.current
     tourNavigated.current = true
-    void navigate(destination, { replace })
+    void navigate(destination, { replace, state: { previewOf: tourOrigin.current.key } })
   }
 
   const dismissTour = useCallback((outcome: 'finished' | 'skipped', fromHistory = false) => {
@@ -168,8 +168,13 @@ export function Shell() {
             if (capture) editor.current.saved = { key: location.key, value: capture() }
             else delete editor.current.saved
             tourOrigin.current = { key: location.key, trigger: document.activeElement as HTMLElement, editor: Boolean(capture) }
-            tourNavigated.current = false
-            setTourOpen(true)
+            // Reserve one history entry before enabling chapter controls. Even
+            // Back from Help or a same-page Quick Tour returns to the editor.
+            tourNavigated.current = Boolean(capture)
+            if (capture) {
+              void Promise.resolve(navigate(location.pathname + location.search + location.hash,
+                { state: location.state })).then(() => setTourOpen(true))
+            } else setTourOpen(true)
           }} />
           <ThemeToggle />
         </div>
@@ -178,7 +183,9 @@ export function Shell() {
         <div className="workspace-content">
           <ScopeBanner portable={meta?.destination === 'localApplications'} />
           {navigation.state === 'loading' && <p className="route-pending" role="status">Loading page…</p>}
-          <Outlet context={editor.current} />
+          {/* A preview and its origin may render the same editor/template.
+              Never reuse the preview's state on return to the original entry. */}
+          <Outlet key={location.state?.previewOf ?? 'workspace'} context={editor.current} />
         </div>
       </main>
       {tourOpen && <GuidedTour onDismiss={dismissTour} onNavigate={navigateTour} />}

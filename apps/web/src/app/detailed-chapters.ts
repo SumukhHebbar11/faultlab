@@ -13,7 +13,7 @@ export const detailedChapters = [
   [demoDraft, 'steps', 'Browser actions and UI assertions',
     'Steps run in order. Click a button by its exact accessible name or fill a synthetic text field. Then check that a recovery message is visible, a spinner is hidden, or a test ID shows the expected text. A deadline is how long a check may wait; at least one check must be required.'],
   [demoDraft, 'tour-run-controls', 'Run scenarios and read verdicts',
-    'Run scenario saves the test as an immutable revision and opens the monitor. PASSED means the expected faults were confirmed and required checks passed; FAILED means a required check failed with the expected fault proof. INCONCLUSIVE means too few confirmed faults with no higher-priority error. EXECUTION ERROR takes priority for problems such as policy denial or unverified fault proof.'],
+    'Run scenario saves an immutable revision. PASSED needs exact proof and all required checks, including a positive check after the last fault completes. This does not prove causation. FAILED means a required check failed with exact proof. Missing faults or only preconditions are INCONCLUSIVE. EXECUTION ERROR takes priority for problems such as policy denial or incomplete proof.'],
   ['/evidence', 'evidence-runs', 'Network, console and screenshots',
     'Open a completed run, then inspect its Evidence Explorer. Network shows timing, status or transport failure and fault proof. Console captures bounded diagnostic messages if enabled. Screenshots show the UI at captured checkpoints when available; they are not assertions. Start with the first failed check.'],
   ['/compare', 'compare-select', 'Compare results and verify a fix',

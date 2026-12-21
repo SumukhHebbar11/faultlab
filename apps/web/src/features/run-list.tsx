@@ -6,14 +6,17 @@ import { Button } from '@/components/ui/button'
 import { useEvidenceRequest } from './evidence-ui'
 import { ReplayRevision } from './replay-revision'
 import { RunSummary } from './run-summary'
+import { useTourEditor } from '@/app/tour-editor'
 
 export function TestRuns() {
-  const [cursor, setCursor] = useState('')
-  const [q, setSearch] = useState('')
-  const [variant, setVariant] = useState('')
-  const [verdict, setVerdict] = useState('')
-  const [baseline, setBaseline] = useState('')
-  const [candidate, setCandidate] = useState('')
+  type Selection = { cursor: string; q: string; variant: string; verdict: string; baseline: string; candidate: string }
+  const restored: Selection | undefined = useTourEditor<Selection>(() => ({ cursor, q, variant, verdict, baseline, candidate }))
+  const [cursor, setCursor] = useState(restored?.cursor ?? '')
+  const [q, setSearch] = useState(restored?.q ?? '')
+  const [variant, setVariant] = useState(restored?.variant ?? '')
+  const [verdict, setVerdict] = useState(restored?.verdict ?? '')
+  const [baseline, setBaseline] = useState(restored?.baseline ?? '')
+  const [candidate, setCandidate] = useState(restored?.candidate ?? '')
   const query = new URLSearchParams({ q, ...(variant && { variant }), ...(verdict && { verdict }), ...(cursor && { cursor }) })
   const state = useEvidenceRequest('/runs?' + query, runListSchema)
   const next = state?.data?.nextCursor

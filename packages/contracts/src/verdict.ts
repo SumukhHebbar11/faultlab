@@ -1,6 +1,7 @@
 import type { EndpointRule, Fault, Step } from './scenario.ts'
 import { faultProofSchema, supportsPass, type FaultProof, type StepObservation, type Verdict } from './run.ts'
 import { demoFeedback } from './demo.ts'
+import { hasPostFaultCheck, validTiming } from './timing.ts'
 
 export type Reason = Extract<Verdict, { kind: 'EXECUTION_ERROR' }>['reason']
 
@@ -51,7 +52,9 @@ export function verdict(contract: { rule: EndpointRule, fault: Fault, steps: rea
       failed = row.required && row.outcome === 'failed'
     }
   }
-  if (observations.length !== contract.steps.length) return error('CRITICAL_EVIDENCE_FAILED')
+  if (observations.length !== contract.steps.length || !validTiming(observations)) return error('CRITICAL_EVIDENCE_FAILED')
   if (matched < expected) return { kind: 'INCONCLUSIVE', reason: 'MISSING_FAULT' }
-  return failed ? { kind: 'FAILED', reason: 'ASSERTION_FAILED' } : { kind: 'PASSED' }
+  if (failed) return { kind: 'FAILED', reason: 'ASSERTION_FAILED' }
+  return hasPostFaultCheck(observations, proofs) ? { kind: 'PASSED' }
+    : { kind: 'INCONCLUSIVE', reason: 'NO_POST_FAULT_ASSERTION' }
 }

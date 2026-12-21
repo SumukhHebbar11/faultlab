@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { assertionPhase, temporalRunner } from '../../../../packages/contracts/src/timing.ts'
 import { Link } from 'react-router'
 import { runReportSchema, type RunReport } from '../../../../packages/contracts/src/api.ts'
 import type { Evidence } from '../../../../packages/contracts/src/run.ts'
@@ -27,7 +28,7 @@ export function EvidenceExplorer() {
         ? <p>No completed runs yet. <Link className="m4-link" to="/demo">Run a guided demo</Link> to collect evidence.</p>
         : <ul className="m4-run-list">{runs.map(({ manifest, title }) => <li key={manifest.runId}>
           <OpenRun id={manifest.runId}><strong>{title}</strong>
-            <span>{manifest.target.variant} · {manifest.phase === 'finished' && manifest.verdict.kind.replace('_', ' ')}</span>
+            <span>{manifest.target.variant} · {manifest.versions.runner !== temporalRunner && 'Historical · '}{manifest.phase === 'finished' && manifest.verdict.kind.replace('_', ' ')}</span>
             <time dateTime={manifest.acceptedAt}>{new Date(manifest.acceptedAt).toLocaleString()}</time>
           </OpenRun>
         </li>)}</ul>}
@@ -132,11 +133,13 @@ function Assertions({ report, filter, query, show, prefix }: {
     const label = `Step ${index + 1} · ${stepLabels[step.kind]}`
     if (filter && (filter === 'required' ? !step.required : outcome !== filter) ||
         !matchesSearch(query, label, outcome, expected, observed)) return []
-    return [{ label, step, index, outcome, expected, observed }]
+    return [{ label, step, index, outcome, expected, observed, row }]
   })
   return rows.length ? <EvidenceTable name="Assertion outcomes" headings={['Step', 'Outcome', 'Expected', 'Observed', 'Screenshot']}>
-    {rows.map(({ step, index, label, outcome, expected, observed }) => <tr key={step.id}>
-      <th scope="row">{label}<span className="m5-detail">{step.required ? 'Required' : 'Optional'}</span></th>
+    {rows.map(({ step, index, label, outcome, expected, observed, row }) => <tr key={step.id}>
+      <th scope="row">{label}<span className="m5-detail">{step.required ? 'Required' : 'Optional'}</span>
+        {row && 'expectation' in row && <span className="m5-detail">{assertionPhase(row, report.evidence.faults)}
+          {row.sampleAt !== undefined && ' · sampled at ' + ms(row.sampleAt)}</span>}</th>
       <td><OutcomeBadge outcome={outcome} /></td><td>{expected}</td>
       <td>{observed === '' ? '(empty text)' : observed ?? 'Not observed'}</td>
       <td>{outcome === 'failed' || report.evidence.screenshot?.stepId === step.id

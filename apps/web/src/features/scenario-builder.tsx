@@ -12,7 +12,7 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { errorMessage, jsonApi, LocalApiError } from '@/lib/local-api'
 import { draftFromContract, faultLabels, initialDraft, newStep, validateDraft, type Draft, type Variant } from './scenario-draft'
-import { BuilderMode, Field, StepEditor, type Errors } from './scenario-fields'
+import { BuilderMode, Field, StepEditor, TimingHint, type Errors } from './scenario-fields'
 import { useEvidenceRequest } from './evidence-ui'
 
 type BuilderSnapshot = { draft: Draft; advanced: boolean; revision: ScenarioRevision | undefined; run: StartRun | undefined }
@@ -169,6 +169,7 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
             setNotice(`Added step ${draft.steps.length + 1}.`)
           }}><Plus aria-hidden="true" /> Add step</Button></div>
           <p className="m4-hint">Actions do something, like clicking Load. Assertions check what the app shows, such as “Try again”. At least one check must be required.</p>
+          <TimingHint steps={draft.steps} />
           {errors.steps && <p className="m4-error">{errors.steps}</p>}
           <ol className="m4-stack">{draft.steps.map((step, index) => <StepEditor key={step.id} step={step} index={index} total={draft.steps.length} errors={errors} advanced={advanced}
             update={patch => edit({ steps: draft.steps.map(item => item.id === step.id ? { ...item, ...patch } : item) })}

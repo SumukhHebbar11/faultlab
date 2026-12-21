@@ -17,6 +17,7 @@ export const verdictReasons: Record<Exclude<Verdict, { kind: 'PASSED' }>['reason
   FAULT_PROOF_FAILED: 'A request matched but the required fault proof was not verified.', INTERRUPTED: 'The run was interrupted.',
   REQUIRED_STEP_NOT_RUN: 'A required step did not run.', MISSING_FAULT: 'Too few intended faults were confirmed. Passing assertions do not make this a pass.',
   ASSERTION_FAILED: 'The fault was confirmed, but a required assertion did not pass.',
+  NO_POST_FAULT_ASSERTION: 'Fault confirmed, but no required Visible or Text equals check passed after final completion. Add a positive check for the expected UI response.',
 }
 
 export const stepNumber = (steps: RunSnapshot['steps'], id?: string) => steps.findIndex(step => step.id === id) + 1
