@@ -2,14 +2,14 @@
 
 **Did the fix work, or did the fault stop happening?** FaultLab verifies frontend resilience in Chromium. Replay one saved test against two builds, inspect the actual request failure and see which user-facing expectation changed.
 
-**Version note:** This checkout is the unreleased v0.2.0 candidate. The [published v0.1.0 ZIP](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0) is the bundled lab only. It does not include the tours, developer adapter or [post-fault pass rule](docs/user-guide.md#what-a-pass-proves). Its PASSED can describe preconditions alone. [Public Windows checks are failing](docs/testing.md#public-ci-and-the-release-host); passing local checks do not replace them.
+**Version note:** This tree is for the [v0.2.0-rc.1 source pre-release](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.2.0-rc.1), not stable v0.2.0. The [published v0.1.0 ZIP](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0) is the bundled lab only. It does not include the tours, developer adapter or [post-fault pass rule](docs/user-guide.md#what-a-pass-proves). Its PASSED can describe preconditions alone. [Hosted Windows browser verification remains blocked](docs/testing.md#public-ci-and-the-release-host); local checks do not replace it.
 
 | Where you run it | What you can verify |
 | --- | --- |
 | Windows console · both versions | Bundled React fixtures only. Four fault modes, live progress, local evidence, revision replay and comparison. |
 | Developer-side adapter · **v0.2.0 candidate only** | A trusted local **built preview** with explicitly registered files and synthetic GET handlers. One fault-eligible GET, HTTP errors only. The console exchanges JSON, never connects to your app. |
 
-[Draft release notes and competition summary](docs/v0.2.0-release-notes.md) · [Clean installation and verification evidence](evidence/v0.2.0-m8-readiness.md)
+[Release notes](docs/v0.2.0-release-notes.md) · [Download, verify and try the candidate](docs/v0.2.0-m10-acceptance.md) · [M8 Windows qualification](evidence/v0.2.0-m8-readiness.md)
 
 ![Demo Playground showing the bundled examples and Broken/Fixed variants](evidence/m7-screenshots/demo-playground.png)
 
@@ -26,7 +26,7 @@ Explore a product catalogue, user profile, and analytics dashboard. Start from f
 
 ## Install and run
 
-For **v0.2.0**, use the reviewed candidate checkout or its complete source archive. Cloning public main or downloading [v0.1.0](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0) will **not** get you this candidate. Both use **Windows 11 x64**, **Node.js 24.18.0 x64**, **npm 11.5.2** and the Windows x64 .NET Framework v4 C# compiler. Check the [prerequisites](docs/installation.md#prerequisites), then run from the source root in **non-elevated PowerShell**:
+For **v0.2.0-rc.1**, use the [named ZIP and SHA-256 checksum](docs/v0.2.0-m10-acceptance.md) or the exact tagged source. Downloading [v0.1.0](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0) will **not** get you this candidate. Both use **Windows 11 x64**, **Node.js 24.18.0 x64**, **npm 11.5.2** and the Windows x64 .NET Framework v4 C# compiler. Check the [prerequisites](docs/installation.md#prerequisites), then run from the source root in **non-elevated PowerShell**:
 
 ~~~powershell
 npm.cmd ci --no-fund
@@ -58,7 +58,7 @@ The React Router console is built with Vite and Tailwind. An Express controller 
 Local data lives in **%LOCALAPPDATA%\FaultLab** by default. [Storage and recovery](docs/03-local-storage.md) explains retention and backup; there is no permanent in-app per-run deletion.
 
 After building, use `npm.cmd run test:release` for the focused Chromium gate or `npm.cmd run test:e2e` for the broader suite. See [Testing](docs/testing.md) for all commands and actual measurements.
-The local [CI split and release-host requirements](docs/testing.md#public-ci-and-the-release-host) are not deployed. Hosted build and unit results cannot certify Windows browser execution. Lint is not configured.
+See the [CI split and release-host requirements](docs/testing.md#public-ci-and-the-release-host). Hosted build and unit results cannot certify Windows browser execution. No external human usability testing has been conducted. Lint is not configured.
 
 ## Scope and project resources
 
