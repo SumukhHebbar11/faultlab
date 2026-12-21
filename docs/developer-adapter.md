@@ -13,7 +13,7 @@ node examples/adapter-stock/run.ts broken ./faultlab-scenario.json | Set-Content
 node examples/adapter-stock/run.ts fixed ./faultlab-scenario.json | Set-Content -Encoding ascii fixed-result.json
 ```
 
-Use **Open scenario JSON** if you have left the workspace, then import the two results in the corresponding Broken and Fixed slots. The results show reported confirmations, step outcomes and verdicts. The browser checks the scenario identity and report consistency, not authenticity. It does not upload files or add imported results to run history. Keep the JSON files if you want to reopen the comparison later.
+Use **Open scenario JSON** if you have left the workspace. Wait for **Scenario revision opened.** Choose **Import Broken result JSON**, wait for **Broken result imported.**, then choose **Import Fixed result JSON**. File operations are serialized; do not submit both simultaneously. Check for **Reported FAILED → PASSED**, both confirmations and the changed step. The browser checks the scenario identity and report consistency, not authenticity. It does not upload files or add imported results to run history. Keep the JSON files if you want to reopen the comparison later.
 
 ## Try the complete replay
 
