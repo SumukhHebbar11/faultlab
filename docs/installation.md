@@ -9,7 +9,10 @@
 
 ## Build and start
 
-Clone the repository or download and extract `faultlab-v0.1.0-source.zip` from the [v0.1.0 release](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0). For the ZIP, compare `(Get-FileHash .\faultlab-v0.1.0-source.zip -Algorithm SHA256).Hash` with the published `SHA256SUMS.txt`. The archive is source-only: the dependency and browser downloads and the local build below are required.
+- **Candidate v0.2.0 (unpublished):** use the reviewed local checkout or extract a complete archive of that commit into an empty directory. Confirm `apps/adapter/index.ts` and `examples/adapter-stock/run.ts` exist. Run from the directory containing the root `package-lock.json`. For a clean evaluation, set `$env:FAULTLAB_DATA_DIR = Join-Path $env:TEMP ('faultlab-' + [guid]::NewGuid())` in the startup terminal. This keeps old history separate. Use a fresh console browser profile to see the welcome screen, or open **Help**.
+- **Published v0.1.0:** download and extract `faultlab-v0.1.0-source.zip` from the [release](https://github.com/SumukhHebbar11/faultlab/releases/tag/v0.1.0). Compare `(Get-FileHash .\faultlab-v0.1.0-source.zip -Algorithm SHA256).Hash` with the published `SHA256SUMS.txt` first. It is the bundled lab, not the adapter or tours.
+
+Both versions are source-only. Windows Server, Windows on Arm, Linux, WSL and macOS are not supported release hosts. The PowerShell commands below require neither an elevated terminal nor a global Playwright install.
 
 In PowerShell from the source root:
 

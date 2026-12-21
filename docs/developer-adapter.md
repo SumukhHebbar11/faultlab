@@ -4,9 +4,9 @@ Run a portable FaultLab scenario from your own test script against a **trusted, 
 
 ## Use the Local Applications workspace
 
-Choose the trusted-local-application tour on the welcome screen or open **Local Applications** directly. The default fields describe the separate stock example. In **Basic**, change the project ID, GET endpoint, HTTP status and steps as needed. Use **Advanced** to edit the registered HTML entry path, expected fault count or detailed step settings. Select **Export scenario JSON** when ready. Re-exporting an unchanged draft preserves the revision. Exporting changes seals a new revision; both builds must use the same original file.
+After [building and starting the candidate](installation.md), open **Help → Quick Tour**, select the trusted local application path and choose **Start**, or open **Local Applications** directly. The default fields describe the separate stock example. Leave them unchanged for the first run. For a different preview use **Basic** for project ID, GET endpoint, HTTP status and steps; use **Advanced** for registered HTML entry path, expected fault count and detailed step settings. Select **Export scenario JSON**. Re-exporting an unchanged draft preserves the revision. Exporting changes seals a new revision; both builds must use the same original file.
 
-For the default example, place the downloaded file in the FaultLab checkout and run:
+For the default example, place the downloaded file in the FaultLab checkout as `faultlab-scenario.json`. Open a second non-elevated PowerShell there, with the same browser cache setting. Use fresh output names to avoid overwriting previous results. Keep these local files out of Git. Broken exits **1** for the expected assertion failure; check its JSON before proceeding. Fixed should exit **0**. Exit **2** is not a reproduced failure.
 
 ```powershell
 node examples/adapter-stock/run.ts broken ./faultlab-scenario.json | Set-Content -Encoding ascii broken-result.json
@@ -47,6 +47,13 @@ npm.cmd run test:adapter
 The test suite also runs the missing-fault control (`INCONCLUSIVE` even though the UI assertion passes), invalid input, route denial and cancellation. The example exits 2 for an inconclusive run or execution error. Keep local results out of Git unless reviewed.
 
 ## Use your project
+
+**Preflight before comparing builds:**
+
+1. Match the exported project ID, HTML path and primary GET to the registration. Inventory every referenced asset, including hashed chunks and CSS, from the current build. Register every other seeded read explicitly. TicketDesk uses stats plus 15 detail IDs: the full 16-path allowance.
+2. Run a no-fault baseline with healthy expectations first. For `POLICY_DENIED`, compare the build inventory and all startup reads to the allowlist. Fix the trusted registration, not the policy. Do not point the controller at the preview.
+3. A match with no confirmation is not a failure reproduction. For `FAULT_PROOF_FAILED`, check whether the client discards the error body. If an empty response is the intended contract, explicitly select it **before** establishing a new Broken baseline and keep it on Fixed. Never mix profiles or substitute an unconfirmed status.
+4. Verify report version, cleanup, scenario identity, execution digest, distinct builds and the changed required post-fault assertion. Keep the same synthetic backend and seed; a missing fixture digest does not verify backend equivalence.
 
 Build your project normally. Your Node test script imports the adapter from the checked-out source, supplies an explicit inventory of local preview assets (one HTML entry, its built JS/CSS/media), and registers **one fault-eligible** synthetic JSON GET handler plus any supporting GETs. It does not connect to Vite dev/HMR, a pre-existing server or a URL. A project with an existing GET implementation can call it **in process** with test dependencies and seeded inputs; the adapter passes only an abort signal, not arbitrary request metadata.
 

@@ -1,6 +1,8 @@
 # Security and limitations
 
-FaultLab is a **bundled-fixture-only** Windows laboratory, not a general network interception tool or security scanner. Do not expose the controller remotely, use real credentials/data, or add external targets.
+The Windows **controller runs bundled fixtures only**, including in the unpublished v0.2.0 candidate. Do not expose it remotely, use real credentials/data, or add external targets. FaultLab is not a general network interception tool or security scanner.
+
+**Candidate only:** the [developer-side adapter](docs/developer-adapter.md#trust-and-limits) is a separate local Node process for trusted, disposable preview builds and synthetic handlers. Running a project script grants it your user privileges; neither the browser sandbox nor the guardian confines that script. No live server, URL admission or independent egress guarantee. Scenario JSON includes authored inputs and selectors. Imported result JSON is untrusted even if its hashes and verdict validate; do not treat it as attested CI evidence. The controller protections below do not apply to the caller’s project files.
 
 ## Protection boundaries
 
