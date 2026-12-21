@@ -1,19 +1,24 @@
 import { ChevronRight, HardDrive, Menu, ShieldCheck } from 'lucide-react'
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Link, Outlet, useLocation, useMatches, useNavigation } from 'react-router'
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Link, Outlet, useLocation, useNavigate, useMatches, useNavigation } from 'react-router'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { destinationEntries, destinationGroups, destinations, type DestinationId } from './destinations'
 import { ThemeToggle } from './theme'
+import { GuidedTour, saveTourPreference, shouldOfferTour, TourTrigger } from './guided-tour'
+
+import type { TourEditor } from './tour-editor'
 
 export type RouteMeta = { title: string; destination?: DestinationId; parent?: DestinationId }
 
-export function ScopeBanner() {
+export function ScopeBanner({ portable = false }: { portable?: boolean } = {}) {
   return (
     <Alert role="note">
       <ShieldCheck aria-hidden="true" />
-      <p><strong>Bundled demo only</strong><span>User-supplied targets are disabled.</span></p>
+      {portable
+        ? <p><strong>Developer-side adapter</strong><span>File exchange only. The controller still runs bundled demos only.</span></p>
+        : <p><strong>Bundled demo only</strong><span>User-supplied targets are disabled.</span></p>}
     </Alert>
   )
 }
@@ -112,14 +117,44 @@ export function Shell() {
   const location = useLocation()
   const previousPath = useRef(location.pathname)
   const main = useRef<HTMLElement>(null)
+  const [tourOpen, setTourOpen] = useState(shouldOfferTour)
+  const navigate = useNavigate()
+  const editor = useRef<TourEditor>({})
+  const tourOrigin = useRef({ key: location.key, trigger: null as HTMLElement | null, editor: false })
+  const tourNavigated = useRef(false)
+  const restoreTourFocus = useRef(false)
+  const returningToEditor = useRef(false)
+
+  function navigateTour(destination: string) {
+    const replace = tourNavigated.current
+    tourNavigated.current = true
+    void navigate(destination, { replace, state: { previewOf: tourOrigin.current.key } })
+  }
+
+  const dismissTour = useCallback((outcome: 'finished' | 'skipped', fromHistory = false) => {
+    saveTourPreference(outcome)
+    restoreTourFocus.current = true
+    returningToEditor.current = tourOrigin.current.editor && tourNavigated.current && !fromHistory
+    if (returningToEditor.current) void navigate(-1)
+    if (!tourNavigated.current) delete editor.current.saved
+    setTourOpen(false)
+  }, [navigate])
   useLayoutEffect(() => {
     const focusMoved = previousPath.current !== location.pathname
     previousPath.current = location.pathname
-    if (focusMoved) {
+    if (tourOpen) return
+    if (restoreTourFocus.current) {
+      const { key, trigger } = tourOrigin.current
+      if (returningToEditor.current && key !== location.key) return
+      returningToEditor.current = false
+      restoreTourFocus.current = false
+      const destination = key === location.key && trigger?.isConnected ? trigger : main.current
+      destination?.focus({ preventScroll: true })
+    } else if (focusMoved) {
       main.current?.focus({ preventScroll: true })
       window.scrollTo(0, 0)
     }
-  }, [location.pathname])
+  }, [location.pathname, location.key, tourOpen])
 
   return (
     <div className="shell">
@@ -127,15 +162,33 @@ export function Shell() {
       <Sidebar active={meta?.destination} onCurrentPageSelected={() => main.current?.focus()} />
       <header className="topbar">
         <Breadcrumb meta={meta ?? { title: 'FaultLab' }} />
-        <ThemeToggle />
+        <div className="topbar-actions">
+          <TourTrigger onClick={() => {
+            const capture = editor.current.capture
+            if (capture) editor.current.saved = { key: location.key, value: capture() }
+            else delete editor.current.saved
+            tourOrigin.current = { key: location.key, trigger: document.activeElement as HTMLElement, editor: Boolean(capture) }
+            // Reserve one history entry before enabling chapter controls. Even
+            // Back from Help or a same-page Quick Tour returns to the editor.
+            tourNavigated.current = Boolean(capture)
+            if (capture) {
+              void Promise.resolve(navigate(location.pathname + location.search + location.hash,
+                { state: location.state })).then(() => setTourOpen(true))
+            } else setTourOpen(true)
+          }} />
+          <ThemeToggle />
+        </div>
       </header>
       <main id="main-content" className="workspace" ref={main} tabIndex={-1}>
         <div className="workspace-content">
-          <ScopeBanner />
+          <ScopeBanner portable={meta?.destination === 'localApplications'} />
           {navigation.state === 'loading' && <p className="route-pending" role="status">Loading page…</p>}
-          <Outlet />
+          {/* A preview and its origin may render the same editor/template.
+              Never reuse the preview's state on return to the original entry. */}
+          <Outlet key={location.state?.previewOf ?? 'workspace'} context={editor.current} />
         </div>
       </main>
+      {tourOpen && <GuidedTour onDismiss={dismissTour} onNavigate={navigateTour} />}
     </div>
   )
 }

@@ -1,0 +1,31 @@
+const demoDraft = '/scenarios/new?template=catalogue-503'
+const local = '/local-applications'
+
+export const detailedChapters = [
+  ['/demo', 'tour-demo-picker', 'What FaultLab tests',
+    'API mocks provide predictable responses. FaultLab also runs the real interface in Chromium, checks what users see and requires evidence that the selected failure actually happened. Start with a bundled app: Broken and Fixed share the same test contract.'],
+  [demoDraft, 'target-rule', 'Create a scenario',
+    'Open a template from Demo Playground or start in Scenario Builder. A scenario names the app, the request to affect, the failure and the steps to check. This catalogue template targets GET /api/catalogue. Run variant chooses the build, not the revision.'],
+  [demoDraft, 'builder-mode', 'Basic and Advanced',
+    'Basic shows the everyday settings. Advanced reveals the exact request path, expected fault count, locator details and assertion deadline. Both views edit the same draft. For example, expect one fault if the Load button makes one request.'],
+  [demoDraft, 'fault-title', 'Four bundled-demo faults',
+    'HTTP error: return 503 for Catalogue to test a recovery message. Response hold: hold the Analytics response for 1,100 ms after headers are ready to check loading UI. Abort: interrupt Catalogue with no HTTP response to test a connection error. Response override: return HTTP 200 with {"profile":null} to check how Profile handles an unexpected JSON shape.'],
+  [demoDraft, 'steps', 'Browser actions and UI assertions',
+    'Steps run in order. Click a button by its exact accessible name or fill a synthetic text field. Then check that a recovery message is visible, a spinner is hidden, or a test ID shows the expected text. A deadline is how long a check may wait; at least one check must be required.'],
+  [demoDraft, 'tour-run-controls', 'Run scenarios and read verdicts',
+    'Run scenario saves an immutable revision. PASSED needs exact proof and all required checks, including a positive check after the last fault completes. This does not prove causation. FAILED means a required check failed with exact proof. Missing faults or only preconditions are INCONCLUSIVE. EXECUTION ERROR takes priority for problems such as policy denial or incomplete proof.'],
+  ['/evidence', 'evidence-runs', 'Network, console and screenshots',
+    'Open a completed run, then inspect its Evidence Explorer. Network shows timing, status or transport failure and fault proof. Console captures bounded diagnostic messages if enabled. Screenshots show the UI at captured checkpoints when available; they are not assertions. Start with the first failed check.'],
+  ['/compare', 'compare-select', 'Compare results and verify a fix',
+    'Open the Broken run and replay its exact revision on Fixed. Then choose Compare with source run. A verified improvement needs comparable settings, confirmed faults and a required-check failure becoming a pass. Editing a scenario is not an identical replay.'],
+  [local, 'portable-start', 'Trusted local previews',
+    'Local Applications exchanges files only. Build a trusted project with synthetic data, then use a Node script to register the built HTML, JavaScript, CSS and one fault-eligible GET. Match the project ID and entry path in the form. Start with the stock example or use TicketDesk as a guide; no live server or URL is needed.'],
+  [local, 'portable-support', 'Supporting GET endpoints',
+    'In TicketDesk, target GET /api/tickets. Register /api/stats and each needed seeded detail path, such as /api/tickets/TD-1042, as normal reads in the script. Supporting GETs never receive the fault. Register exact paths (up to 16), not patterns or queries. Missing registrations can cause policy denial.'],
+  [local, 'portable-execute', 'Export and run from your terminal',
+    'Export scenario JSON from Local Applications. Follow Set up the adapter, then run the stock example or your trusted preview script in PowerShell. Keep the original JSON and Broken report; rebuild Fixed and run the same file with the same handler setup. The tour does not export files or run commands.'],
+  [local, 'portable-import', 'Import and compare adapter reports',
+    'Open the same exported scenario, then import the Broken and Fixed result JSON files into their slots. Look for matching execution configuration, distinct builds and confirmed FAILED-to-PASSED results. Imported reports are self-reported, not authenticated controller evidence; they do not appear in run history or contain screenshots or console logs.'],
+  [local, 'portable-execute', 'Security boundaries and limitations',
+    'The loopback console runs only the bundled demos. The adapter is for trusted built previews and synthetic data only; independent network confinement is unverified. No live URLs, production, authentication, redirects or arbitrary actions. The adapter supports synthetic HTTP errors on one registered GET, not all four demo fault modes.'],
+] as const

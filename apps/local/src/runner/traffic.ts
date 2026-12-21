@@ -74,6 +74,7 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
   let matched = 0
   let requestCount = 0
   let inFlight = 0
+  let lastTerminal = -1
 
   context.on('request', request => {
     inFlight++
@@ -96,6 +97,7 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
     if (chronology.has(request)) inFlight--
     const at = performance.now()
     const attempt = attempts.get(request)
+    if (attempt) lastTerminal = at
     attempt?.terminal.resolve({ at, finished })
     if (!finished && !attempt && !denied.has(request) && collecting) hooks.fail('SETUP_FAILED')
     const resource = request.resourceType()
@@ -189,6 +191,7 @@ export async function monitor(context: BrowserContext, page: Page, origin: strin
   })
   return {
     get matched() { return matched },
+    lastTerminal: () => lastTerminal,
     get inFlight() { return inFlight },
     async drain() {
       collecting = false

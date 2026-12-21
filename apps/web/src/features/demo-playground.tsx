@@ -37,7 +37,7 @@ export function DemoPlayground() {
   return <>
     <PageHeader title="Demo Playground" description="Run the same controlled failure against broken and corrected React implementations." />
     <div className="m4-stack">
-      <fieldset className="m7-example-picker">
+      <fieldset className="m7-example-picker" id="tour-demo-picker">
         <legend>Choose a bundled example</legend>
         <div className="m7-example-grid">
           {examplePaths.map(path => {

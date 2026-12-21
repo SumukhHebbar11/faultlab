@@ -1,67 +1,27 @@
-import { ArrowDown, ArrowUp, Play, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useTourEditor } from '@/app/tour-editor'
+import { Play, Plus } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { bundledExamples, demoEntryPaths, fixtureEndpoint } from '../../../../packages/contracts/src/demo.ts'
-import { findDemoTemplate } from '../../../../packages/contracts/src/demo-templates.ts'
+import { demoTemplates, findDemoTemplate } from '../../../../packages/contracts/src/demo-templates.ts'
 import { createdScenarioSchema, scenarioDetailsSchema, startedRunSchema, type StartRun } from '../../../../packages/contracts/src/api.ts'
-import { delayMsSchema, errorStatusSchema, expectedMatchesSchema, locatorRoleSchema,
+import { delayMsSchema, errorStatusSchema, expectedMatchesSchema,
   overrideContentTypeSchema, type ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
 import { id as uuid } from '../../../../packages/contracts/src/common.ts'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { errorMessage, jsonApi, LocalApiError } from '@/lib/local-api'
-import { draftFromContract, faultLabels, initialDraft, newStep, stepLabels, validateDraft, type Draft, type DraftStep, type Variant } from './scenario-draft'
+import { draftFromContract, faultLabels, initialDraft, newStep, validateDraft, type Draft, type Variant } from './scenario-draft'
+import { BuilderMode, Field, StepEditor, TimingHint, type Errors } from './scenario-fields'
 import { useEvidenceRequest } from './evidence-ui'
 
-type Errors = Record<string, string>
-type FieldProps = { id: string, 'aria-invalid': boolean, 'aria-describedby'?: string }
+type BuilderSnapshot = { draft: Draft; advanced: boolean; switching: Draft['entryPath'] | undefined; revision: ScenarioRevision | undefined; run: StartRun | undefined }
 
-function Field({ path, label, errors, help, children }: { path: string, label: string, errors: Errors,
-  help?: string, children: (props: FieldProps) => ReactNode }) {
-  const error = errors[path]
-  const hint = error ?? help
-  return <div className="m4-field">
-    <label htmlFor={path}>{label}</label>
-    {children({ id: path, 'aria-invalid': !!error, ...(hint && { 'aria-describedby': `${path}-hint` }) })}
-    {hint && <p className={error ? 'm4-error' : 'm4-hint'} id={`${path}-hint`}>{hint}</p>}
-  </div>
-}
-
-function StepEditor({ step, index, total, errors, update, move, remove }: { step: DraftStep, index: number, total: number,
-  errors: Errors, update: (patch: Partial<DraftStep>) => void, move: (direction: -1 | 1) => void, remove: () => void }) {
-  const prefix = `steps.${index}`
-  const assertion = step.kind !== 'click' && step.kind !== 'fill'
-  return <li className="m4-step">
-    <fieldset>
-      <legend id={`step-${step.id}`} tabIndex={-1}>Step {index + 1} <span>{stepLabels[step.kind]}</span></legend>
-      <div className="m4-step-actions">
-        <Button type="button" variant="outline" aria-label={`Move step ${index + 1} up`} disabled={index === 0} onClick={() => move(-1)}><ArrowUp aria-hidden="true" /></Button>
-        <Button type="button" variant="outline" aria-label={`Move step ${index + 1} down`} disabled={index === total - 1} onClick={() => move(1)}><ArrowDown aria-hidden="true" /></Button>
-        <Button type="button" variant="outline" aria-label={`Remove step ${index + 1}`} onClick={remove}><Trash2 aria-hidden="true" /></Button>
-      </div>
-      <div className="m4-grid">
-        <Field path={`${prefix}.kind`} label="Step type" errors={errors}>{props => <select {...props} value={step.kind} onChange={e => {
-          const kind = e.target.value as DraftStep['kind']
-          update(kind === 'fill' ? { kind, role: 'textbox' } : { kind })
-        }}>{Object.entries(stepLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>}</Field>
-        <Field path={`${prefix}.locator.kind`} label="Locator type" errors={errors}>{props => <select {...props} value={step.locatorKind} onChange={e => update({ locatorKind: e.target.value as DraftStep['locatorKind'] })}>
-          <option value="role">Role and exact name</option><option value="testId">Exact test ID</option>
-        </select>}</Field>
-        {step.locatorKind === 'role' ? <>
-          <Field path={`${prefix}.locator.role`} label="Role" errors={errors}>{props => <select {...props} value={step.role} onChange={e => update({ role: e.target.value as DraftStep['role'] })}>
-            {(step.kind === 'fill' ? ['textbox'] : locatorRoleSchema.options).map(role => <option key={role}>{role}</option>)}
-          </select>}</Field>
-          <Field path={`${prefix}.locator.name`} label="Exact accessible name" errors={errors}>{props => <input {...props} value={step.name} onChange={e => update({ name: e.target.value })} />}</Field>
-        </> : <Field path={`${prefix}.locator.value`} label="Exact test ID" errors={errors}>{props => <input {...props} value={step.testId} onChange={e => update({ testId: e.target.value })} />}</Field>}
-        {step.kind === 'fill' && <Field path={`${prefix}.value`} label="Synthetic text" help="Audited fixture fields only: Note or memo. Do not enter credentials." errors={errors}>{props => <input {...props} value={step.value} onChange={e => update({ value: e.target.value })} />}</Field>}
-        {step.kind === 'textEquals' && <Field path={`${prefix}.expected`} label="Expected text" errors={errors}>{props => <input {...props} value={step.expected} onChange={e => update({ expected: e.target.value })} />}</Field>}
-        {assertion && <>
-          <Field path={`${prefix}.timeoutMs`} label="Assertion deadline (ms)" errors={errors}>{props => <input {...props} type="number" min={100} max={8000} value={step.deadline} onChange={e => update({ deadline: e.target.value })} />}</Field>
-          <label className="m4-check"><input type="checkbox" checked={step.required} onChange={e => update({ required: e.target.checked })} /> Required assertion</label>
-        </>}
-      </div>
-    </fieldset>
-  </li>
+function starter(path: Draft['entryPath']) {
+  if (path === '/') return initialDraft()
+  const templates = { '/catalogue': demoTemplates['catalogue-503'], '/profile': demoTemplates['profile-override'],
+    '/analytics': demoTemplates['analytics-delay'] }
+  return draftFromContract(templates[path])
 }
 
 const fieldNames: Record<string, string> = {
@@ -98,14 +58,17 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
   const navigate = useNavigate()
   const template = findDemoTemplate(templateKey)
   const startingContract = initial?.contract ?? template
-  const [draft, setDraft] = useState(() => startingContract ? draftFromContract(startingContract) : initialDraft())
+  const restored: BuilderSnapshot | undefined = useTourEditor<BuilderSnapshot>(() => ({ draft, advanced, switching, revision: savedRevision.current, run: pending.current }))
+  const [switching, setSwitching] = useState(restored?.switching)
+  const [draft, setDraft] = useState(() => restored?.draft ?? (startingContract ? draftFromContract(startingContract) : initialDraft()))
+  const [advanced, setAdvanced] = useState(restored?.advanced ?? false)
   const [showErrors, setShowErrors] = useState(false)
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const flight = useRef<AbortController | undefined>(undefined)
-  const pending = useRef<StartRun | undefined>(undefined)
-  const savedRevision = useRef(initial)
+  const pending = useRef(restored?.run)
+  const savedRevision = useRef(restored?.revision ?? initial)
   const errorSummary = useRef<HTMLDivElement>(null)
   const pendingFocus = useRef<string | undefined>(undefined)
   const parsed = validateDraft(draft)
@@ -125,8 +88,9 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (flight.current) return
+    if (flight.current || switching) return
     if (!parsed.success) {
+      setAdvanced(true)
       setShowErrors(true)
       errorSummary.current?.focus()
       return
@@ -168,49 +132,69 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
   }
 
   return <>
-    <PageHeader title="Scenario Builder" description="Match an exact request, inject a fault, and check what Chromium actually shows." />
+    <PageHeader title="Scenario Builder" description="Choose a bundled app, simulate a request failure, and check what the app shows." />
     {templateKey && <p className="m7-draft-notice" role={template ? 'status' : 'alert'}>{template
       ? 'Template loaded as a draft. Run the Broken variant first to save this revision and see the actual failure.'
       : <>That template is unavailable. <Link className="m4-link" to="/demo">Choose a bundled template</Link> or edit the regression fixture draft below.</>}</p>}
     <form noValidate onSubmit={submit} className="m4-layout">
       <fieldset disabled={busy} className="m4-stack">
         <section className="m4-panel" aria-labelledby="target-rule">
-          <h2 id="target-rule">Target &amp; request rule</h2>
+          <h2 id="target-rule">Choose a bundled application</h2>
+          <BuilderMode advanced={advanced} onChange={setAdvanced} />
           <div className="m4-grid">
             <Field path="title" label="Scenario name" errors={errors}>{props => <input {...props} value={draft.title} onChange={e => edit({ title: e.target.value })} />}</Field>
-            <Field path="entryPath" label="Bundled example" errors={errors}>{props => <select {...props} value={draft.entryPath} onChange={e => {
+            <Field path="entryPath" label="Bundled example" errors={errors}>{props => <select {...props} value={switching ?? draft.entryPath} onChange={e => {
               const entryPath = demoEntryPaths.find(path => path === e.target.value)
-              if (entryPath) edit({ entryPath, pathname: fixtureEndpoint(entryPath) })
+              setSwitching(entryPath === draft.entryPath ? undefined : entryPath)
             }}>{demoEntryPaths.map(path => <option key={path} value={path}>{path === '/' ? 'Synthetic regression fixture' : bundledExamples[path].name}</option>)}</select>}</Field>
-            <div className="m4-wide"><Field path="description" label="Description (optional)" errors={errors}>{props => <textarea {...props} rows={2} value={draft.description} onChange={e => edit({ description: e.target.value })} />}</Field></div>
-            <Field path="rule.pathname" label="Exact GET endpoint" errors={errors} help={`This fixture requests ${fixtureEndpoint(draft.entryPath)}. Queries are ignored.`}>{props => <input {...props} className="font-mono" value={draft.pathname} onChange={e => edit({ pathname: e.target.value })} />}</Field>
-            <Field path="variant" label="Run variant" errors={errors} help="Changing the variant does not change the revision.">{props => <select {...props} value={draft.variant} onChange={e => edit({ variant: e.target.value as Variant })}><option value="broken">Broken</option><option value="fixed">Fixed</option></select>}</Field>
+            {switching && <div className="m4-wide">
+              <p role="status">Load a starter to replace this draft’s name, description, fault and steps. Or keep your settings and review the locators. Both choices use GET {fixtureEndpoint(switching)}.</p>
+              <div className="m5-toolbar">
+                <Button type="button" onClick={() => {
+                  edit({ ...starter(switching), variant: draft.variant })
+                  setShowErrors(false)
+                  setSwitching(undefined)
+                }}>Load starter</Button>
+                <Button type="button" variant="outline" onClick={() => {
+                  edit({ entryPath: switching, pathname: fixtureEndpoint(switching) })
+                  setSwitching(undefined)
+                }}>Keep my settings</Button>
+                <Button type="button" variant="ghost" onClick={() => setSwitching(undefined)}>Cancel switch</Button>
+              </div>
+            </div>}
+            {advanced && <>
+              <div className="m4-wide"><Field path="description" label="Description (optional)" errors={errors}>{props => <textarea {...props} rows={2} value={draft.description} onChange={e => edit({ description: e.target.value })} />}</Field></div>
+              <Field path="rule.pathname" label="Exact GET endpoint" errors={errors} help={`The request path this app calls, for example ${fixtureEndpoint(draft.entryPath)}. Queries are ignored.`}>{props => <input {...props} className="font-mono" value={draft.pathname} onChange={e => edit({ pathname: e.target.value })} />}</Field>
+            </>}
+            <Field path="variant" label="Run variant" errors={errors} help="Start with Broken to see the problem. Fixed runs the same test against the corrected app.">{props => <select {...props} value={draft.variant} onChange={e => edit({ variant: e.target.value as Variant })}><option value="broken">Broken</option><option value="fixed">Fixed</option></select>}</Field>
           </div>
         </section>
         <section className="m4-panel" aria-labelledby="fault-title">
-          <h2 id="fault-title">Fault configuration</h2>
+          <h2 id="fault-title">Configure a failure</h2>
+          <p className="m4-hint">A fault is a problem you simulate, such as a service returning HTTP 503 (unavailable).</p>
           <div className="m4-grid">
             <Field path="fault.kind" label="Fault mode" errors={errors}>{props => <select {...props} value={draft.mode} onChange={e => edit({ mode: e.target.value as Draft['mode'] })}>{Object.entries(faultLabels).map(([mode, name]) => <option key={mode} value={mode}>{name}</option>)}</select>}</Field>
-            <Field path="rule.expectedMatches" label="Expected fault count" errors={errors}>{props => <input {...props} type="number" min={expectedMatchesSchema.minValue ?? 1} max={expectedMatchesSchema.maxValue ?? 5} value={draft.count} onChange={e => edit({ count: e.target.value })} />}</Field>
-            {draft.mode === 'httpError' && <Field path="fault.status" label="HTTP status" errors={errors}>{props => <select {...props} value={draft.status} onChange={e => edit({ status: e.target.value })}>{[...errorStatusSchema.values].map(status => <option key={status}>{status}</option>)}</select>}</Field>}
-            {draft.mode === 'responseDelay' && <Field path="fault.ms" label="Hold duration (ms)" errors={errors} help="Starts after upstream response headers are ready.">{props => <input {...props} type="number" min={delayMsSchema.minValue ?? 100} max={delayMsSchema.maxValue ?? 5000} value={draft.hold} onChange={e => edit({ hold: e.target.value })} />}</Field>}
+            {advanced && <Field path="rule.expectedMatches" label="Expected fault count" errors={errors} help="How many requests must receive the fault.">{props => <input {...props} type="number" min={expectedMatchesSchema.minValue ?? 1} max={expectedMatchesSchema.maxValue ?? 5} value={draft.count} onChange={e => edit({ count: e.target.value })} />}</Field>}
+            {draft.mode === 'httpError' && <Field path="fault.status" label="HTTP status" errors={errors} help="The error the browser receives, such as 503 (service unavailable).">{props => <select {...props} value={draft.status} onChange={e => edit({ status: e.target.value })}>{[...errorStatusSchema.values].map(status => <option key={status}>{status}</option>)}</select>}</Field>}
+            {draft.mode === 'responseDelay' && <Field path="fault.ms" label="Hold duration (ms)" errors={errors} help="1,500 ms is 1.5 seconds. The hold starts after the upstream response headers are ready.">{props => <input {...props} type="number" min={delayMsSchema.minValue ?? 100} max={delayMsSchema.maxValue ?? 5000} value={draft.hold} onChange={e => edit({ hold: e.target.value })} />}</Field>}
             {draft.mode === 'abort' && <p className="m4-hint m4-wide">Chromium reports a transport failure, not an HTTP response.</p>}
             {draft.mode === 'override' && <>
               <Field path="fault.contentType" label="Content type" errors={errors}>{props => <select {...props} value={draft.contentType} onChange={e => edit({ contentType: e.target.value })}>{overrideContentTypeSchema.options.map(type => <option key={type}>{type}</option>)}</select>}</Field>
-              <div className="m4-wide"><Field path="fault.body" label="Override body" errors={errors} help="Synthetic UTF-8 text, up to 16 KiB. Sent unchanged.">{props => <textarea {...props} className="font-mono" rows={4} value={draft.body} onChange={e => edit({ body: e.target.value })} />}</Field></div>
+              <div className="m4-wide"><Field path="fault.body" label="Override body" errors={errors} help="Synthetic text sent unchanged, up to 16 KiB. For Profile, try {&quot;profile&quot;:null}.">{props => <textarea {...props} className="font-mono" rows={4} value={draft.body} onChange={e => edit({ body: e.target.value })} />}</Field></div>
             </>}
           </div>
         </section>
         <section className="m4-panel" aria-labelledby="steps">
-          <div className="m4-heading-row"><h2 id="steps" tabIndex={-1}>Ordered steps</h2><Button type="button" variant="outline" disabled={draft.steps.length >= 20} onClick={() => {
+          <div className="m4-heading-row"><h2 id="steps" tabIndex={-1}>Define expectations</h2><Button type="button" variant="outline" disabled={draft.steps.length >= 20} onClick={() => {
             const step = newStep()
             pendingFocus.current = `step-${step.id}`
             edit({ steps: [...draft.steps, step] })
             setNotice(`Added step ${draft.steps.length + 1}.`)
           }}><Plus aria-hidden="true" /> Add step</Button></div>
-          <p className="m4-hint">At least one assertion must be required. Actions have a fixed 3,000 ms deadline.</p>
+          <p className="m4-hint">Actions do something, like clicking Load. Assertions check what the app shows, such as “Try again”. At least one check must be required.</p>
+          <TimingHint steps={draft.steps} />
           {errors.steps && <p className="m4-error">{errors.steps}</p>}
-          <ol className="m4-stack">{draft.steps.map((step, index) => <StepEditor key={step.id} step={step} index={index} total={draft.steps.length} errors={errors}
+          <ol className="m4-stack">{draft.steps.map((step, index) => <StepEditor key={step.id} step={step} index={index} total={draft.steps.length} errors={errors} advanced={advanced}
             update={patch => edit({ steps: draft.steps.map(item => item.id === step.id ? { ...item, ...patch } : item) })}
             move={direction => {
               const steps = [...draft.steps]
@@ -233,8 +217,9 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
       <aside className="m4-stack m4-review" aria-label="Review and run">
         <section className="m4-panel" aria-labelledby="review-title">
           <h2 id="review-title">Review &amp; run</h2>
-          <dl className="m4-meta"><div><dt>Request</dt><dd className="font-mono">GET {draft.pathname || '—'}</dd></div>
+          <dl className="m4-meta"><div><dt>Endpoint (request path)</dt><dd className="font-mono">GET {draft.pathname || '—'}</dd></div>
             <div><dt>Fault</dt><dd>{faultLabels[draft.mode]}</dd></div>
+            <div><dt>Expected faults</dt><dd>{draft.count || '—'}</dd></div>
             <div><dt>Variant</dt><dd className="capitalize">{draft.variant}</dd></div><div><dt>Steps</dt><dd>{draft.steps.length}</dd></div></dl>
           <details className="m4-preview"><summary>Scenario configuration preview</summary>
             {parsed.success ? <pre>{JSON.stringify(parsed.data, null, 2)}</pre> : <p className="m4-hint">Resolve the validation errors to preview the exact contract.</p>}
@@ -244,11 +229,11 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
               <ul>{Object.entries(errors).map(([path, message]) => <li key={path}><a href={`#${path}`} onClick={e => { e.preventDefault(); document.getElementById(path)?.focus() }}>{fieldName(path)}</a>: {message}</li>)}</ul></div>}
           </div>
           {failure && <p role="alert" className="m4-error">{failure}</p>}
-          <div className="m5-toolbar">
-            <Button type="submit" disabled={busy}><Play aria-hidden="true" /> {busy ? 'Saving…' : 'Run scenario'}</Button>
-            <Button type="submit" value="save" variant="outline" disabled={busy}>{initial ? 'Save new revision' : 'Save scenario'}</Button>
+          <div className="m5-toolbar" id="tour-run-controls">
+            <Button type="submit" disabled={busy || !!switching}><Play aria-hidden="true" /> {busy ? 'Saving…' : 'Run scenario'}</Button>
+            <Button type="submit" value="save" variant="outline" disabled={busy || !!switching}>{initial ? 'Save new revision' : 'Save scenario'}</Button>
           </div>
-          <p className="m4-hint">Running saves a revision first. Saved revisions are immutable.</p>
+          <p className="m4-hint">Running saves a revision: the exact settings used for this test. Replay it on Fixed without changing the test.</p>
         </section>
       </aside>
     </form>

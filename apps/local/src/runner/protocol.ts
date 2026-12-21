@@ -3,7 +3,7 @@ import { scenarioRevisionSchema } from '../../../../packages/contracts/src/scena
 import { evidenceSchema, executionErrorReasonSchema, maxScreenshotBytes, runActivitySchema, runTargetSchema, type Evidence } from '../../../../packages/contracts/src/run.ts'
 import { captureSchema } from '../../../../packages/contracts/src/settings.ts'
 
-export const runnerVersion = 'm7'
+export { temporalRunner as runnerVersion } from '../../../../packages/contracts/src/timing.ts'
 export const viewport = { width: 1280, height: 800 }
 export const captureViewport = { desktop: viewport, compact: { width: 390, height: 844 } }
 export const capture = { screenshot: true, console: true }

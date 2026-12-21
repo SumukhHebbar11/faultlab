@@ -1,6 +1,6 @@
 # Implemented architecture
 
-This describes the reviewed product at `c0d25cf`, not future options in the [technical plan](02-plan.md). The [review](05-review.md) records why some planned endpoints and policies did not ship.
+This describes the bundled architecture reviewed at `c0d25cf` with the local v0.2.0 routing and verdict changes noted below. The [review](05-review.md) records why some [planned](02-plan.md) endpoints and policies did not ship.
 
 ~~~mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
 
 ## Workspaces and interfaces
 
-- [Console](../apps/web/src/app/router.tsx): React Router hash routes cover Dashboard, Scenario Builder/Library, Test Runs and monitor, Evidence Explorer, Comparison, Demo Playground and Settings. Lazy route boundaries provide recovery. Async operations handle errors locally; monitored progress is distinct from final persisted evidence.
+- [Console](../apps/web/src/app/router.tsx): React Router browser-history routes cover Dashboard, Scenario Builder/Library, Test Runs and monitor, Evidence Explorer, Comparison, Demo Playground, Local Applications and Settings. Help captures the originating editor or comparison in memory. One temporary history entry holds tour navigation; a distinct preview subtree keeps same-route returns from reusing preview defaults. No drafts or reports go in history state. Lazy route boundaries provide recovery. Monitored progress is distinct from final persisted evidence.
 - [Controller](../apps/local/src/api/server.ts): owns admission and the single run slot, input validation, idempotency, authorization, cancellation, verdicts and persistence. Serves compiled console assets on exact loopback. The session bootstrap issues a per-launch token, supplied in a header for REST, fetch-based SSE and artifact reads. Settings changes/cleanup use POST, not a PATCH/DELETE API.
 - [Contracts](../packages/contracts/src/): versioned strict TypeScript/Zod schemas shared by browser and controller. Browser modules do not import filesystem, Node or Playwright code. [IPC](../apps/local/src/runner/protocol.ts) is separately validated; the worker reports observations, not a verdict.
 - [Demo](../apps/demo/src/main.tsx): independent bundled React fixtures with fixed synthetic data and accessible locators. The playground can explain implementations, but displayed source is not executable scenario input.
@@ -38,7 +38,8 @@ This is the successful control flow, not a promise that every cancelled or faile
 
 - Match exact origin and pathname, main-frame fetch/XHR and GET. One rule per revision, within bounded match counts. The gateway serves fixed local upstream traffic and holds response headers for the response-delay mode. It is not a generic proxy.
 - An HTTP error or override requires a correlated response and completion with expected status, type, cache policy and transient byte equality. An abort requires the expected failure with no response. A hold requires a one-use gateway ticket, monotonic header-ready/release observations, response and completion. Matching or configuring alone never counts.
-- [Verdict precedence](../apps/local/src/runner/verdict.ts): execution/policy/cleanup or invalid evidence errors win; extra matches or invalid/missing proof for a match are execution errors. Once observations are consistent, too few matches means INCONCLUSIVE, even if assertions passed. With complete proof, a required assertion failure means FAILED; otherwise PASSED. An earlier required failure skips the later suffix.
+- [Verdict precedence](../packages/contracts/src/verdict.ts): execution, policy, cleanup, malformed observations, extra matches or missing proof for a match are errors. A short count is INCONCLUSIVE / MISSING_FAULT. With full proof a required failure is FAILED and skips the suffix. Otherwise require a positive required post-fault pass or report INCONCLUSIVE / NO_POST_FAULT_ASSERTION.
+- [Timing](../packages/contracts/src/timing.ts): the bundled `m7-temporal` runner and portable v3 record `sampleAt` immediately before the decisive DOM poll, on the same monotonic clock as their own network events. It must fall within its step. An overlapping success may be sampled again within the unchanged deadline; proof draining never changes sampling time. Compare strictly with the maximum of `finishedAt` or `failedAt` across all matches, not request order. A delay sample inside the proven hold is progress only. Only required visible/text successes qualify. Reports from earlier runners remain historical, not retroactively retimed. [Interpretation and limitations](user-guide.md#what-a-pass-proves).
 - [Evidence](../apps/local/src/runner/evidence.ts) retains bounded, normalized observations and optional masked PNG at the last eligible checkpoint; it may be suppressed on error, stop, timing or in-flight traffic. Artifact requests are authorized by run and evidence ID, and length/digest are checked. Optional PNG failure is not a verdict. Exports use an allowlisted projection without image bytes.
 
 ## Identity, storage and Windows lifecycle

@@ -9,9 +9,11 @@ import { Button } from '@/components/ui/button'
 import { errorMessage, jsonApi } from '@/lib/local-api'
 import {
   EvidenceTable, expectedText, ExportButton, FaultDetails, ms, OpenRun, resultLabel,
-  ScreenshotViewer, useCompletedRuns, useEvidenceRequest,
+  HistoryLimit, ScreenshotViewer, useCompletedRuns, useEvidenceRequest,
 } from './evidence-ui'
 import { stepLabels } from './scenario-draft'
+import { useTourEditor } from '@/app/tour-editor'
+import { temporalRunner } from '../../../../packages/contracts/src/timing.ts'
 
 const titles = {
   fixVerified: 'Fix verified for this scenario', regression: 'Regression observed',
@@ -32,6 +34,7 @@ const issues = {
   FAULTS: 'Both runs must confirm the full expected fault count with matching proof.',
   VERDICTS: 'One or both runs did not end with a conclusive pass or failure.',
   ASSERTIONS: 'Required assertion results do not support the recorded verdicts.',
+  TIMING: 'Historical results or changes to preconditions cannot verify a fix. Replay both variants with post-fault checks.',
 }
 
 export function Comparison() {
@@ -43,6 +46,18 @@ export function Comparison() {
   const valid = leftValid && rightValid
   const malformed = (left && !leftValid) || (right && !rightValid)
   const query = valid ? new URLSearchParams({ left, right }).toString() : undefined
+  type Draft = { baseline: string; candidate: string; saved: boolean }
+  const restored: Draft | undefined = useTourEditor<Draft>(() => ({ baseline, candidate, saved }))
+  const [baseline, setBaseline] = useState(restored?.baseline ?? left)
+  const [candidate, setCandidate] = useState(restored?.candidate ?? right)
+  const [saved, setSaved] = useState(restored?.saved ?? false)
+  const [selectionKey, setSelectionKey] = useState(left + ':' + right)
+  if (selectionKey !== left + ':' + right) {
+    setSelectionKey(left + ':' + right)
+    setBaseline(left)
+    setCandidate(right)
+    setSaved(false)
+  }
   const state = useEvidenceRequest(query && `/compare?${query}`, comparisonSchema)
   const { runs, error } = useCompletedRuns()
   const submitted = useRef<string | undefined>(undefined)
@@ -70,27 +85,27 @@ export function Comparison() {
     <div className="m4-stack">
       <section className="m4-panel" aria-labelledby="compare-select">
         <h2 id="compare-select">Select completed runs</h2>
+        <HistoryLimit />
         {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading runs…</p> :
           !runs.length ? <p>No runs to compare. <Link className="m4-link" to="/demo">Start a guided demo</Link>, then replay the same revision against the corrected fixture.</p> :
-          <RunPicker key={left + ':' + right} runs={runs} left={left} right={right}
-            submit={submit} />}
+          <RunPicker runs={runs} baseline={baseline} candidate={candidate}
+            setBaseline={setBaseline} setCandidate={setCandidate} submit={submit} />}
       </section>
       {state?.error && <p id="compare-error" tabIndex={-1} role="alert" className="m4-panel">{state.error}</p>}
       {valid && !state && <p role="status">Loading comparison…</p>}
       {malformed && <p role="alert">Select valid run IDs to compare.</p>}
-      {state?.data && query && <ComparisonDetails key={query} data={state.data} query={query} />}
+      {state?.data && query && <ComparisonDetails key={query} data={state.data} query={query} saved={saved} onSave={() => setSaved(true)} />}
     </div>
   </>
 }
 
-function RunPicker({ runs, left, right, submit }: {
-  runs: RunSummary[], left: string, right: string, submit: (left: string, right: string) => void,
+function RunPicker({ runs, baseline, candidate, setBaseline, setCandidate, submit }: {
+  runs: RunSummary[], baseline: string, candidate: string, submit: (left: string, right: string) => void,
+  setBaseline: (id: string) => void, setCandidate: (id: string) => void,
 }) {
-  const [baseline, setBaseline] = useState(left)
-  const [candidate, setCandidate] = useState(right)
   const available = (value: string) => runs.some(run => run.manifest.runId === value)
   const options = runs.map(({ manifest, title }) => <option key={manifest.runId} value={manifest.runId}>
-    {title} · {manifest.target.variant} · {manifest.phase === 'finished' && manifest.verdict.kind} · {new Date(manifest.acceptedAt).toLocaleString()} · {manifest.runId.slice(0, 8)}
+    {title} · {manifest.target.variant} · {manifest.versions.runner !== temporalRunner && 'Historical · '}{manifest.phase === 'finished' && manifest.verdict.kind} · {new Date(manifest.acceptedAt).toLocaleString()} · {manifest.runId.slice(0, 8)}
   </option>)
   return <form className="m4-stack" onSubmit={event => {
     event.preventDefault()
@@ -110,11 +125,12 @@ function RunPicker({ runs, left, right, submit }: {
   </form>
 }
 
-function ComparisonDetails({ data, query }: { data: ComparisonRecord, query: string }) {
+function ComparisonDetails({ data, query, saved, onSave }: {
+  data: ComparisonRecord, query: string, saved: boolean, onSave: () => void,
+}) {
   const { left, right, result } = data
   const [a, b] = [left.run.manifest, right.run.manifest]
   const [recording, setRecording] = useState(false)
-  const [saved, setSaved] = useState(false)
   const [recordError, setRecordError] = useState('')
   const bothShots = left.evidence.screenshot && right.evidence.screenshot
   const paired = bothShots && a.revisionId === b.revisionId && a.revisionDigest === b.revisionDigest &&
@@ -125,7 +141,7 @@ function ComparisonDetails({ data, query }: { data: ComparisonRecord, query: str
     setRecordError('')
     try {
       const savedPair = await jsonApi('/compare', comparisonSchema, undefined, { left: a.runId, right: b.runId })
-      if (savedPair.result.outcome === 'fixVerified' || savedPair.result.outcome === 'regression') setSaved(true)
+      if (savedPair.result.outcome === 'fixVerified' || savedPair.result.outcome === 'regression') onSave()
       else setRecordError('These runs no longer support a saved fix or regression.')
     } catch (error) { setRecordError(errorMessage(error)) }
     finally { setRecording(false) }

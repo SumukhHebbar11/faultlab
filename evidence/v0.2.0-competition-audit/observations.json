@@ -1,0 +1,1350 @@
+{
+  "source": "2b5fd9251f473a7571b5245c888cc0d815fb4cca except public* from verified v0.1.0 ZIP",
+  "scope": "Reviewed projections of fresh synthetic runs, not importable reports. Step and fault times are worker-relative ms. No retries.",
+  "pairs": {
+    "503": {
+      "broken": {
+        "runId": "04f192ef-6c36-40c7-ad2d-d96f31b9be9e",
+        "revisionId": "f1337259-df7f-461e-91a2-bab69a5fc1e6",
+        "digest": "ebf33ecb529b91b209df7e7d526a5c0b38db05e63ffaaffa22d9420bc85761f9",
+        "variant": "broken",
+        "acceptedAt": "2026-12-21T02:48:08.812Z",
+        "finishedAt": "2026-12-21T02:48:11.528Z",
+        "verdict": {
+          "kind": "FAILED",
+          "reason": "ASSERTION_FAILED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 939.5265,
+            "responseAt": 943.9725,
+            "finishedAt": 944.4797,
+            "kind": "httpError",
+            "status": 503
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 941.5404,
+            "action": "click"
+          },
+          {
+            "outcome": "failed",
+            "at": 2546.5152,
+            "observed": "Loading…",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "notRun",
+            "at": 2546.7146,
+            "reason": "EARLIER_ASSERTION_FAILED"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "fixed": {
+        "runId": "c42abe1f-691b-4a30-9528-80bf44582ed6",
+        "revisionId": "f1337259-df7f-461e-91a2-bab69a5fc1e6",
+        "digest": "ebf33ecb529b91b209df7e7d526a5c0b38db05e63ffaaffa22d9420bc85761f9",
+        "variant": "fixed",
+        "acceptedAt": "2026-12-21T02:48:53.299Z",
+        "finishedAt": "2026-12-21T02:48:54.507Z",
+        "verdict": {
+          "kind": "PASSED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 993.8811,
+            "responseAt": 1003.9737,
+            "finishedAt": 1004.4457,
+            "kind": "httpError",
+            "status": 503
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 998.318,
+            "action": "click"
+          },
+          {
+            "outcome": "passed",
+            "at": 1033.6197,
+            "observed": "Products are temporarily unavailable.",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "passed",
+            "at": 1044.1547,
+            "observed": "visible",
+            "check": "visible"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "comparison": "fixVerified"
+    },
+    "public": {
+      "broken": {
+        "runId": "11378437-f1ad-4be6-8b71-03dc6f796560",
+        "revisionId": "2615b9ae-87b6-4cd8-b383-6cc43ba441a7",
+        "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+        "variant": "broken",
+        "acceptedAt": "2026-12-21T02:57:47.184Z",
+        "finishedAt": "2026-12-21T02:57:49.887Z",
+        "verdict": {
+          "kind": "FAILED",
+          "reason": "ASSERTION_FAILED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 925.1463,
+            "responseAt": 930.82,
+            "finishedAt": 931.0985,
+            "kind": "httpError",
+            "status": 503
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 927.0149,
+            "action": "click"
+          },
+          {
+            "outcome": "failed",
+            "at": 2534.1009,
+            "observed": "Loading…",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "notRun",
+            "at": 2534.4085,
+            "reason": "EARLIER_ASSERTION_FAILED"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "fixed": {
+        "runId": "9605b994-4cd3-4bcd-8368-d6deae4391f9",
+        "revisionId": "2615b9ae-87b6-4cd8-b383-6cc43ba441a7",
+        "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+        "variant": "fixed",
+        "acceptedAt": "2026-12-21T02:57:50.323Z",
+        "finishedAt": "2026-12-21T02:57:51.489Z",
+        "verdict": {
+          "kind": "PASSED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 909.9828,
+            "responseAt": 915.2301,
+            "finishedAt": 917.4593,
+            "kind": "httpError",
+            "status": 503
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 916.5422,
+            "action": "click"
+          },
+          {
+            "outcome": "passed",
+            "at": 943.3573,
+            "observed": "Products are temporarily unavailable.",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "passed",
+            "at": 947.1436,
+            "observed": "visible",
+            "check": "visible"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "comparison": "fixVerified"
+    },
+    "abort": {
+      "broken": {
+        "runId": "4d3b0f90-f34f-4428-867c-fa10b6e9bd26",
+        "revisionId": "e7747221-06b0-435e-8ac8-194bd156d295",
+        "digest": "9f6c898d5c7b4c8fdf27f7c5dc04f79e3f1a22cfca8b0000bffe9d1c47489e98",
+        "variant": "broken",
+        "acceptedAt": "2026-12-21T02:49:09.759Z",
+        "finishedAt": "2026-12-21T02:49:12.420Z",
+        "verdict": {
+          "kind": "FAILED",
+          "reason": "ASSERTION_FAILED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 883.8371,
+            "kind": "abort",
+            "failure": "aborted",
+            "failedAt": 894.7365
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 886.8182,
+            "action": "click"
+          },
+          {
+            "outcome": "failed",
+            "at": 2498.361,
+            "observed": "No products found.",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "notRun",
+            "at": 2498.5528,
+            "reason": "EARLIER_ASSERTION_FAILED"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "fixed": {
+        "runId": "48f40e61-4a98-4164-82ca-2c73da385f7e",
+        "revisionId": "e7747221-06b0-435e-8ac8-194bd156d295",
+        "digest": "9f6c898d5c7b4c8fdf27f7c5dc04f79e3f1a22cfca8b0000bffe9d1c47489e98",
+        "variant": "fixed",
+        "acceptedAt": "2026-12-21T02:49:12.915Z",
+        "finishedAt": "2026-12-21T02:49:13.979Z",
+        "verdict": {
+          "kind": "PASSED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 880.2396,
+            "kind": "abort",
+            "failure": "aborted",
+            "failedAt": 885.4909
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 883.072,
+            "action": "click"
+          },
+          {
+            "outcome": "passed",
+            "at": 909.5874,
+            "observed": "The connection was interrupted.",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "passed",
+            "at": 913.5485,
+            "observed": "visible",
+            "check": "visible"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "comparison": "fixVerified"
+    },
+    "override": {
+      "broken": {
+        "runId": "ac13f816-83ca-47e1-97d8-21f89b249458",
+        "revisionId": "0d6abb03-8603-44bc-8858-bb47691a4573",
+        "digest": "0d4563cd8f1ab3b360701e14c169c14312194b41547f4ff1b0cb74e82f744c7e",
+        "variant": "broken",
+        "acceptedAt": "2026-12-21T02:49:15.727Z",
+        "finishedAt": "2026-12-21T02:49:19.474Z",
+        "verdict": {
+          "kind": "FAILED",
+          "reason": "ASSERTION_FAILED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 1965.6802,
+            "responseAt": 1971.6824,
+            "finishedAt": 1971.7133,
+            "kind": "override",
+            "status": 200,
+            "contentType": "application/json",
+            "bytesVerified": true
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 1968.3539,
+            "action": "click"
+          },
+          {
+            "outcome": "failed",
+            "at": 3570.5548,
+            "observed": "No profile found.",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "notRun",
+            "at": 3570.7534,
+            "reason": "EARLIER_ASSERTION_FAILED"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "fixed": {
+        "runId": "3aa37651-4739-4562-b929-555d2eddcf6b",
+        "revisionId": "0d6abb03-8603-44bc-8858-bb47691a4573",
+        "digest": "0d4563cd8f1ab3b360701e14c169c14312194b41547f4ff1b0cb74e82f744c7e",
+        "variant": "fixed",
+        "acceptedAt": "2026-12-21T02:49:19.780Z",
+        "finishedAt": "2026-12-21T02:49:20.926Z",
+        "verdict": {
+          "kind": "PASSED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 930.6538,
+            "responseAt": 934.6361,
+            "finishedAt": 935.3639,
+            "kind": "override",
+            "status": 200,
+            "contentType": "application/json",
+            "bytesVerified": true
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 934.937,
+            "action": "click"
+          },
+          {
+            "outcome": "passed",
+            "at": 960.1219,
+            "observed": "The profile response could not be read.",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "passed",
+            "at": 964.0764,
+            "observed": "visible",
+            "check": "visible"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "comparison": "fixVerified"
+    },
+    "delay": {
+      "broken": {
+        "runId": "efbda0c9-5d67-4361-a147-fae59237653b",
+        "revisionId": "f0cb7512-8bc2-443a-b575-e8258a15a0d5",
+        "digest": "f1309c2dbfb1bf55e0e7df112fc229555003156d92534284b45e810bcaca6b20",
+        "variant": "broken",
+        "acceptedAt": "2026-12-21T02:49:22.940Z",
+        "finishedAt": "2026-12-21T02:49:25.723Z",
+        "verdict": {
+          "kind": "FAILED",
+          "reason": "ASSERTION_FAILED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 939.1124,
+            "responseAt": 2062.4005,
+            "finishedAt": 2062.7006,
+            "kind": "responseDelay",
+            "status": 200,
+            "readyAt": 947.617,
+            "releasedAt": 2059.2327,
+            "durationMs": 1100
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 944.8169,
+            "action": "click"
+          },
+          {
+            "outcome": "failed",
+            "at": 2556.992,
+            "observed": "hidden",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "notRun",
+            "at": 2557.2616,
+            "reason": "EARLIER_ASSERTION_FAILED"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "fixed": {
+        "runId": "aa0c6acb-de7d-4ae8-a3b2-3e37ed91de35",
+        "revisionId": "f0cb7512-8bc2-443a-b575-e8258a15a0d5",
+        "digest": "f1309c2dbfb1bf55e0e7df112fc229555003156d92534284b45e810bcaca6b20",
+        "variant": "fixed",
+        "acceptedAt": "2026-12-21T02:49:25.982Z",
+        "finishedAt": "2026-12-21T02:49:30.065Z",
+        "verdict": {
+          "kind": "PASSED"
+        },
+        "counts": {
+          "expected": 1,
+          "matched": 1,
+          "confirmed": 1
+        },
+        "proof": [
+          {
+            "match": 1,
+            "at": 1159.8016,
+            "responseAt": 2284.9178,
+            "finishedAt": 2285.1343,
+            "kind": "responseDelay",
+            "status": 200,
+            "readyAt": 1169.8322,
+            "releasedAt": 2281.2809,
+            "durationMs": 1100
+          }
+        ],
+        "steps": [
+          {
+            "outcome": "actionCompleted",
+            "at": 1166.119,
+            "action": "click"
+          },
+          {
+            "outcome": "passed",
+            "at": 1446.8859,
+            "observed": "Still loading analytics…",
+            "check": "textEquals"
+          },
+          {
+            "outcome": "passed",
+            "at": 2304.8338,
+            "observed": "visible",
+            "check": "visible"
+          }
+        ],
+        "cleanup": "verified",
+        "capture": {
+          "screenshot": "captured",
+          "console": "complete"
+        }
+      },
+      "comparison": "fixVerified"
+    }
+  },
+  "diagnostics": {
+    "public-precondition": {
+      "runId": "b228bc94-bb01-4a14-bdb1-b28e471f4442",
+      "revisionId": "e5b2f169-7314-4fe8-9160-ca49fb0de32f",
+      "digest": "8bf6f1cef4c48d118bbe85b1043bac4e27c01f8a2b0924841c295dbea3481582",
+      "variant": "broken",
+      "acceptedAt": "2026-12-21T02:59:17.193Z",
+      "finishedAt": "2026-12-21T02:59:18.184Z",
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 846.2031,
+          "responseAt": 852.0173,
+          "finishedAt": 852.5377,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 817.8255,
+          "observed": "visible",
+          "check": "visible"
+        },
+        {
+          "outcome": "actionCompleted",
+          "at": 848.9865,
+          "action": "click"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "unavailable",
+        "console": "complete"
+      }
+    },
+    "weak": {
+      "runId": "a3693950-ac46-43b8-9468-a8995a0290a6",
+      "revisionId": "4d03b7a0-c0ae-48a9-92b8-5abb2eadbee1",
+      "digest": "ec35997d136895d8e3fdb7b2a0e7760ca751373901ea9766d74216d74566725d",
+      "variant": "broken",
+      "acceptedAt": "2026-12-21T02:50:54.776Z",
+      "finishedAt": "2026-12-21T02:50:56.888Z",
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 1958.6607,
+          "responseAt": 1965.8738,
+          "finishedAt": 1966.3093,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 818.3844,
+          "observed": "absent",
+          "check": "notVisible"
+        },
+        {
+          "outcome": "actionCompleted",
+          "at": 1960.6555,
+          "action": "click"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "unavailable",
+        "console": "complete"
+      }
+    },
+    "stale": {
+      "runId": "3e07c532-da0f-464c-9360-3c084ad71b5f",
+      "revisionId": "19c8ab0e-0425-42a7-ab35-0e32c4cc8290",
+      "digest": "0e9fb95c032d53071bf799880c20b4c73bf18540b695bfefc21fbb46533b9e6b",
+      "variant": "broken",
+      "acceptedAt": "2026-12-21T02:50:47.371Z",
+      "finishedAt": "2026-12-21T02:50:51.412Z",
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "ACTION_FAILED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "error",
+          "at": 3917.1463,
+          "reason": "ACTION_FAILED"
+        },
+        {
+          "outcome": "notRun",
+          "at": 3917.3082,
+          "reason": "EXECUTION_STOPPED"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "unavailable",
+        "console": "partial"
+      }
+    },
+    "custom": {
+      "runId": "9422620b-9012-4d6a-a7f3-c5365615a35d",
+      "revisionId": "9f2e5946-e249-4849-837a-6bf65f2cda98",
+      "digest": "2003c9cfe3300e86220ea440622eb5f220c4a7e331103809d89a253d351e598e",
+      "variant": "fixed",
+      "acceptedAt": "2026-12-21T02:50:58.309Z",
+      "finishedAt": "2026-12-21T02:50:59.469Z",
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 872.4266,
+          "responseAt": 882.5535,
+          "finishedAt": 884.1858,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "actionCompleted",
+          "at": 824.4808,
+          "action": "fill"
+        },
+        {
+          "outcome": "actionCompleted",
+          "at": 877.0032,
+          "action": "click"
+        },
+        {
+          "outcome": "passed",
+          "at": 956.4313,
+          "observed": "Try again",
+          "check": "textEquals"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "captured",
+        "console": "complete"
+      }
+    },
+    "missing": {
+      "runId": "0fbb5bb5-2c07-48e3-a2aa-dcb22e048740",
+      "revisionId": "447d409f-c0e5-4728-9154-557eae019b51",
+      "digest": "21bf43cb39a3e82d16b97c415738756ccac85778a721c70d5523c317506edda7",
+      "variant": "broken",
+      "acceptedAt": "2026-12-21T02:50:52.501Z",
+      "finishedAt": "2026-12-21T02:50:53.529Z",
+      "verdict": {
+        "kind": "INCONCLUSIVE",
+        "reason": "MISSING_FAULT"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "actionCompleted",
+          "at": 874.0604,
+          "action": "click"
+        },
+        {
+          "outcome": "passed",
+          "at": 879.2436,
+          "observed": "visible",
+          "check": "visible"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "unavailable",
+        "console": "complete"
+      }
+    },
+    "cancel": {
+      "runId": "32dcca69-201a-492a-94d1-d3fbabd11659",
+      "revisionId": "ee2e8753-59b7-4098-99e9-56261039b171",
+      "digest": "19359f150a4b59ecf2bab736f46b66a84ca672f0f884c4122f6d6cb6c97442f5",
+      "variant": "broken",
+      "acceptedAt": "2026-12-21T02:54:42.178Z",
+      "finishedAt": "2026-12-21T02:54:42.786Z",
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "CANCELLED"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "notRun",
+          "at": 0,
+          "reason": "EXECUTION_STOPPED"
+        },
+        {
+          "outcome": "notRun",
+          "at": 0,
+          "reason": "EXECUTION_STOPPED"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "unavailable",
+        "console": "unavailable"
+      }
+    },
+    "public-missing": {
+      "runId": "7f9cbe1e-a2ce-4e65-a299-965631880af3",
+      "revisionId": "d0194e84-0ed4-454d-ab3a-b35d88d8fc9e",
+      "digest": "275a1d84bfbd28e93264510b4f5739311c0f8789b306af5158fc9ee864a5e54d",
+      "variant": "broken",
+      "acceptedAt": "2026-12-21T03:12:01.746Z",
+      "finishedAt": "2026-12-21T03:12:02.722Z",
+      "verdict": {
+        "kind": "INCONCLUSIVE",
+        "reason": "MISSING_FAULT"
+      },
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "actionCompleted",
+          "at": 781.8737,
+          "action": "click"
+        },
+        {
+          "outcome": "passed",
+          "at": 789.4573,
+          "observed": "visible",
+          "check": "visible"
+        }
+      ],
+      "cleanup": "verified",
+      "capture": {
+        "screenshot": "captured",
+        "console": "complete"
+      }
+    }
+  },
+  "stock": {
+    "broken": {
+      "identity": {
+        "scenarioId": "4bd15732-15e0-4a51-b0cf-6463b3dd25c7",
+        "revisionId": "1f501848-7cf2-43af-8015-c0f8746ba04a",
+        "digest": "214907e3ca9ee59d3c7853da46f4340f7194879b07c828644b9bc07faaf0a626",
+        "projectId": "synthetic-stock"
+      },
+      "buildDigest": "e868d62929bd8cd82819d93619c3fc710adb644d4ea91ae7c7d26b4dc4d65d95",
+      "executionDigest": "a8aa8cf7ea5d35b2761f955251cf32c0359c2f9dd01159c7fc64bc71c2a014ff",
+      "fixtureDigest": null,
+      "supportingCount": 0,
+      "errorBody": "json",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 348.15369999999996,
+          "responseAt": 353.1051,
+          "finishedAt": 353.24710000000005,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "actionCompleted",
+          "at": 303.53499999999997
+        },
+        {
+          "outcome": "actionCompleted",
+          "at": 350.12699999999995
+        },
+        {
+          "outcome": "passed",
+          "at": 406.20680000000004,
+          "observed": "visible"
+        },
+        {
+          "outcome": "failed",
+          "at": 1213.2893,
+          "observed": "[redacted]"
+        }
+      ],
+      "verdict": {
+        "kind": "FAILED",
+        "reason": "ASSERTION_FAILED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "fixed": {
+      "identity": {
+        "scenarioId": "4bd15732-15e0-4a51-b0cf-6463b3dd25c7",
+        "revisionId": "1f501848-7cf2-43af-8015-c0f8746ba04a",
+        "digest": "214907e3ca9ee59d3c7853da46f4340f7194879b07c828644b9bc07faaf0a626",
+        "projectId": "synthetic-stock"
+      },
+      "buildDigest": "5283662cb2ff9037a1b676ae44b3b26451e2e07ff0b7616f5cecd0eb6fe14cfa",
+      "executionDigest": "a8aa8cf7ea5d35b2761f955251cf32c0359c2f9dd01159c7fc64bc71c2a014ff",
+      "fixtureDigest": null,
+      "supportingCount": 0,
+      "errorBody": "json",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 337.9833000000001,
+          "responseAt": 344.09090000000015,
+          "finishedAt": 344.22759999999994,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "actionCompleted",
+          "at": 288.4367000000001
+        },
+        {
+          "outcome": "actionCompleted",
+          "at": 340.1961000000001
+        },
+        {
+          "outcome": "passed",
+          "at": 401.8610000000001,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 424.0793000000001,
+          "observed": "[redacted]"
+        }
+      ],
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    }
+  },
+  "ticketDesk": {
+    "11a3d5b-startup": {
+      "identity": {
+        "scenarioId": "35369f05-78ea-45c9-a8c6-dea309d16a9d",
+        "revisionId": "d927fa46-2986-42b5-89d8-f75ae25da90e",
+        "digest": "30c2eeff4878ce70444402c91a078dd979bde94250bd8b5f165fcb822d3b9acd",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "executionDigest": "11abffa8ae7cc95b7fe31dbf2da3d007a5d219d6c8c814c47553a826edf7c29a",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "baseline",
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 378.71900000000005,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 407.5616,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 411.4805000000001,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 434.56999999999994,
+          "observed": "[redacted]"
+        }
+      ],
+      "verdict": null,
+      "baseline": "healthy",
+      "cleanup": "verified"
+    },
+    "11a3d5b": {
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 321.7294999999999,
+          "responseAt": 331.5574999999999,
+          "finishedAt": 333.78819999999996,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "failed",
+          "at": 3316.207,
+          "observed": "absent"
+        },
+        {
+          "outcome": "notRun",
+          "at": 3316.5233,
+          "reason": "EARLIER_ASSERTION_FAILED"
+        }
+      ],
+      "verdict": {
+        "kind": "FAILED",
+        "reason": "ASSERTION_FAILED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "no-stats": {
+      "identity": {
+        "scenarioId": "35369f05-78ea-45c9-a8c6-dea309d16a9d",
+        "revisionId": "d927fa46-2986-42b5-89d8-f75ae25da90e",
+        "digest": "30c2eeff4878ce70444402c91a078dd979bde94250bd8b5f165fcb822d3b9acd",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "executionDigest": "6de52242361e4a01b6ef42a7565cb505494d947328572741e30996ae67847305",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 15,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "baseline",
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 393.1196,
+          "observed": "visible"
+        },
+        {
+          "outcome": "notRun",
+          "at": 393.1196,
+          "reason": "EXECUTION_STOPPED"
+        },
+        {
+          "outcome": "notRun",
+          "at": 393.1196,
+          "reason": "EXECUTION_STOPPED"
+        },
+        {
+          "outcome": "notRun",
+          "at": 393.1196,
+          "reason": "EXECUTION_STOPPED"
+        }
+      ],
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "POLICY_DENIED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "no-detail": {
+      "identity": {
+        "scenarioId": "35369f05-78ea-45c9-a8c6-dea309d16a9d",
+        "revisionId": "d927fa46-2986-42b5-89d8-f75ae25da90e",
+        "digest": "30c2eeff4878ce70444402c91a078dd979bde94250bd8b5f165fcb822d3b9acd",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "executionDigest": "89f52f0e0f186377b70cf524376916870af3f723a442faad0341561040c6dc6c",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 1,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "baseline",
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 365.9415,
+          "observed": "visible"
+        },
+        {
+          "outcome": "notRun",
+          "at": 365.9415,
+          "reason": "EXECUTION_STOPPED"
+        },
+        {
+          "outcome": "notRun",
+          "at": 365.9415,
+          "reason": "EXECUTION_STOPPED"
+        },
+        {
+          "outcome": "notRun",
+          "at": 365.9415,
+          "reason": "EXECUTION_STOPPED"
+        }
+      ],
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "POLICY_DENIED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "default-json": {
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "executionDigest": "fe4e2eac4a5cd249e1b9625ea60710c6d39f0d801bbe73c980a867873d26d0be",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "json",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "failed",
+          "at": 3315.0135,
+          "observed": "absent"
+        },
+        {
+          "outcome": "notRun",
+          "at": 3315.1345,
+          "reason": "EARLIER_ASSERTION_FAILED"
+        }
+      ],
+      "verdict": {
+        "kind": "EXECUTION_ERROR",
+        "reason": "FAULT_PROOF_FAILED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "empty-witness": {
+      "identity": {
+        "scenarioId": "6dd915e9-4db8-465e-9e5e-b912f7ecb8d7",
+        "revisionId": "b4b2c8e6-2a19-491f-8dc6-aa50a5c70036",
+        "digest": "fb9232ec9a6c41941c7270e6dc6d6c66fb7c341cf57b03dd1fd3d5dfcef2bb7a",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 300.4221,
+          "responseAt": 311.13470000000007,
+          "finishedAt": 311.6018,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 348.33770000000004,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 350.9959,
+          "observed": "absent"
+        },
+        {
+          "outcome": "passed",
+          "at": 357.4456,
+          "observed": "absent"
+        }
+      ],
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "f787b4a-startup": {
+      "identity": {
+        "scenarioId": "35369f05-78ea-45c9-a8c6-dea309d16a9d",
+        "revisionId": "d927fa46-2986-42b5-89d8-f75ae25da90e",
+        "digest": "30c2eeff4878ce70444402c91a078dd979bde94250bd8b5f165fcb822d3b9acd",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "c5953cd1b16c91fb754ac427f399ab3c9b77ec995d8c06eb8f0d0cd79c9a5c89",
+      "executionDigest": "11abffa8ae7cc95b7fe31dbf2da3d007a5d219d6c8c814c47553a826edf7c29a",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "baseline",
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 427.4193999999999,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 460.1659000000001,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 465.4156999999999,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 491.63559999999995,
+          "observed": "[redacted]"
+        }
+      ],
+      "verdict": null,
+      "baseline": "healthy",
+      "cleanup": "verified"
+    },
+    "f787b4a": {
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "c5953cd1b16c91fb754ac427f399ab3c9b77ec995d8c06eb8f0d0cd79c9a5c89",
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "proof": [
+        {
+          "match": 1,
+          "at": 274.7824999999999,
+          "responseAt": 286.0329999999999,
+          "finishedAt": 286.0766,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 314.38149999999996,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 321.7661999999999,
+          "observed": "visible"
+        }
+      ],
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    },
+    "missing": {
+      "identity": {
+        "scenarioId": "5018d1bb-24ac-42b5-995b-b01cda466198",
+        "revisionId": "ec2971a0-23bb-409a-8def-e80a9f7d8427",
+        "digest": "237ce5a10dc717e15e8c06dc5e60a9d0be389b3d73ab5ff5948a52b2786b1fd7",
+        "projectId": "ticketdesk"
+      },
+      "buildDigest": "c5953cd1b16c91fb754ac427f399ab3c9b77ec995d8c06eb8f0d0cd79c9a5c89",
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405",
+      "supportingCount": 16,
+      "errorBody": "empty",
+      "browser": "160.0.8195.19",
+      "mode": "fault",
+      "counts": {
+        "expected": 1,
+        "matched": 0,
+        "confirmed": 0
+      },
+      "proof": [],
+      "steps": [
+        {
+          "outcome": "passed",
+          "at": 349.6105,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 356.1893,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 381.65449999999987,
+          "observed": "visible"
+        },
+        {
+          "outcome": "passed",
+          "at": 403.3144,
+          "observed": "[redacted]"
+        }
+      ],
+      "verdict": {
+        "kind": "INCONCLUSIVE",
+        "reason": "MISSING_FAULT"
+      },
+      "baseline": null,
+      "cleanup": "verified"
+    }
+  }
+}

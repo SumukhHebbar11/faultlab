@@ -16,6 +16,8 @@
     "test:integration": "node --test --test-concurrency=1 apps/local/src/runner/scenario.integration.ts apps/local/src/api/*.integration.ts",
     "test:e2e": "playwright test",
     "test:release": "playwright test tests/e2e/m7.spec.ts tests/e2e/release.spec.ts",
+    "pretest:adapter": "node apps/local/src/runner/compile.ts",
+    "test:adapter": "node --test --test-concurrency=1 apps/adapter/*.test.ts",
     "pretest:spike": "node apps/local/src/runner/compile.ts",
     "test:spike": "node --test --test-concurrency=1 apps/local/src/runner/*.test.ts"
   },

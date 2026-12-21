@@ -25,7 +25,7 @@ it('matches only top-frame same-origin exact GET fetch/XHR; ignores only the que
 })
 
 const proof: FaultProof = { kind: 'httpError', match: 1, status: 503, at: 1, responseAt: 2, finishedAt: 3 }
-const pass: StepObservation = { outcome: 'passed', stepId: 'check', at: 4, required: true,
+const pass: StepObservation = { outcome: 'passed', stepId: 'check', sampleAt: 3.5, at: 4, required: true,
   expectation: { kind: 'visible' }, observed: 'visible' }
 const fail = { ...pass, outcome: 'failed' } as const
 const skipped = { outcome: 'notRun', stepId: 'check', at: 5, reason: 'EXECUTION_STOPPED' } as const
@@ -91,10 +91,50 @@ it('rejects forged, duplicate, out-of-order timing and wrong-mode proofs', () =>
 })
 
 it('allows optional misses but only explains skipped suffixes by a required failure', () => {
-  const next = { ...pass, stepId: 'next' }
+  const next = { ...pass, stepId: 'next', sampleAt: 4.5, at: 5 }
   const both = scenarioContractSchema.parse({ ...contract, steps: [contract.steps[0], { ...contract.steps[0], id: 'next' }] })
   expect(verdict(both, 1, [proof], [fail, { ...skipped, stepId: 'next', reason: 'EARLIER_ASSERTION_FAILED' }]))
     .toMatchObject({ kind: 'FAILED' })
   const optional = scenarioContractSchema.parse({ ...both, steps: [{ ...contract.steps[0], required: false }, both.steps[1]] })
   expect(verdict(optional, 1, [proof], [{ ...fail, required: false }, next])).toEqual({ kind: 'PASSED' })
+})
+
+it('requires a positive required sample strictly after the last terminal event, not just a late step return', () => {
+  const inconclusive = { kind: 'INCONCLUSIVE', reason: 'NO_POST_FAULT_ASSERTION' }
+  for (const sampleAt of [0, 1, 2.9, 3]) {
+    expect(verdict(contract, 1, [proof], [{ ...pass, sampleAt }])).toEqual(inconclusive)
+  }
+  const both = scenarioContractSchema.parse({ ...contract, steps: [
+    contract.steps[0], { ...contract.steps[0], id: 'other', required: false },
+  ] })
+  const early = { ...pass, sampleAt: 0, at: 0.5 }
+  expect(verdict(both, 1, [proof], [early, { ...pass, stepId: 'other', required: false }])).toEqual(inconclusive)
+  const negative = scenarioContractSchema.parse({ ...contract, steps: [{ ...contract.steps[0], kind: 'notVisible' }] })
+  expect(verdict(negative, 1, [proof], [{ ...pass, expectation: { kind: 'notVisible' }, observed: 'absent' }])).toEqual(inconclusive)
+  const two = { ...contract, rule: { ...contract.rule, expectedMatches: 2 } }
+  const late = { ...proof, finishedAt: 5 }
+  expect(verdict(two, 2, [late, { ...proof, match: 2 }], [pass])).toEqual(inconclusive)
+  expect(verdict(two, 2, [late, { ...proof, match: 2 }], [{ ...pass, sampleAt: 6, at: 7 }])).toEqual({ kind: 'PASSED' })
+})
+
+it('rejects absent, reversed, non-finite and overlapping sample times', () => {
+  for (const sampleAt of [undefined, -1, 5, NaN, Infinity]) {
+    expect(verdict(contract, 1, [proof], [{ ...pass, sampleAt }])).toMatchObject({ reason: 'CRITICAL_EVIDENCE_FAILED' })
+  }
+  const both = scenarioContractSchema.parse({ ...contract, steps: [contract.steps[0], { ...contract.steps[0], id: 'next' }] })
+  expect(verdict(both, 1, [proof], [pass, { ...pass, stepId: 'next', at: 6 }])).toMatchObject({ reason: 'CRITICAL_EVIDENCE_FAILED' })
+})
+
+it('allows a precondition and progress during a hold, but requires a check after browser completion', () => {
+  const delayed = scenarioContractSchema.parse({ ...contract, fault: { kind: 'responseDelay', ms: 100 } })
+  const hold = { kind: 'responseDelay', match: 1, at: 10, readyAt: 11, releasedAt: 111,
+    responseAt: 112, finishedAt: 120, durationMs: 100, status: 200 } as const
+  const progress = { ...pass, sampleAt: 25, at: 30 }
+  for (const row of [progress, { ...pass, sampleAt: 113, at: 121 }]) {
+    expect(verdict(delayed, 1, [hold], [row])).toMatchObject({ reason: 'NO_POST_FAULT_ASSERTION' })
+  }
+  const combined = scenarioContractSchema.parse({ ...delayed,
+    steps: ['pre', 'check', 'done'].map(id => ({ ...contract.steps[0], id })) })
+  const rows = [{ ...pass, stepId: 'pre' }, progress, { ...pass, stepId: 'done', sampleAt: 122, at: 126 }]
+  expect(verdict(combined, 1, [hold], rows)).toEqual({ kind: 'PASSED' })
 })

@@ -14,9 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  hosted:
+    name: Hosted checks (no browser)
     runs-on: windows-2025
-    timeout-minutes: 35
+    timeout-minutes: 15
     defaults:
       run:
         shell: pwsh
@@ -35,10 +36,6 @@ jobs:
         id: install
         run: npm.cmd ci --no-fund --no-audit
 
-      - name: Provision pinned Chromium Headless Shell
-        id: chromium
-        run: npx.cmd --no-install playwright install chromium --only-shell
-
       - name: Type check
         id: typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
@@ -54,6 +51,62 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm.cmd run test:unit
 
+      - name: Evidence collector and release verifier controls
+        id: tooling
+        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
+        run: node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs
+
+      - name: Dependency audit
+        id: audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm.cmd audit --audit-level=high
+
+  verify:
+    name: Guarded browser verification (Windows 11 x64)
+    # Keep this visible and failing until a qualifying environment exists.
+    # Never route this public PR workflow to a personal or private runner.
+    runs-on: windows-2025
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Require Windows 11 x64 and medium integrity before checkout
+        id: host
+        run: |
+          $os = Get-CimInstance Win32_OperatingSystem
+          $group = whoami.exe /groups /fo csv | Select-String 'S-1-16-([0-9]+)"'
+          if ($LASTEXITCODE -or @($group).Count -ne 1) { throw 'Cannot verify integrity.' }
+          $rid = $group.Matches[0].Groups[1].Value
+          "Build $($os.BuildNumber), product type $($os.ProductType), architecture $env:PROCESSOR_ARCHITECTURE, RID $rid"
+          if ($os.ProductType -ne 1 -or [int]$os.BuildNumber -lt 22000 -or
+              $env:PROCESSOR_ARCHITECTURE -ne 'AMD64' -or $rid -ne '8192') {
+            throw 'BLOCKED: Windows 11 x64 with RID 8192 required. No browser checks ran. See docs/testing.md.'
+          }
+
+      - name: Check out source
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up verified Node.js and npm
+        id: node
+        uses: ./.github/actions/windows-toolchain
+
+      - name: Install from lockfile
+        id: install
+        run: npm.cmd ci --no-fund --no-audit
+
+      - name: Provision pinned Chromium Headless Shell
+        id: chromium
+        run: npx.cmd --no-install playwright install chromium --only-shell
+
+      - name: Build production bundles and Windows guardian
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm.cmd run build
+
       - name: Integration tests
         id: integration
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chromium.outcome == 'success' }}
@@ -63,6 +116,11 @@ jobs:
         id: browser
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chromium.outcome == 'success' }}
         run: npm.cmd run test:spike
+
+      - name: Trusted synthetic adapter controls
+        id: adapter
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chromium.outcome == 'success' }}
+        run: npm.cmd run test:adapter
 
       - name: Compiled scenario controls
         id: compiled
@@ -79,16 +137,6 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.chromium.outcome == 'success' }}
         run: npm.cmd run test:release -- --workers=1 --retries=0
 
-      - name: Evidence collector and release verifier controls
-        id: tooling
-        if: ${{ !cancelled() && steps.node.outcome == 'success' }}
-        run: node --test scripts/collect-evidence.test.mjs scripts/verify-release.test.mjs
-
-      - name: Dependency audit
-        id: audit
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm.cmd audit --audit-level=high
-
       - name: Record sanitized failure outcomes
         if: failure()
         env:
@@ -96,19 +144,17 @@ jobs:
           CHECK_NODE: ${{ steps.node.outcome }}
           CHECK_INSTALL: ${{ steps.install.outcome }}
           CHECK_CHROMIUM: ${{ steps.chromium.outcome }}
-          CHECK_TYPECHECK: ${{ steps.typecheck.outcome }}
+          CHECK_HOST: ${{ steps.host.outcome }}
           CHECK_BUILD: ${{ steps.build.outcome }}
-          CHECK_UNIT: ${{ steps.unit.outcome }}
+          CHECK_ADAPTER: ${{ steps.adapter.outcome }}
           CHECK_INTEGRATION: ${{ steps.integration.outcome }}
           CHECK_BROWSER: ${{ steps.browser.outcome }}
           CHECK_COMPILED: ${{ steps.compiled.outcome }}
           CHECK_E2E: ${{ steps.e2e.outcome }}
           CHECK_RELEASE: ${{ steps.release.outcome }}
-          CHECK_TOOLING: ${{ steps.tooling.outcome }}
-          CHECK_AUDIT: ${{ steps.audit.outcome }}
         run: |
-          $checks = 'CHECKOUT', 'NODE', 'INSTALL', 'CHROMIUM', 'TYPECHECK', 'BUILD', 'UNIT',
-            'INTEGRATION', 'BROWSER', 'COMPILED', 'E2E', 'RELEASE', 'TOOLING', 'AUDIT'
+          $checks = 'CHECKOUT', 'NODE', 'INSTALL', 'CHROMIUM', 'HOST', 'BUILD', 'ADAPTER',
+            'INTEGRATION', 'BROWSER', 'COMPILED', 'E2E', 'RELEASE'
           $rows = foreach ($check in $checks) {
             $outcome = [Environment]::GetEnvironmentVariable("CHECK_$check")
             if ($outcome -notin @('success', 'failure', 'cancelled', 'skipped')) { $outcome = 'unknown' }

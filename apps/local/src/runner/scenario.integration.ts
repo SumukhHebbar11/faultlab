@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { revisionDigest, parseVerifiedRevision, type Fault } from '../../../../packages/contracts/src/scenario.ts'
 import { evidenceSchema, runManifestSchema } from '../../../../packages/contracts/src/run.ts'
 import { runScenario, interruptScenario } from './supervisor.ts'
+import { demoTemplates } from '../../../../packages/contracts/src/demo-templates.ts'
 
 const testId = (value: string) => ({ kind: 'testId', value })
 const click = (name = 'Load', id = 'load') => ({ id, kind: 'click', locator: { kind: 'role', role: 'button', name } })
@@ -56,6 +57,22 @@ function check(result: Result, kind: string, hits: number, matched: number, conf
   assert.equal(diagnostics.deniedConnections, 0)
   assert.ok(diagnostics.cleanupMs <= 5000)
   assert.equal(manifest.versions.browser, '160.0.8195.19')
+}
+
+for (const kind of ['visible', 'notVisible']) {
+  test('audit: catalogue precondition only on Broken: ' + kind, async () => {
+    const base = demoTemplates['catalogue-503']
+    const load = base.steps[0]!
+    const contract = { ...base, steps: [
+      { id: 'pre', kind, locator: kind === 'visible' ? load.locator : testId('nonexistent-spinner') }, load,
+    ] }
+    const revision = await parseVerifiedRevision({ schemaVersion: 1, scenarioId: randomUUID(), revisionId: randomUUID(),
+      parentRevisionId: null, createdAt: new Date().toISOString(), digest: await revisionDigest(contract), contract })
+    const result = await runScenario({ revision, variant: 'broken', buildLabel: 'audit' })
+    assert.equal(result.evidence.steps[0]?.outcome, 'passed')
+    assert.ok(result.evidence.steps[0]!.at < result.evidence.faults[0]!.at)
+    check(result, 'INCONCLUSIVE', 0, 1, 1, 'NO_POST_FAULT_ASSERTION')
+  })
 }
 
 test('invalid ID, digest, entry, shape, credentials and non-GET are rejected before admission', async () => {
@@ -188,7 +205,7 @@ test('short count outranks a failed assertion', async () => {
 test('concurrent matches are drained even after final step; extra requests are never injected', async () => {
   const steps = [visible, click('Twice')]
   const result = await runScenario(await scenario({ kind: 'responseDelay', ms: 300 }, steps, 2))
-  check(result, 'PASSED', 2, 2, 2)
+  check(result, 'INCONCLUSIVE', 2, 2, 2, 'NO_POST_FAULT_ASSERTION')
   assert.deepEqual(result.evidence.faults.map(p => p.match), [1, 2])
   const extra = await runScenario(await scenario(http, [click(), text('first', unavailable), click('Query', 'extra'), visible]))
   check(extra, 'EXECUTION_ERROR', 0, 2, 1, 'EXTRA_MATCHES')

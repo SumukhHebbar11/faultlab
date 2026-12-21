@@ -1,0 +1,63 @@
+{
+  "format": "faultlab-portable-scenario",
+  "schemaVersion": 1,
+  "scenarioId": "35369f05-78ea-45c9-a8c6-dea309d16a9d",
+  "revisionId": "d927fa46-2986-42b5-89d8-f75ae25da90e",
+  "contract": {
+    "projectId": "ticketdesk",
+    "entryPath": "/",
+    "rule": {
+      "method": "GET",
+      "pathname": "/api/tickets",
+      "expectedMatches": 1
+    },
+    "fault": {
+      "kind": "httpError",
+      "status": 503
+    },
+    "steps": [
+      {
+        "id": "step-0",
+        "locator": {
+          "kind": "testId",
+          "value": "ticket-list"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "visible"
+      },
+      {
+        "id": "step-1",
+        "locator": {
+          "kind": "testId",
+          "value": "stats-overview"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "visible"
+      },
+      {
+        "id": "step-2",
+        "locator": {
+          "kind": "testId",
+          "value": "detail-ticket-id"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "visible"
+      },
+      {
+        "id": "step-3",
+        "locator": {
+          "kind": "testId",
+          "value": "stat-value-total"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "textEquals",
+        "expected": "15"
+      }
+    ]
+  },
+  "digest": "30c2eeff4878ce70444402c91a078dd979bde94250bd8b5f165fcb822d3b9acd"
+}

@@ -1,0 +1,69 @@
+{
+  "format": "faultlab-portable-result",
+  "schemaVersion": 1,
+  "identity": {
+    "scenarioId": "daeaca25-aa04-4ddb-9688-14aafd363d90",
+    "revisionId": "38697334-1c83-4020-ad7e-4709e7480289",
+    "digest": "5d5c1dada55f60d46c2f50d6a3eed6df98f3c3dbea9dc68acf54677a4812b07d",
+    "projectId": "synthetic-stock"
+  },
+  "buildDigest": "037bd9fb3210d6d0a54703c3559c7190c20eeec9d1965295774404243d622001",
+  "mode": "fault",
+  "browser": "160.0.8195.19",
+  "cleanup": "verified",
+  "faultCounts": {
+    "expected": 1,
+    "matched": 1,
+    "confirmed": 1
+  },
+  "faults": [
+    {
+      "match": 1,
+      "at": 1095.9578000000001,
+      "responseAt": 1108.7979,
+      "finishedAt": 1108.8787000000002,
+      "kind": "httpError",
+      "status": 503
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "1",
+      "at": 1022.7265000000002,
+      "outcome": "actionCompleted",
+      "action": "fill"
+    },
+    {
+      "stepId": "2",
+      "at": 1109.8670000000002,
+      "outcome": "actionCompleted",
+      "action": "click"
+    },
+    {
+      "stepId": "3",
+      "at": 1126.8995,
+      "outcome": "passed",
+      "required": true,
+      "expectation": {
+        "kind": "visible"
+      },
+      "observed": "visible"
+    },
+    {
+      "stepId": "4",
+      "at": 1937.0382,
+      "outcome": "failed",
+      "required": true,
+      "expectation": {
+        "kind": "textEquals",
+        "text": "[redacted]"
+      },
+      "observed": "[redacted]"
+    }
+  ],
+  "verdict": {
+    "kind": "FAILED",
+    "reason": "ASSERTION_FAILED"
+  },
+  "baseline": null
+}

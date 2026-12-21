@@ -36,15 +36,29 @@ export function draftFromContract(contract: ScenarioContract): Draft {
     hold: fault.kind === 'responseDelay' ? String(fault.ms) : '750',
     contentType: fault.kind === 'override' ? fault.contentType : 'application/json',
     body: fault.kind === 'override' ? fault.body : '{"synthetic":true}',
-    steps: steps.map(step => ({
-      id: step.id, kind: step.kind, locatorKind: step.locator.kind,
-      role: step.locator.kind === 'role' ? step.locator.role : 'button',
-      name: step.locator.kind === 'role' ? step.locator.name : '',
-      testId: step.locator.kind === 'testId' ? step.locator.value : '',
-      value: step.kind === 'fill' ? step.value : '', expected: step.kind === 'textEquals' ? step.expected : '',
-      deadline: 'timeoutMs' in step ? String(step.timeoutMs) : '3000', required: 'required' in step && step.required,
-    })),
+    steps: stepDrafts(steps),
   }
+}
+
+export function stepDrafts(steps: readonly Step[]): DraftStep[] {
+  return steps.map(step => ({
+    id: step.id, kind: step.kind, locatorKind: step.locator.kind,
+    role: step.locator.kind === 'role' ? step.locator.role : 'button',
+    name: step.locator.kind === 'role' ? step.locator.name : '',
+    testId: step.locator.kind === 'testId' ? step.locator.value : '',
+    value: step.kind === 'fill' ? step.value : '', expected: step.kind === 'textEquals' ? step.expected : '',
+    deadline: 'timeoutMs' in step ? String(step.timeoutMs) : '3000', required: 'required' in step && step.required,
+  }))
+}
+
+export function stepInputs(steps: DraftStep[]) {
+  return steps.map(({ id, kind, locatorKind, role, name, testId, value, expected, deadline, required }) => {
+    const locator = locatorKind === 'role' ? { kind: locatorKind, role, name } : { kind: locatorKind, value: testId }
+    const fields = { id, kind, locator }
+    if (kind === 'click') return fields
+    if (kind === 'fill') return { ...fields, value }
+    return { ...fields, required, timeoutMs: Number(deadline), ...(kind === 'textEquals' && { expected }) }
+  })
 }
 
 export function validateDraft(draft: Draft) {
@@ -57,12 +71,6 @@ export function validateDraft(draft: Draft) {
     target: { kind: draft.target }, entryPath: draft.entryPath,
     rule: { method: 'GET', pathname: draft.pathname, expectedMatches: Number(draft.count) },
     fault: { kind: draft.mode, ...faults[draft.mode] },
-    steps: draft.steps.map(({ id, kind, locatorKind, role, name, testId, value, expected, deadline, required }) => {
-      const locator = locatorKind === 'role' ? { kind: locatorKind, role, name } : { kind: locatorKind, value: testId }
-      const fields = { id, kind, locator }
-      if (kind === 'click') return fields
-      if (kind === 'fill') return { ...fields, value }
-      return { ...fields, required, timeoutMs: Number(deadline), ...(kind === 'textEquals' && { expected }) }
-    }),
+    steps: stepInputs(draft.steps),
   })
 }

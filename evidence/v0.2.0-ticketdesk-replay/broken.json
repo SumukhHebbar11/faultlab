@@ -1,0 +1,76 @@
+{
+  "format": "faultlab-portable-result",
+  "identity": {
+    "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+    "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+    "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+    "projectId": "ticketdesk"
+  },
+  "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+  "mode": "fault",
+  "browser": "160.0.8195.19",
+  "cleanup": "verified",
+  "faultCounts": {
+    "expected": 1,
+    "matched": 1,
+    "confirmed": 1
+  },
+  "faults": [
+    {
+      "match": 1,
+      "at": 249.48390000000006,
+      "responseAt": 261.50930000000005,
+      "finishedAt": 290.59479999999996,
+      "kind": "httpError",
+      "status": 503
+    }
+  ],
+  "steps": [
+    {
+      "stepId": "1",
+      "at": 3253.9094,
+      "outcome": "failed",
+      "required": true,
+      "expectation": {
+        "kind": "visible"
+      },
+      "observed": "absent"
+    },
+    {
+      "stepId": "2",
+      "at": 3254.1092,
+      "outcome": "notRun",
+      "reason": "EARLIER_ASSERTION_FAILED"
+    }
+  ],
+  "verdict": {
+    "kind": "FAILED",
+    "reason": "ASSERTION_FAILED"
+  },
+  "baseline": null,
+  "schemaVersion": 2,
+  "execution": {
+    "endpoint": "a50e40c1d54ad5af8ab606c0b11c8008258fc6502d71e26a98f259a57b268084",
+    "supporting": [
+      "01e52be703f3e64527957e5fe9074ec06d543521b2a6bae7f25297f291b14a0e",
+      "02df764525103e9c5408f10f8dfc1ada5c0cdd832b157a4ac9ea7c586f7cc1c8",
+      "2e8f2d7d7114dcae0ef062a5f501f898853c90b50fbd587bc845369840ba0eb3",
+      "44d052b077427b173b1ba594bb417784d034633fcb6d1a236bcf84bc2d4af523",
+      "52572c72ba66f806355329c196e433df5f77344de3bfe6fa83b554263c0e6ab9",
+      "568c7d56e36b18992291426539b8a64cef1bdcf3a9202e1ba5ad20ce430e3792",
+      "57aa8c727b99bdeaeef83636e73bdff276b1638f0abeb6e92584c26a2770d84e",
+      "6f5d530032076f81c40df355b8b7af2cf15c5594d80b18df6634760f5747e7bf",
+      "81cb1fff5be345fb8103355fd245da7205e5bc87cd4d84038b5fc26fa9640335",
+      "867fc97d9f63994ae90156894980530fcf529c332adcfcf29c8cc231549d3219",
+      "8b6c2d37cd4b8ec602b02e7ded1372fce3cbb1b792b96aa9d1c6206843adba47",
+      "a22a33a22744d2df40e3ca291d4a0c1a5079b524e34e1619e183981c5c34a112",
+      "a866a1471d4203100af53880388794f64b0a710e455ddaeb250dd33b61558a66",
+      "b0d3dc12a5cc9a5ce9133ecfca59de6ee1e707d20de695bb6b4cca873f29213e",
+      "bf4d11a1867de438638f9a154c6b21c38d38124d243e63d4e705d98890e853fb",
+      "d9ac843d155d7add09bc1d49ce28db25bb90e98f720733d6d3fbc329a6a00e59"
+    ],
+    "errorBody": "empty",
+    "fixtureDigest": "4c597b870ecd1190e0bc60395883ca06411c4a51f40778905d6df93c09887405"
+  },
+  "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08"
+}

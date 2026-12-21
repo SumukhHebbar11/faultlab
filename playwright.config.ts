@@ -11,10 +11,13 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL,
+    // Existing workflow specs start after onboarding; onboarding.spec starts fresh.
+    storageState: { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: 'faultlab.tour.v1', value: 'finished' }] }] },
     browserName: 'chromium',
     launchOptions: { chromiumSandbox: true },
     viewport: { width: 1440, height: 960 },
     serviceWorkers: 'block',
+    trace: 'retain-on-failure',
   },
   webServer: {
     command: 'npm run start -- 4174',

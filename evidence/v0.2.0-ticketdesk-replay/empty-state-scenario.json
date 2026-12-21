@@ -1,0 +1,53 @@
+{
+  "format": "faultlab-portable-scenario",
+  "schemaVersion": 1,
+  "scenarioId": "6dd915e9-4db8-465e-9e5e-b912f7ecb8d7",
+  "revisionId": "b4b2c8e6-2a19-491f-8dc6-aa50a5c70036",
+  "contract": {
+    "projectId": "ticketdesk",
+    "entryPath": "/",
+    "rule": {
+      "method": "GET",
+      "pathname": "/api/tickets",
+      "expectedMatches": 1
+    },
+    "fault": {
+      "kind": "httpError",
+      "status": 503
+    },
+    "steps": [
+      {
+        "id": "step-0",
+        "locator": {
+          "kind": "testId",
+          "value": "ticket-list-empty"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "visible"
+      },
+      {
+        "id": "0ba0e3b5-833e-43bc-8177-385b5c72d5e2",
+        "locator": {
+          "kind": "testId",
+          "value": "ticket-list-error"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "notVisible"
+      },
+      {
+        "id": "611f0cd9-f160-45b5-aa90-e943f1f552a1",
+        "locator": {
+          "kind": "role",
+          "role": "button",
+          "name": "Retry"
+        },
+        "timeoutMs": 3000,
+        "required": true,
+        "kind": "notVisible"
+      }
+    ]
+  },
+  "digest": "fb9232ec9a6c41941c7270e6dc6d6c66fb7c341cf57b03dd1fd3d5dfcef2bb7a"
+}

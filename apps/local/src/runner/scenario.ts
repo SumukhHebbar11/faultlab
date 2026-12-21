@@ -69,7 +69,7 @@ export async function executeScenario(browser: Browser, site: Omit<Awaited<Retur
       const started = performance.now()
       stepId = step.id
       emit({ kind: 'activity', data: { kind: 'stepStarted', stepId: step.id } })
-      const row = await executeStep(page, step, stop).catch(() => ({
+      const row = await executeStep(page, step, stop, traffic.lastTerminal).catch(() => ({
         outcome: 'error', stepId: step.id, at: performance.now(),
         reason: stop.aborted ? (stop.reason === 'cancel' ? 'CANCELLED' : 'DEADLINE')
           : browser.isConnected() ? 'ACTION_FAILED' : 'BROWSER_CRASH'

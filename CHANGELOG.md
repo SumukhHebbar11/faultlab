@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-rc.1 — source pre-release
+
+- Added a developer-invoked adapter for trusted local builds, file-based scenario and result exchange, Quick and Detailed tours, and Basic/Advanced authoring. The controller still runs bundled fixtures only.
+- Require positive post-fault evidence for current passes, preserve historical verdicts without re-certifying them, restore work on tour return and offer compatible starters when switching examples.
+- Split hosted checks from guarded browser verification. Hosted browser qualification remains blocked. See the [release notes](docs/v0.2.0-release-notes.md) and [candidate setup](docs/v0.2.0-m10-acceptance.md) for compatibility, verification and limits.
+
 ## 0.1.0 — 2026-12-18
 
 - Bundled Windows 11 resilience lab: React console and catalogue, profile and analytics fixtures; structured scenarios; real Chromium HTTP error, abort, response delay and override; live monitoring; immutable replay and same-revision comparison.

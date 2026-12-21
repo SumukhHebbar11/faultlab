@@ -1,0 +1,1416 @@
+{
+  "scope": "Synthetic observations only; worker-relative milliseconds, not replay files. Original and corrected refer to FaultLab runners. See M7 ledger.",
+  "config": {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "timeouts": {
+      "launchMs": 10000,
+      "navigationMs": 10000,
+      "actionMs": 3000,
+      "runMs": 60000,
+      "cleanupMs": 5000
+    },
+    "capture": {
+      "screenshot": true,
+      "console": true
+    },
+    "browser": "160.0.8195.19"
+  },
+  "bundled": [
+    {
+      "name": "catalogue-503",
+      "revisionId": "26537b22-ba18-40b9-acf6-90859d1947e0",
+      "digest": "c3671a3bd34df91ff2e91d34f21fe508fef011d5d8f23fd6ec752ce0f40794a1",
+      "runs": [
+        {
+          "runner": "m7",
+          "variant": "broken",
+          "runId": "cf00b722-a2d6-4b69-9ac1-bf33623631b7",
+          "acceptedAt": "2026-12-21T03:43:59.489Z",
+          "finishedAt": "2026-12-21T03:44:04.321Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 3071.0767,
+              "responseAt": 3076.5945,
+              "finishedAt": 3077.4558,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 3073.9091,
+              "durationMs": 2238.486,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 4674.5805,
+              "durationMs": 1600.6028999999999,
+              "outcome": "failed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Products are temporarily unavailable."
+              },
+              "observed": "Loading…"
+            },
+            {
+              "stepId": "recovery",
+              "at": 4674.7334,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 83.69599999999991
+        },
+        {
+          "runner": "m7",
+          "variant": "fixed",
+          "runId": "06892c3e-6215-4ad4-aaa6-082742191860",
+          "acceptedAt": "2026-12-21T03:44:04.326Z",
+          "finishedAt": "2026-12-21T03:44:05.429Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 925.3746,
+              "responseAt": 929.4686,
+              "finishedAt": 930.3046,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 928.9897,
+              "durationMs": 54.664800000000014,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 954.6575,
+              "durationMs": 25.58820000000003,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Products are temporarily unavailable."
+              },
+              "observed": "Products are temporarily unavailable."
+            },
+            {
+              "stepId": "recovery",
+              "at": 957.798,
+              "durationMs": 3.0032999999999674,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 78.6243999999997
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "broken",
+          "runId": "abd09d6d-f274-4c85-a496-c2166fcf6a37",
+          "acceptedAt": "2026-12-21T03:44:42.840Z",
+          "finishedAt": "2026-12-21T03:44:47.716Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 3122.8551,
+              "responseAt": 3128.1214,
+              "finishedAt": 3129.3655,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 3125.6728,
+              "durationMs": 2245.3961999999997,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 4729.3293,
+              "durationMs": 1603.5835000000002,
+              "outcome": "failed",
+              "sampleAt": 4724.0694,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Products are temporarily unavailable."
+              },
+              "observed": "Loading…"
+            },
+            {
+              "stepId": "recovery",
+              "at": 4729.4894,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 75.30379999999968
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "fixed",
+          "runId": "690fd013-7718-472a-ba16-bc283369434d",
+          "acceptedAt": "2026-12-21T03:44:47.723Z",
+          "finishedAt": "2026-12-21T03:44:48.839Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 929.6549,
+              "responseAt": 934.4102,
+              "finishedAt": 935.08,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 932.4416,
+              "durationMs": 67.44209999999998,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 963.2013,
+              "durationMs": 30.689599999999928,
+              "outcome": "passed",
+              "sampleAt": 956.0502,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Products are temporarily unavailable."
+              },
+              "observed": "Products are temporarily unavailable."
+            },
+            {
+              "stepId": "recovery",
+              "at": 967.2099,
+              "durationMs": 3.8810999999999467,
+              "outcome": "passed",
+              "sampleAt": 963.4084,
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 87.80829999999969
+        }
+      ]
+    },
+    {
+      "name": "catalogue-abort",
+      "revisionId": "61e690c0-bc0e-4fec-b6cc-83ef202e9851",
+      "digest": "96f19b864a6f9990cf9ab37e6e6f1364e5ecdc58e830c92296cd16ffd8bf6927",
+      "runs": [
+        {
+          "runner": "m7",
+          "variant": "broken",
+          "runId": "36e2b876-a1af-4e0d-ab06-b9f510e18401",
+          "acceptedAt": "2026-12-21T03:44:05.431Z",
+          "finishedAt": "2026-12-21T03:44:08.119Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 937.6853,
+              "kind": "abort",
+              "failure": "aborted",
+              "failedAt": 941.4929
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 939.8719,
+              "durationMs": 60.224899999999934,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 2551.7417,
+              "durationMs": 1611.7965,
+              "outcome": "failed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The connection was interrupted."
+              },
+              "observed": "No products found."
+            },
+            {
+              "stepId": "recovery",
+              "at": 2551.9363,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 78.4461999999985
+        },
+        {
+          "runner": "m7",
+          "variant": "fixed",
+          "runId": "bb582c3f-5ecf-429c-8828-c7ddacea9dcd",
+          "acceptedAt": "2026-12-21T03:44:08.120Z",
+          "finishedAt": "2026-12-21T03:44:09.236Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 949.7726,
+              "kind": "abort",
+              "failure": "aborted",
+              "failedAt": 954.5351
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 952.1901,
+              "durationMs": 68.34390000000008,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 976.1966,
+              "durationMs": 23.923900000000003,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The connection was interrupted."
+              },
+              "observed": "The connection was interrupted."
+            },
+            {
+              "stepId": "recovery",
+              "at": 979.7862,
+              "durationMs": 3.465000000000032,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 69.29089999999997
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "broken",
+          "runId": "cb2553a5-7180-4fbe-acb1-df423aca9cc6",
+          "acceptedAt": "2026-12-21T03:44:48.842Z",
+          "finishedAt": "2026-12-21T03:44:51.520Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 928.5974,
+              "kind": "abort",
+              "failure": "aborted",
+              "failedAt": 935.5725
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 931.0075,
+              "durationMs": 68.83180000000004,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 2534.1401,
+              "durationMs": 1603.0214,
+              "outcome": "failed",
+              "sampleAt": 2528.7942,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The connection was interrupted."
+              },
+              "observed": "No products found."
+            },
+            {
+              "stepId": "recovery",
+              "at": 2534.3251,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 77.78859999999986
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "fixed",
+          "runId": "4070eed2-9ef8-4afc-b509-504a46393f78",
+          "acceptedAt": "2026-12-21T03:44:51.522Z",
+          "finishedAt": "2026-12-21T03:44:52.629Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 902.7863,
+              "kind": "abort",
+              "failure": "aborted",
+              "failedAt": 907.904
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 907.106,
+              "durationMs": 72.67409999999995,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 944.4659,
+              "durationMs": 37.23180000000002,
+              "outcome": "passed",
+              "sampleAt": 937.887,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The connection was interrupted."
+              },
+              "observed": "The connection was interrupted."
+            },
+            {
+              "stepId": "recovery",
+              "at": 951.9644,
+              "durationMs": 7.340100000000007,
+              "outcome": "passed",
+              "sampleAt": 944.7175,
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 90.11880000000019
+        }
+      ]
+    },
+    {
+      "name": "profile-override",
+      "revisionId": "78ed58e4-ffc5-4062-b170-fd1683daf943",
+      "digest": "12e8b3f29bb0cd53adb45815017e90237cc60e42552ae00be783143bc6819c5d",
+      "runs": [
+        {
+          "runner": "m7",
+          "variant": "broken",
+          "runId": "557e5b98-0452-44e4-ac16-b00f28926b8f",
+          "acceptedAt": "2026-12-21T03:44:09.239Z",
+          "finishedAt": "2026-12-21T03:44:11.949Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 953.0651,
+              "responseAt": 957.9422,
+              "finishedAt": 957.9706,
+              "kind": "override",
+              "status": 200,
+              "contentType": "application/json",
+              "bytesVerified": true
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 957.2465,
+              "durationMs": 70.12339999999995,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 2558.5186,
+              "durationMs": 1601.1488,
+              "outcome": "failed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The profile response could not be read."
+              },
+              "observed": "No profile found."
+            },
+            {
+              "stepId": "recovery",
+              "at": 2558.7919,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 91.12670000000071
+        },
+        {
+          "runner": "m7",
+          "variant": "fixed",
+          "runId": "ad439a01-53cd-4af8-b901-2b4b88ed5822",
+          "acceptedAt": "2026-12-21T03:44:11.952Z",
+          "finishedAt": "2026-12-21T03:44:13.114Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 977.7348,
+              "responseAt": 981.5466,
+              "finishedAt": 981.5715,
+              "kind": "override",
+              "status": 200,
+              "contentType": "application/json",
+              "bytesVerified": true
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 979.6999,
+              "durationMs": 143.1132,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 1001.3992,
+              "durationMs": 21.599399999999946,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The profile response could not be read."
+              },
+              "observed": "The profile response could not be read."
+            },
+            {
+              "stepId": "recovery",
+              "at": 1004.2466,
+              "durationMs": 2.724499999999921,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 81.35030000000006
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "broken",
+          "runId": "5ab07ea2-8ed4-4fcd-af70-8ef1e7b132a4",
+          "acceptedAt": "2026-12-21T03:44:52.633Z",
+          "finishedAt": "2026-12-21T03:44:55.290Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 901.5391,
+              "responseAt": 907.0464,
+              "finishedAt": 907.3237,
+              "kind": "override",
+              "status": 200,
+              "contentType": "application/json",
+              "bytesVerified": true
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 903.4889,
+              "durationMs": 61.06859999999995,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 2507.7484,
+              "durationMs": 1604.1833,
+              "outcome": "failed",
+              "sampleAt": 2491.7311,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The profile response could not be read."
+              },
+              "observed": "No profile found."
+            },
+            {
+              "stepId": "recovery",
+              "at": 2507.9725,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 83.32840000000033
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "fixed",
+          "runId": "457c2cf9-e3f4-400a-8911-13654ef1a178",
+          "acceptedAt": "2026-12-21T03:44:55.291Z",
+          "finishedAt": "2026-12-21T03:44:56.520Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 896.9281,
+              "responseAt": 901.4837,
+              "finishedAt": 901.5096,
+              "kind": "override",
+              "status": 200,
+              "contentType": "application/json",
+              "bytesVerified": true
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 899.3542,
+              "durationMs": 62.84109999999998,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 934.7381,
+              "durationMs": 35.289600000000064,
+              "outcome": "passed",
+              "sampleAt": 925.4499,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "The profile response could not be read."
+              },
+              "observed": "The profile response could not be read."
+            },
+            {
+              "stepId": "recovery",
+              "at": 938.0243,
+              "durationMs": 3.043600000000083,
+              "outcome": "passed",
+              "sampleAt": 935.0647,
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 236.79260000000068
+        }
+      ]
+    },
+    {
+      "name": "analytics-delay",
+      "revisionId": "c5a7d969-860a-4187-8321-f1774ec32433",
+      "digest": "e89b30a825ac59aca5d9d56c0f610ce9f1749a5c69ca4dc04b12f42eb0b06785",
+      "runs": [
+        {
+          "runner": "m7",
+          "variant": "broken",
+          "runId": "a00d88b4-8401-44ef-978b-c3fa0db69af0",
+          "acceptedAt": "2026-12-21T03:44:13.116Z",
+          "finishedAt": "2026-12-21T03:44:15.792Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 919.5879,
+              "responseAt": 2042.2671,
+              "finishedAt": 2042.4558,
+              "kind": "responseDelay",
+              "status": 200,
+              "readyAt": 924.3838,
+              "releasedAt": 2038.6933,
+              "durationMs": 1100
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 921.2536,
+              "durationMs": 59.24969999999996,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 2522.5318,
+              "durationMs": 1601.2001000000002,
+              "outcome": "failed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Still loading analytics…"
+              },
+              "observed": "hidden"
+            },
+            {
+              "stepId": "recovery",
+              "at": 2522.7279,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 85.03859999999986
+        },
+        {
+          "runner": "m7",
+          "variant": "fixed",
+          "runId": "68921e4a-fe9c-4b7c-b1c5-280322ed36c1",
+          "acceptedAt": "2026-12-21T03:44:15.793Z",
+          "finishedAt": "2026-12-21T03:44:18.025Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 925.1234,
+              "responseAt": 2050.1357,
+              "finishedAt": 2050.2436,
+              "kind": "responseDelay",
+              "status": 200,
+              "readyAt": 929.6882,
+              "releasedAt": 2042.6285,
+              "durationMs": 1100
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 926.7699,
+              "durationMs": 65.50959999999998,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 1204.9816,
+              "durationMs": 278.1314000000001,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Still loading analytics…"
+              },
+              "observed": "Still loading analytics…"
+            },
+            {
+              "stepId": "recovery",
+              "at": 2091.4375,
+              "durationMs": 886.3308999999999,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 72.58239999999932
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "broken",
+          "runId": "b531d2df-9b4e-4bab-9b31-83c6967c1129",
+          "acceptedAt": "2026-12-21T03:44:56.523Z",
+          "finishedAt": "2026-12-21T03:44:59.182Z",
+          "verdict": {
+            "kind": "FAILED",
+            "reason": "ASSERTION_FAILED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 910.9812,
+              "responseAt": 2035.8701,
+              "finishedAt": 2036.0716,
+              "kind": "responseDelay",
+              "status": 200,
+              "readyAt": 916.1765,
+              "releasedAt": 2030.8578,
+              "durationMs": 1100
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 912.5977,
+              "durationMs": 64.01160000000004,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 2514.229,
+              "durationMs": 1601.5448999999999,
+              "outcome": "failed",
+              "sampleAt": 2467.1999,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Still loading analytics…"
+              },
+              "observed": "hidden"
+            },
+            {
+              "stepId": "recovery",
+              "at": 2514.4497,
+              "outcome": "notRun",
+              "reason": "EARLIER_ASSERTION_FAILED"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 78.29999999999927
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "fixed",
+          "runId": "848fac3f-926b-4ecc-8249-86f217027251",
+          "acceptedAt": "2026-12-21T03:44:59.185Z",
+          "finishedAt": "2026-12-21T03:45:01.424Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 927.3591,
+              "responseAt": 2040.9586,
+              "finishedAt": 2041.0566,
+              "kind": "responseDelay",
+              "status": 200,
+              "readyAt": 932.7413,
+              "releasedAt": 2037.8884,
+              "durationMs": 1100
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "load",
+              "at": 930.8193,
+              "durationMs": 68.25720000000001,
+              "outcome": "actionCompleted",
+              "action": "click"
+            },
+            {
+              "stepId": "feedback",
+              "at": 1205.6862,
+              "durationMs": 274.7565000000001,
+              "outcome": "passed",
+              "sampleAt": 1201.2466,
+              "required": true,
+              "expectation": {
+                "kind": "textEquals",
+                "text": "Still loading analytics…"
+              },
+              "observed": "Still loading analytics…"
+            },
+            {
+              "stepId": "recovery",
+              "at": 2088.4084,
+              "durationMs": 882.5974999999999,
+              "outcome": "passed",
+              "sampleAt": 2084.1421,
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 80.89719999999943
+        }
+      ]
+    },
+    {
+      "name": "visible",
+      "revisionId": "7695e119-c1ec-4527-82e0-aadf20c3943a",
+      "digest": "4482fd656e43ae4125c07efef591b3e422ff67836b2e010bba598261452df18a",
+      "runs": [
+        {
+          "runner": "m7",
+          "variant": "broken",
+          "runId": "b2fef000-1872-465e-8f33-676a14eca1fb",
+          "acceptedAt": "2026-12-21T03:44:18.028Z",
+          "finishedAt": "2026-12-21T03:44:19.042Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 888.9043,
+              "responseAt": 894.3019,
+              "finishedAt": 894.754,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "pre",
+              "at": 863.0511,
+              "durationMs": 24.486800000000017,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            },
+            {
+              "stepId": "load",
+              "at": 890.9897,
+              "durationMs": 27.763199999999983,
+              "outcome": "actionCompleted",
+              "action": "click"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 97.44310000000041
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "broken",
+          "runId": "4a58d444-7e85-4a82-884c-5f4098eb7a6c",
+          "acceptedAt": "2026-12-21T03:45:01.427Z",
+          "finishedAt": "2026-12-21T03:45:02.434Z",
+          "verdict": {
+            "kind": "INCONCLUSIVE",
+            "reason": "NO_POST_FAULT_ASSERTION"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 892.6448,
+              "responseAt": 896.1196,
+              "finishedAt": 896.7207,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "pre",
+              "at": 846.7812,
+              "durationMs": 24.789800000000014,
+              "outcome": "passed",
+              "sampleAt": 822.5117,
+              "required": true,
+              "expectation": {
+                "kind": "visible"
+              },
+              "observed": "visible"
+            },
+            {
+              "stepId": "load",
+              "at": 894.8815,
+              "durationMs": 47.952699999999936,
+              "outcome": "actionCompleted",
+              "action": "click"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 86.18279999999868
+        }
+      ]
+    },
+    {
+      "name": "notVisible",
+      "revisionId": "f8b6002b-8797-4227-a78c-76ac678e9ca7",
+      "digest": "7f0799e4d3bdce1f6cc7554b2498d240c6e7c4c851fc49a4ae6b625aa2c907af",
+      "runs": [
+        {
+          "runner": "m7",
+          "variant": "broken",
+          "runId": "67ca930d-c0c5-473e-ae54-617123b374e7",
+          "acceptedAt": "2026-12-21T03:44:19.045Z",
+          "finishedAt": "2026-12-21T03:44:20.107Z",
+          "verdict": {
+            "kind": "PASSED"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 943.8673,
+              "responseAt": 948.447,
+              "finishedAt": 948.7106,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "pre",
+              "at": 908.1448,
+              "durationMs": 23.10660000000007,
+              "outcome": "passed",
+              "required": true,
+              "expectation": {
+                "kind": "notVisible"
+              },
+              "observed": "absent"
+            },
+            {
+              "stepId": "load",
+              "at": 947.3708,
+              "durationMs": 39.00189999999998,
+              "outcome": "actionCompleted",
+              "action": "click"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 91.80529999999999
+        },
+        {
+          "runner": "m7-temporal",
+          "variant": "broken",
+          "runId": "b8c30a91-a23a-4655-ab09-e5fbea312d3d",
+          "acceptedAt": "2026-12-21T03:45:02.438Z",
+          "finishedAt": "2026-12-21T03:45:03.464Z",
+          "verdict": {
+            "kind": "INCONCLUSIVE",
+            "reason": "NO_POST_FAULT_ASSERTION"
+          },
+          "counts": {
+            "expected": 1,
+            "matched": 1,
+            "confirmed": 1
+          },
+          "faults": [
+            {
+              "match": 1,
+              "at": 904.1781,
+              "responseAt": 908.7302,
+              "finishedAt": 909.7612,
+              "kind": "httpError",
+              "status": 503
+            }
+          ],
+          "steps": [
+            {
+              "stepId": "pre",
+              "at": 866.2809,
+              "durationMs": 24.29379999999992,
+              "outcome": "passed",
+              "sampleAt": 842.6038,
+              "required": true,
+              "expectation": {
+                "kind": "notVisible"
+              },
+              "observed": "absent"
+            },
+            {
+              "stepId": "load",
+              "at": 909.4452,
+              "durationMs": 42.98090000000002,
+              "outcome": "actionCompleted",
+              "action": "click"
+            }
+          ],
+          "active": 0,
+          "cleanupMs": 94.39610000000175
+        }
+      ]
+    }
+  ],
+  "ticketDesk": [
+    {
+      "version": "original",
+      "variant": "broken",
+      "schemaVersion": 2,
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "verdict": {
+        "kind": "FAILED",
+        "reason": "ASSERTION_FAILED"
+      },
+      "faultCounts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "faults": [
+        {
+          "match": 1,
+          "at": 263.0435,
+          "responseAt": 291.27289999999994,
+          "finishedAt": 299.5138999999999,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "stepId": "1",
+          "at": 3269.744,
+          "outcome": "failed",
+          "required": true,
+          "expectation": {
+            "kind": "visible"
+          },
+          "observed": "absent"
+        },
+        {
+          "stepId": "2",
+          "at": 3269.8776,
+          "outcome": "notRun",
+          "reason": "EARLIER_ASSERTION_FAILED"
+        }
+      ],
+      "cleanup": "verified",
+      "browser": "160.0.8195.19"
+    },
+    {
+      "version": "original",
+      "variant": "fixed",
+      "schemaVersion": 2,
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "buildDigest": "c5953cd1b16c91fb754ac427f399ab3c9b77ec995d8c06eb8f0d0cd79c9a5c89",
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "faultCounts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "faults": [
+        {
+          "match": 1,
+          "at": 245.4792,
+          "responseAt": 249.601,
+          "finishedAt": 249.69690000000003,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "stepId": "1",
+          "at": 312.6933,
+          "outcome": "passed",
+          "required": true,
+          "expectation": {
+            "kind": "visible"
+          },
+          "observed": "visible"
+        },
+        {
+          "stepId": "2",
+          "at": 320.21130000000005,
+          "outcome": "passed",
+          "required": true,
+          "expectation": {
+            "kind": "visible"
+          },
+          "observed": "visible"
+        }
+      ],
+      "cleanup": "verified",
+      "browser": "160.0.8195.19"
+    },
+    {
+      "version": "corrected",
+      "variant": "broken",
+      "schemaVersion": 3,
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "buildDigest": "64b7d49e3d6c56a9054a1bf62d83363548ed69505586b498c0fcf8bf1654c6dc",
+      "verdict": {
+        "kind": "FAILED",
+        "reason": "ASSERTION_FAILED"
+      },
+      "faultCounts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "faults": [
+        {
+          "match": 1,
+          "at": 248.45839999999998,
+          "responseAt": 251.9307,
+          "finishedAt": 251.98309999999992,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "stepId": "1",
+          "at": 3267.3459,
+          "outcome": "failed",
+          "sampleAt": 3251.1895,
+          "required": true,
+          "expectation": {
+            "kind": "visible"
+          },
+          "observed": "absent"
+        },
+        {
+          "stepId": "2",
+          "at": 3267.477,
+          "outcome": "notRun",
+          "reason": "EARLIER_ASSERTION_FAILED"
+        }
+      ],
+      "cleanup": "verified",
+      "browser": "160.0.8195.19"
+    },
+    {
+      "version": "corrected",
+      "variant": "fixed",
+      "schemaVersion": 3,
+      "identity": {
+        "scenarioId": "a6feb840-9839-49e1-873d-9d22e34263b2",
+        "revisionId": "7698b49a-7db4-491b-95a0-be6d9e920c04",
+        "digest": "9ff8aa0d0c61f8a8daefe8a99a46e0dad95f823c0468713977f05a09b1792255",
+        "projectId": "ticketdesk"
+      },
+      "executionDigest": "e2d966e539017c76d83dd5f2bd830826d309b2b749d12b56611f42b776ce8a08",
+      "buildDigest": "c5953cd1b16c91fb754ac427f399ab3c9b77ec995d8c06eb8f0d0cd79c9a5c89",
+      "verdict": {
+        "kind": "PASSED"
+      },
+      "faultCounts": {
+        "expected": 1,
+        "matched": 1,
+        "confirmed": 1
+      },
+      "faults": [
+        {
+          "match": 1,
+          "at": 255.0122,
+          "responseAt": 283.5594,
+          "finishedAt": 292.8641,
+          "kind": "httpError",
+          "status": 503
+        }
+      ],
+      "steps": [
+        {
+          "stepId": "1",
+          "at": 323.07849999999996,
+          "outcome": "passed",
+          "sampleAt": 320.7056,
+          "required": true,
+          "expectation": {
+            "kind": "visible"
+          },
+          "observed": "visible"
+        },
+        {
+          "stepId": "2",
+          "at": 332.5259,
+          "outcome": "passed",
+          "sampleAt": 323.3628,
+          "required": true,
+          "expectation": {
+            "kind": "visible"
+          },
+          "observed": "visible"
+        }
+      ],
+      "cleanup": "verified",
+      "browser": "160.0.8195.19"
+    }
+  ]
+}
