@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { errorMessage, jsonApi } from '@/lib/local-api'
 import {
   EvidenceTable, expectedText, ExportButton, FaultDetails, ms, OpenRun, resultLabel,
-  ScreenshotViewer, useCompletedRuns, useEvidenceRequest,
+  HistoryLimit, ScreenshotViewer, useCompletedRuns, useEvidenceRequest,
 } from './evidence-ui'
 import { stepLabels } from './scenario-draft'
 import { useTourEditor } from '@/app/tour-editor'
@@ -85,6 +85,7 @@ export function Comparison() {
     <div className="m4-stack">
       <section className="m4-panel" aria-labelledby="compare-select">
         <h2 id="compare-select">Select completed runs</h2>
+        <HistoryLimit />
         {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading runs…</p> :
           !runs.length ? <p>No runs to compare. <Link className="m4-link" to="/demo">Start a guided demo</Link>, then replay the same revision against the corrected fixture.</p> :
           <RunPicker runs={runs} baseline={baseline} candidate={candidate}

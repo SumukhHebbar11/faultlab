@@ -15,7 +15,7 @@ const paths = {
     [demoDraft, 'steps', 'Define expectations', 'An action does something, like clicking a button. An assertion checks what appears afterward, such as a recovery message.'],
     [demoDraft, 'tour-run-controls', 'Execute the scenario', 'Run scenario saves an exact copy of the test (a revision) and opens the live monitor. Start with Broken. This tour never runs it for you.'],
     ['/evidence', 'evidence-runs', 'Inspect the results', 'Open a completed run to see the confirmed fault and the first failed check. The verdict is the overall result; missing fault proof cannot pass.'],
-    ['/compare', 'compare-select', 'Verify the fix', 'From the Broken run, replay its unchanged revision on Fixed. Then select Compare with source run to check whether the same confirmed fault now passes.'],
+    ['/compare', 'compare-select', 'Verify the fix', 'No results yet? After Finish, open Demo Playground → Product catalogue → Load HTTP 503 template. Run Broken, inspect the failed feedback check, then replay its unchanged revision on Fixed. Choose Compare with source run and check for a completed 503 on both sides.'],
   ],
   local: [
     [local, 'portable-start', 'Prepare your local application', 'Use a preview build you trust and synthetic test data. Your test script registers the built files and one fault-eligible GET and any supporting GETs. There is no URL to enter.'],

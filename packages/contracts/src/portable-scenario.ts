@@ -3,7 +3,8 @@ import { digest, id, pathname, schemaVersion, versioned } from './common.ts'
 import { canonicalDigest, endpointRuleSchema, errorStatusSchema, stepSchema } from './scenario.ts'
 
 export const maxPortableBytes = 64 * 1024
-export const projectIdSchema = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/)
+export const projectIdSchema = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/,
+  'Start with a lowercase letter. Use up to 48 lowercase letters, digits or hyphens, for example synthetic-stock.')
 export const portableContractSchema = z.strictObject({
   projectId: projectIdSchema,
   entryPath: pathname,

@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import {
   EvidenceTable, expectedText, ExportButton, FaultDetails, ms, OpenRun, OutcomeBadge,
-  ScreenshotViewer, stepNumber, useCompletedRuns, useEvidenceRequest,
+  HistoryLimit, ScreenshotViewer, stepNumber, useCompletedRuns, useEvidenceRequest,
 } from './evidence-ui'
 import { stepLabels } from './scenario-draft'
 
@@ -24,6 +24,7 @@ export function EvidenceExplorer() {
     <PageHeader title="Evidence Explorer" description="Inspect what Chromium observed during a completed run." />
     <section className="m4-panel" aria-labelledby="evidence-runs">
       <h2 id="evidence-runs">Completed runs</h2>
+      <HistoryLimit />
       {error ? <p role="alert">{error}</p> : !runs ? <p role="status">Loading runs…</p> : !runs.length
         ? <p>No completed runs yet. <Link className="m4-link" to="/demo">Run a guided demo</Link> to collect evidence.</p>
         : <ul className="m4-run-list">{runs.map(({ manifest, title }) => <li key={manifest.runId}>

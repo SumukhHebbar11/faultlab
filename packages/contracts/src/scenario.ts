@@ -12,7 +12,8 @@ export const endpointRuleSchema = z.strictObject({
 }).readonly()
 
 export const errorStatusSchema = z.literal([400, 401, 403, 404, 429, 500, 502, 503, 504])
-export const delayMsSchema = z.int().min(100).max(5000)
+const holdHint = 'Enter a whole number from 100 to 5,000 ms, for example 1100.'
+export const delayMsSchema = z.int(holdHint).min(100, holdHint).max(5000, holdHint)
 export const overrideContentTypeSchema = z.enum(['application/json', 'text/plain'])
 export const faultSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('httpError'), status: errorStatusSchema }),

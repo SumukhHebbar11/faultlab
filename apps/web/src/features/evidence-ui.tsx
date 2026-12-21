@@ -83,6 +83,13 @@ export function useEvidenceRequest<T>(path: string | undefined, schema: { parse:
   return state?.path === path ? state : undefined
 }
 
+const historyLimit = 1000
+
+export function HistoryLimit() {
+  return <p className="m4-hint">Completed runs from the latest {historyLimit.toLocaleString('en-US')} records only.
+    {' '}For older records, page through <Link className="m4-link" to="/runs">Test Runs</Link>.</p>
+}
+
 export function useCompletedRuns() {
   const [state, setState] = useState<{ runs?: Awaited<ReturnType<typeof read>>, error?: string }>({})
   useEffect(() => {
@@ -105,7 +112,7 @@ async function read(signal: AbortSignal) {
     const result = await jsonApi(path, runListSchema, signal)
     runs.push(...result.runs)
     cursor = result.nextCursor
-  } while (cursor && runs.length < 1000)
+  } while (cursor && runs.length < historyLimit)
   return runs.filter(run => run.manifest.phase === 'finished')
 }
 

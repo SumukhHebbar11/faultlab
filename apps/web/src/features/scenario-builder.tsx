@@ -3,7 +3,7 @@ import { Play, Plus } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { bundledExamples, demoEntryPaths, fixtureEndpoint } from '../../../../packages/contracts/src/demo.ts'
-import { findDemoTemplate } from '../../../../packages/contracts/src/demo-templates.ts'
+import { demoTemplates, findDemoTemplate } from '../../../../packages/contracts/src/demo-templates.ts'
 import { createdScenarioSchema, scenarioDetailsSchema, startedRunSchema, type StartRun } from '../../../../packages/contracts/src/api.ts'
 import { delayMsSchema, errorStatusSchema, expectedMatchesSchema,
   overrideContentTypeSchema, type ScenarioRevision } from '../../../../packages/contracts/src/scenario.ts'
@@ -15,7 +15,14 @@ import { draftFromContract, faultLabels, initialDraft, newStep, validateDraft, t
 import { BuilderMode, Field, StepEditor, TimingHint, type Errors } from './scenario-fields'
 import { useEvidenceRequest } from './evidence-ui'
 
-type BuilderSnapshot = { draft: Draft; advanced: boolean; revision: ScenarioRevision | undefined; run: StartRun | undefined }
+type BuilderSnapshot = { draft: Draft; advanced: boolean; switching: Draft['entryPath'] | undefined; revision: ScenarioRevision | undefined; run: StartRun | undefined }
+
+function starter(path: Draft['entryPath']) {
+  if (path === '/') return initialDraft()
+  const templates = { '/catalogue': demoTemplates['catalogue-503'], '/profile': demoTemplates['profile-override'],
+    '/analytics': demoTemplates['analytics-delay'] }
+  return draftFromContract(templates[path])
+}
 
 const fieldNames: Record<string, string> = {
   title: 'Scenario name', description: 'Description', 'rule.pathname': 'Exact endpoint', 'rule.expectedMatches': 'Expected faults',
@@ -51,7 +58,8 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
   const navigate = useNavigate()
   const template = findDemoTemplate(templateKey)
   const startingContract = initial?.contract ?? template
-  const restored: BuilderSnapshot | undefined = useTourEditor<BuilderSnapshot>(() => ({ draft, advanced, revision: savedRevision.current, run: pending.current }))
+  const restored: BuilderSnapshot | undefined = useTourEditor<BuilderSnapshot>(() => ({ draft, advanced, switching, revision: savedRevision.current, run: pending.current }))
+  const [switching, setSwitching] = useState(restored?.switching)
   const [draft, setDraft] = useState(() => restored?.draft ?? (startingContract ? draftFromContract(startingContract) : initialDraft()))
   const [advanced, setAdvanced] = useState(restored?.advanced ?? false)
   const [showErrors, setShowErrors] = useState(false)
@@ -80,7 +88,7 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (flight.current) return
+    if (flight.current || switching) return
     if (!parsed.success) {
       setAdvanced(true)
       setShowErrors(true)
@@ -135,10 +143,25 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
           <BuilderMode advanced={advanced} onChange={setAdvanced} />
           <div className="m4-grid">
             <Field path="title" label="Scenario name" errors={errors}>{props => <input {...props} value={draft.title} onChange={e => edit({ title: e.target.value })} />}</Field>
-            <Field path="entryPath" label="Bundled example" errors={errors}>{props => <select {...props} value={draft.entryPath} onChange={e => {
+            <Field path="entryPath" label="Bundled example" errors={errors}>{props => <select {...props} value={switching ?? draft.entryPath} onChange={e => {
               const entryPath = demoEntryPaths.find(path => path === e.target.value)
-              if (entryPath) edit({ entryPath, pathname: fixtureEndpoint(entryPath) })
+              setSwitching(entryPath === draft.entryPath ? undefined : entryPath)
             }}>{demoEntryPaths.map(path => <option key={path} value={path}>{path === '/' ? 'Synthetic regression fixture' : bundledExamples[path].name}</option>)}</select>}</Field>
+            {switching && <div className="m4-wide">
+              <p role="status">Load a starter to replace this draft’s name, description, fault and steps. Or keep your settings and review the locators. Both choices use GET {fixtureEndpoint(switching)}.</p>
+              <div className="m5-toolbar">
+                <Button type="button" onClick={() => {
+                  edit({ ...starter(switching), variant: draft.variant })
+                  setShowErrors(false)
+                  setSwitching(undefined)
+                }}>Load starter</Button>
+                <Button type="button" variant="outline" onClick={() => {
+                  edit({ entryPath: switching, pathname: fixtureEndpoint(switching) })
+                  setSwitching(undefined)
+                }}>Keep my settings</Button>
+                <Button type="button" variant="ghost" onClick={() => setSwitching(undefined)}>Cancel switch</Button>
+              </div>
+            </div>}
             {advanced && <>
               <div className="m4-wide"><Field path="description" label="Description (optional)" errors={errors}>{props => <textarea {...props} rows={2} value={draft.description} onChange={e => edit({ description: e.target.value })} />}</Field></div>
               <Field path="rule.pathname" label="Exact GET endpoint" errors={errors} help={`The request path this app calls, for example ${fixtureEndpoint(draft.entryPath)}. Queries are ignored.`}>{props => <input {...props} className="font-mono" value={draft.pathname} onChange={e => edit({ pathname: e.target.value })} />}</Field>
@@ -207,8 +230,8 @@ function Builder({ initial, templateKey = null }: { initial?: ScenarioRevision; 
           </div>
           {failure && <p role="alert" className="m4-error">{failure}</p>}
           <div className="m5-toolbar" id="tour-run-controls">
-            <Button type="submit" disabled={busy}><Play aria-hidden="true" /> {busy ? 'Saving…' : 'Run scenario'}</Button>
-            <Button type="submit" value="save" variant="outline" disabled={busy}>{initial ? 'Save new revision' : 'Save scenario'}</Button>
+            <Button type="submit" disabled={busy || !!switching}><Play aria-hidden="true" /> {busy ? 'Saving…' : 'Run scenario'}</Button>
+            <Button type="submit" value="save" variant="outline" disabled={busy || !!switching}>{initial ? 'Save new revision' : 'Save scenario'}</Button>
           </div>
           <p className="m4-hint">Running saves a revision: the exact settings used for this test. Replay it on Fixed without changing the test.</p>
         </section>
